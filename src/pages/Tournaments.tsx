@@ -403,26 +403,22 @@ export function Tournaments(): React.ReactElement {
       return;
     }
     setRegistering(true);
+    // Single server-authoritative, atomic, idempotent join. Handles fee debit,
+    // capacity, re-activation after withdrawal, and eligibility server-side.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from('tournament_participants') as any).insert({ tournament_id: t.id, user_id: user.id });
+    const { error } = await (supabase as any).rpc('join_tournament', {
+      p_tournament_id: t.id,
+      p_in_game_username: null,
+      p_client_request_id: crypto.randomUUID(),
+    });
     if (error) {
-      if (error.code === '23505') {
-        // Unique constraint — could be a re-registration after withdrawal
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error: rejoinErr } = await (supabase as any).rpc('rejoin_tournament', {
-          p_tournament_id: t.id,
-          p_in_game_username: null,
-        });
-        if (!rejoinErr) {
-          setMyRegs(prev => new Set([...prev, t.id]));
-          load();
-          toast.success('Registered! Check in before the tournament starts. 🎮');
-        } else {
-          toast.info('Already registered!');
-        }
-      } else {
-        toast.error('Registration failed: ' + error.message);
-      }
+      const msg: string = error.message ?? '';
+      if (msg.includes('already registered')) toast.info('Already registered!');
+      else if (msg.includes('full')) toast.error('Tournament is full.');
+      else if (msg.includes('insufficient')) toast.error('Insufficient PulsePoints for the entry fee.');
+      else if (msg.includes('temporarily unavailable')) toast.error('Paid tournament entry is temporarily unavailable.');
+      else if (msg.includes('registration')) toast.error('Registration is closed for this tournament.');
+      else toast.error('Registration failed. Please try again.');
     } else {
       setMyRegs(prev => new Set([...prev, t.id]));
       load();

@@ -982,32 +982,22 @@ export function TournamentDetail() {
     }
     setJoining(true);
     try {
-      if (tournament.entry_fee > 0) {
-        const { error: feeErr } = await (supabase as any).rpc('deduct_entry_fee', {
-          p_tournament_id: tournament.id, p_user_id: user.id,
-        });
-        if (feeErr) throw new Error(feeErr.message);
-      }
-      const { error } = await supabase.from('tournament_participants').insert({
-        tournament_id: tournament.id, user_id: user.id,
-        in_game_username: inGameUsername.trim() || null,
-        status: 'joined',
-      } as never);
-      if (error?.code === '23505') {
-        // Unique constraint hit — might be a re-registration after withdrawal
-        const { error: rejoinErr } = await (supabase as any).rpc('rejoin_tournament', {
-          p_tournament_id: tournament.id,
-          p_in_game_username: inGameUsername.trim() || null,
-        });
-        if (!rejoinErr) {
-          toast.success('Registered! Check in before the tournament starts. 🎮');
-          setShowIGNModal(false); setInGameUsername('');
-          load();
-        } else {
-          toast.info('Already registered!');
-        }
-      } else if (error) throw new Error(error.message);
-      else {
+      // One server-authoritative, atomic, idempotent join: fee debit + seat +
+      // capacity + re-activation, all in a single transaction on the server.
+      const { error } = await (supabase as any).rpc('join_tournament', {
+        p_tournament_id: tournament.id,
+        p_in_game_username: inGameUsername.trim() || null,
+        p_client_request_id: crypto.randomUUID(),
+      });
+      if (error) {
+        const msg: string = error.message ?? '';
+        if (msg.includes('already registered')) { toast.info('Already registered!'); }
+        else if (msg.includes('full')) { throw new Error('Tournament is full.'); }
+        else if (msg.includes('insufficient')) { throw new Error('Insufficient PulsePoints for the entry fee.'); }
+        else if (msg.includes('temporarily unavailable')) { throw new Error('Paid tournament entry is temporarily unavailable.'); }
+        else if (msg.includes('registration')) { throw new Error('Registration is closed for this tournament.'); }
+        else { throw new Error('Registration failed. Please try again.'); }
+      } else {
         toast.success('Registered! Check in before the tournament starts. 🎮');
         setShowIGNModal(false); setInGameUsername('');
         load();
