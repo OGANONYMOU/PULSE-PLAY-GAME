@@ -30,3 +30,9 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env.local
+supabase/functions/**/.env*

@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet as WalletIcon, User, ArrowUpRight, ArrowDownRight, ShieldCheck, Info } from 'lucide-react';
+import { Wallet as WalletIcon, User, ArrowUpRight, ArrowDownRight, ShieldCheck, Info, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { usePlatformFlag } from '@/lib/killSwitch';
+import { supabase } from '@/lib/supabase';
+import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
 // 1 PulsePoint = ₦1 — update when a real conversion rate is set
@@ -14,6 +18,26 @@ export function Wallet(): React.ReactElement {
   const { user, isLoading: authLoading } = useAuth();
   const { balance, transactions, loading } = useWallet(user?.id);
   const { enabled: redemptionEnabled } = usePlatformFlag('pp_redemption_enabled');
+  const { enabled: purchaseEnabled } = usePlatformFlag('pp_purchase_enabled');
+  const [topUpNaira, setTopUpNaira] = useState('1000');
+  const [buying, setBuying] = useState(false);
+
+  const handleBuy = async () => {
+    const naira = Number.parseFloat(topUpNaira);
+    if (!Number.isFinite(naira) || naira <= 0) { toast.error('Enter an amount in Naira.'); return; }
+    setBuying(true);
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).functions.invoke('paystack-purchase-init', {
+        body: { amount_kobo: Math.round(naira * 100) },
+      });
+      if (error || !data?.authorization_url) throw new Error(error?.message ?? 'Could not start payment');
+      window.location.href = data.authorization_url as string;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Payment could not be started');
+      setBuying(false);
+    }
+  };
 
   if (authLoading) {
     return (
@@ -59,6 +83,32 @@ export function Wallet(): React.ReactElement {
           </p>
           <p className="text-white/40 text-sm">≈ ₦{nairaValue.toLocaleString()}</p>
         </div>
+
+        {/* Buy PulsePoints */}
+        {purchaseEnabled && (
+          <div className="rounded-2xl bg-white/5 border border-white/10 p-5 sm:p-6 mb-6">
+            <h2 className="font-orbitron font-bold text-sm text-white mb-3 flex items-center gap-2">
+              <Plus className="w-4 h-4 text-cyan-400" /> Buy PulsePoints
+            </h2>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-white/40 text-sm">₦</span>
+              <Input
+                inputMode="decimal"
+                value={topUpNaira}
+                onChange={(e) => setTopUpNaira(e.target.value)}
+                className="bg-white/5 border-white/10 max-w-[160px]"
+              />
+              <Button onClick={handleBuy} disabled={buying}
+                className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold">
+                {buying ? 'Starting…' : 'Pay with Paystack'}
+              </Button>
+            </div>
+            <p className="text-[11px] text-white/35 flex items-center gap-1.5">
+              <Info className="w-3 h-3 flex-shrink-0" />
+              You'll be redirected to Paystack. PulsePoints are credited once payment is confirmed.
+            </p>
+          </div>
+        )}
 
         {/* Redeem */}
         <div className="rounded-2xl bg-white/5 border border-white/10 p-5 sm:p-6 mb-6">
