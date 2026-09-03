@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { usePlatformFlag } from '@/lib/killSwitch';
-import { supabase } from '@/lib/supabase';
+import { purchaseInit } from '@/lib/rpc';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -27,12 +27,9 @@ export function Wallet(): React.ReactElement {
     if (!Number.isFinite(naira) || naira <= 0) { toast.error('Enter an amount in Naira.'); return; }
     setBuying(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).functions.invoke('paystack-purchase-init', {
-        body: { amount_kobo: Math.round(naira * 100) },
-      });
+      const { data, error } = await purchaseInit(naira * 100);
       if (error || !data?.authorization_url) throw new Error(error?.message ?? 'Could not start payment');
-      window.location.href = data.authorization_url as string;
+      window.location.href = data.authorization_url;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Payment could not be started');
       setBuying(false);

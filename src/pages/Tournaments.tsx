@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { getPlatformFlag } from '@/lib/killSwitch';
+import { joinTournament } from '@/lib/rpc';
 import { toast } from 'sonner';
 import { format, isPast, differenceInSeconds } from 'date-fns';
 import { TournamentsSEO } from '@/components/SEO';
@@ -405,12 +406,7 @@ export function Tournaments(): React.ReactElement {
     setRegistering(true);
     // Single server-authoritative, atomic, idempotent join. Handles fee debit,
     // capacity, re-activation after withdrawal, and eligibility server-side.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).rpc('join_tournament', {
-      p_tournament_id: t.id,
-      p_in_game_username: null,
-      p_client_request_id: crypto.randomUUID(),
-    });
+    const { error } = await joinTournament({ tournamentId: t.id });
     if (error) {
       const msg: string = error.message ?? '';
       if (msg.includes('already registered')) toast.info('Already registered!');

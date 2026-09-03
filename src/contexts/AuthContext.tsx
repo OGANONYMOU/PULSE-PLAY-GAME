@@ -37,6 +37,14 @@ interface AuthContextType {
     phone?: string;
   }) => Promise<{ error: Error | null }>;
   signInWithOAuth: (provider: 'google' | 'twitter' | 'discord' | 'facebook') => Promise<{ error: Error | null }>;
+  /** Send a password-reset email. */
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  /** Set a new password (used on the recovery callback, and from account settings). */
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
+  /** Re-send the signup confirmation email. */
+  resendVerification: (email: string) => Promise<{ error: Error | null }>;
+  /** True once the user has confirmed their email address. */
+  isEmailVerified: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (data: Partial<Profile>) => Promise<{ error: Error | null }>;
@@ -196,6 +204,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: error as Error | null };
   };
 
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/auth/reset',
+    });
+    return { error: error as Error | null };
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return { error: error as Error | null };
+  };
+
+  const resendVerification = async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    return { error: error as Error | null };
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -215,9 +240,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   isBanned: profile?.is_banned ?? false,
   canParticipate: !!user && !profile?.is_banned,
   isModerator: profile?.role === 'MODERATOR' || profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN',
+      isEmailVerified: !!(user?.email_confirmed_at ?? (user as unknown as { confirmed_at?: string })?.confirmed_at),
       signIn,
       signUp,
       signInWithOAuth,
+      resetPassword,
+      updatePassword,
+      resendVerification,
       signOut: handleSignOut,
       refreshProfile,
       updateProfile,

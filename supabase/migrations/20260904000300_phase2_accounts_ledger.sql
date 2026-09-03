@@ -227,16 +227,55 @@ declare
   v_txn public.ledger_transactions;
   v_leg jsonb;
   v_existing public.ledger_transactions;
+  v_dr bigint := 0;
+  v_cr bigint := 0;
+  v_n  int := 0;
 begin
+  if p_idempotency_key is null or length(p_idempotency_key) = 0 then
+    raise exception 'post_ledger_transaction: idempotency_key is required' using errcode = 'P0001';
+  end if;
+
   -- idempotent replay
   select * into v_existing from public.ledger_transactions where idempotency_key = p_idempotency_key;
   if found then
     return v_existing;
   end if;
 
-  insert into public.ledger_transactions (kind, reference, idempotency_key, created_by, metadata)
-  values (p_kind, p_reference, p_idempotency_key, p_created_by, coalesce(p_metadata, '{}'::jsonb))
-  returning * into v_txn;
+  -- Pre-validate the legs so an unbalanced call fails HERE with a clear error
+  -- rather than at commit (and can't be confused with an idempotency race).
+  for v_leg in select * from jsonb_array_elements(p_legs)
+  loop
+    v_n := v_n + 1;
+    if (v_leg->>'amount_minor')::bigint <= 0 then
+      raise exception 'post_ledger_transaction: non-positive leg amount' using errcode = 'P0001';
+    end if;
+    if (v_leg->>'direction') = 'debit'
+      then v_dr := v_dr + (v_leg->>'amount_minor')::bigint;
+      else v_cr := v_cr + (v_leg->>'amount_minor')::bigint;
+    end if;
+  end loop;
+  if v_n < 2 then
+    raise exception 'post_ledger_transaction: need >= 2 legs, got %', v_n using errcode = 'P0001';
+  end if;
+  if v_dr <> v_cr then
+    raise exception 'post_ledger_transaction: unbalanced (debit=% credit=%)', v_dr, v_cr using errcode = 'P0001';
+  end if;
+
+  begin
+    insert into public.ledger_transactions (kind, reference, idempotency_key, created_by, metadata)
+    values (p_kind, p_reference, p_idempotency_key, p_created_by, coalesce(p_metadata, '{}'::jsonb))
+    returning * into v_txn;
+  exception
+    when unique_violation then
+      -- Which unique? If it's the idempotency key, this is a legitimate race —
+      -- return the winner. Any OTHER unique (e.g. kind+reference already used)
+      -- is a real caller error and MUST propagate.
+      select * into v_existing from public.ledger_transactions where idempotency_key = p_idempotency_key;
+      if found then
+        return v_existing;
+      end if;
+      raise;   -- (kind, reference) collision or similar — do not swallow
+  end;
 
   for v_leg in select * from jsonb_array_elements(p_legs)
   loop
@@ -249,12 +288,8 @@ begin
     );
   end loop;
 
-  -- balance check runs as a deferred constraint trigger at commit / next stmt.
+  -- deferred constraint trigger re-checks balance at commit as a backstop.
   return v_txn;
-exception when unique_violation then
-  -- lost the idempotency race; return the winner
-  select * into v_existing from public.ledger_transactions where idempotency_key = p_idempotency_key;
-  return v_existing;
 end $$;
 
 revoke all on function public.post_ledger_transaction(public.ledger_txn_kind, text, jsonb, text, uuid, jsonb) from public;

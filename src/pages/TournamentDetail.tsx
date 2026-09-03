@@ -11,6 +11,7 @@ import {
 import { FootballBracket } from '@/components/tournament/FootballBracket';
 import { supabase } from '@/lib/supabase';
 import { getPlatformFlag } from '@/lib/killSwitch';
+import { joinTournament } from '@/lib/rpc';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { formatDistanceToNow, format } from 'date-fns';
@@ -984,10 +985,9 @@ export function TournamentDetail() {
     try {
       // One server-authoritative, atomic, idempotent join: fee debit + seat +
       // capacity + re-activation, all in a single transaction on the server.
-      const { error } = await (supabase as any).rpc('join_tournament', {
-        p_tournament_id: tournament.id,
-        p_in_game_username: inGameUsername.trim() || null,
-        p_client_request_id: crypto.randomUUID(),
+      const { error } = await joinTournament({
+        tournamentId: tournament.id,
+        inGameUsername: inGameUsername.trim() || null,
       });
       if (error) {
         const msg: string = error.message ?? '';

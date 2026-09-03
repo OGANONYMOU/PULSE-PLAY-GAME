@@ -13,6 +13,7 @@ import { ScrollToTop } from '@/components/ScrollToTop';
 import { AppLoader } from '@/components/AppLoader';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { RequireVerifiedEmail } from '@/components/auth/RequireVerifiedEmail';
 
 // ── Lazy pages ────────────────────────────────────────────────────────────────
 const Home         = lazy(() => import('@/pages/Home'));
@@ -29,6 +30,7 @@ const About        = lazy(() => import('@/pages/About').then(m => ({ default: m.
 const SignIn       = lazy(() => import('@/pages/SignIn').then(m => ({ default: m.SignIn })));
 const Register     = lazy(() => import('@/pages/Register').then(m => ({ default: m.Register })));
 const AuthCallback = lazy(() => import('@/pages/AuthCallback').then(m => ({ default: m.AuthCallback })));
+const ResetPassword = lazy(() => import('@/pages/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const Profile      = lazy(() => import('@/pages/Profile').then(m => ({ default: m.Profile })));
 const Wallet       = lazy(() => import('@/pages/Wallet').then(m => ({ default: m.Wallet })));
 const NotFound     = lazy(() => import('@/pages/NotFound').then(m => ({ default: m.NotFound })));
@@ -195,7 +197,7 @@ function AppContent(): React.ReactElement {
               <Route path="/games"             element={<Games />} />
               <Route path="/games/:id"         element={<GameDetail />} />
               <Route path="/tournaments"         element={<Tournaments />} />
-              <Route path="/tournaments/create"  element={<TournamentCreate />} />
+              <Route path="/tournaments/create"  element={<RequireVerifiedEmail><TournamentCreate /></RequireVerifiedEmail>} />
               <Route path="/tournaments/:id"     element={<TournamentDetailPage />} />
               <Route path="/community"         element={<Community />} />
               <Route path="/clips"             element={<Clips />} />
@@ -205,9 +207,10 @@ function AppContent(): React.ReactElement {
               <Route path="/signin"            element={<SignIn />} />
               <Route path="/register"          element={<Register />} />
               <Route path="/auth/callback"     element={<AuthCallback />} />
+              <Route path="/auth/reset"        element={<ResetPassword />} />
               <Route path="/profile"           element={<Profile />} />
               <Route path="/profile/:username" element={<Profile />} />
-              <Route path="/wallet"            element={<Wallet />} />
+              <Route path="/wallet"            element={<RequireVerifiedEmail><Wallet /></RequireVerifiedEmail>} />
               <Route path="/rivalry/:playerA/:playerB" element={<RivalryPage />} />
               {/* Legacy unguarded path — organizer admin lives under /admin now. */}
               <Route path="/organizers"            element={<Navigate to="/admin/organizers" replace />} />

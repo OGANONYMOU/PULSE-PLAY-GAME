@@ -112,6 +112,11 @@ export function SignIn(): React.ReactElement {
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            <div className="text-right mt-1.5">
+              <Link to="/auth/reset" className="text-xs text-white/40 hover:text-cyan-300 transition-colors">
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           <Button onClick={handleSubmit} disabled={loading}

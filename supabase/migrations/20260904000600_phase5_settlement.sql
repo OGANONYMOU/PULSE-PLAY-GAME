@@ -122,7 +122,7 @@ declare
   v_escrow uuid;
   v_escrow_bal bigint;
   v_fee bigint;
-  v_dist jsonb;
+  v_pool bigint;
   v_leg jsonb;
   v_legs jsonb := '[]'::jsonb;
   v_winner uuid;
@@ -131,13 +131,30 @@ declare
   v_amt bigint;
   v_paid jsonb := '[]'::jsonb;
   v_alloc bigint := 0;
+  v_present jsonb := '[]'::jsonb;   -- [{place,bps,winner}]
+  v_present_bps int := 0;
 begin
+  if p_idempotency_key is null or length(p_idempotency_key) = 0 then
+    raise exception 'settle_tournament: idempotency_key required' using errcode = 'P0001';
+  end if;
   if not public.platform_flag('real_money_enabled') or not public.platform_flag('use_double_entry') then
     raise exception 'settlement is not enabled' using errcode = 'P0001';
   end if;
 
   select * into v_t from public.tournaments where id = p_tournament_id for update;
   if not found then raise exception 'not found'; end if;
+
+  -- Authorization: platform admin, or the tournament's organizer/host staff.
+  if not (
+    public.is_platform_admin(auth.uid())
+    or coalesce(v_t.created_by, v_t.organizer_id) = auth.uid()
+    or exists (select 1 from public.tournament_staff s
+               where s.tournament_id = p_tournament_id and s.user_id = auth.uid()
+                 and s.role in ('host','manager'))
+  ) then
+    raise exception 'settle_tournament: not authorized for this tournament' using errcode = '42501';
+  end if;
+
   if v_t.financial_state = 'settled' then
     return jsonb_build_object('settled', true, 'note', 'already settled');
   end if;
@@ -154,7 +171,29 @@ begin
   if coalesce(v_escrow_bal,0) <= 0 then raise exception 'escrow is empty'; end if;
 
   v_fee  := floor(v_escrow_bal * v_t.platform_fee_bps / 10000.0)::bigint;
-  v_dist := coalesce(v_t.prize_distribution, '[]'::jsonb);
+  v_pool := v_escrow_bal - v_fee;
+
+  -- Pass 1: which distribution places actually have a finisher?
+  for v_leg in select * from jsonb_array_elements(coalesce(v_t.prize_distribution, '[]'::jsonb))
+  loop
+    v_place := (v_leg->>'place')::int;
+    v_bps   := (v_leg->>'bps')::int;
+    select user_id into v_winner
+      from public.leaderboard_entries
+      where tournament_id = p_tournament_id and placement = v_place
+      limit 1;
+    if v_winner is not null and v_bps > 0 then
+      v_present := v_present || jsonb_build_object('place', v_place, 'bps', v_bps, 'winner', v_winner);
+      v_present_bps := v_present_bps + v_bps;
+    end if;
+  end loop;
+
+  -- No eligible finisher at all: do not sweep the whole pool to the platform.
+  -- Send it to refund and let refund_tournament return entry fees.
+  if v_present_bps = 0 then
+    raise exception 'settle_tournament: no eligible finishers for the prize distribution — use refund_tournament'
+      using errcode = 'P0001';
+  end if;
 
   -- platform fee leg
   if v_fee > 0 then
@@ -165,19 +204,15 @@ begin
     v_alloc := v_alloc + v_fee;
   end if;
 
-  -- prize legs, per place, from final standings
-  for v_leg in select * from jsonb_array_elements(v_dist)
+  -- Pass 2: allocate the pool across PRESENT places, re-normalised so a missing
+  -- 3rd place (say) redistributes to the players who did finish, not the house.
+  for v_leg in select * from jsonb_array_elements(v_present)
   loop
-    v_place := (v_leg->>'place')::int;
-    v_bps   := (v_leg->>'bps')::int;
-    v_amt   := floor((v_escrow_bal - v_fee) * v_bps / 10000.0)::bigint;
+    v_place  := (v_leg->>'place')::int;
+    v_bps    := (v_leg->>'bps')::int;
+    v_winner := (v_leg->>'winner')::uuid;
+    v_amt    := floor(v_pool::numeric * v_bps / v_present_bps)::bigint;
     if v_amt <= 0 then continue; end if;
-
-    select user_id into v_winner
-    from public.leaderboard_entries
-    where tournament_id = p_tournament_id and placement = v_place
-    limit 1;
-    if v_winner is null then continue; end if;   -- no finisher for this place -> dust handled below
 
     v_legs := v_legs
       || jsonb_build_object('account_id', v_escrow, 'direction','debit','amount_minor', v_amt)
@@ -288,6 +323,6 @@ revoke all on function public.fund_tournament(uuid) from public;
 revoke all on function public.settle_tournament(uuid, text) from public;
 revoke all on function public.refund_tournament(uuid, text, text) from public;
 grant execute on function public.fund_tournament(uuid) to authenticated;
-grant execute on function public.settle_tournament(uuid, text) to authenticated;  -- checks admin/staff internally in a follow-up; keep admin-gated for now
+grant execute on function public.settle_tournament(uuid, text) to authenticated;  -- body enforces: platform admin OR tournament organizer/host/manager staff
 grant execute on function public.refund_tournament(uuid, text, text) to authenticated;
 grant execute on function public.advance_tournament_financial_state(uuid, public.tournament_financial_state) to service_role;
