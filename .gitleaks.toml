@@ -1,0 +1,19 @@
+# gitleaks config — see https://github.com/gitleaks/gitleaks
+title = "PulsePlay secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Non-secret placeholders and public keys"
+paths = [
+  '''\.env\.example$''',
+  '''docs/.*\.md$''',
+  '''supabase/tests/.*_test\.sql$''',
+]
+regexes = [
+  # Supabase publishable anon keys are safe to ship in the client bundle.
+  '''VITE_SUPABASE_ANON_KEY''',
+  '''your-anon-public-key''',
+  '''your-project-id''',
+]

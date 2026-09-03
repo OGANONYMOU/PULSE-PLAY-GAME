@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ------------------------------------------------------------------
+  frontend:
+    name: Lint · Typecheck · Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Fail on stray console.* in shipped source
+        run: |
+          if git grep -nE '\bconsole\.(log|debug|info)\(' -- 'src/**/*.ts' 'src/**/*.tsx' \
+             ':!src/**/*.test.ts' ':!src/lib/log.ts'; then
+            echo "::error::Raw console.* calls found in src/. Use src/lib/log.ts."
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          # Point at an ephemeral preview or a dedicated test project.
+          VITE_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: playwright-report/ }
+
+  # ------------------------------------------------------------------
+  database:
+    name: Migrations · RLS · pgTAP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start local stack
+        run: supabase start
+      - name: Apply every migration from zero
+        run: supabase db reset --no-seed
+      - name: Determinism — a second reset must yield an empty diff
+        run: |
+          supabase db reset --no-seed
+          DIFF="$(supabase db diff --schema public || true)"
+          if [ -n "$DIFF" ]; then
+            echo "::error::Schema is non-deterministic across resets:"; echo "$DIFF"; exit 1
+          fi
+      - name: pgTAP suite
+        run: supabase test db
+      - name: Generated types are up to date
+        run: |
+          supabase gen types typescript --local > /tmp/database.types.ts
+          if ! diff -u src/types/database.ts /tmp/database.types.ts; then
+            echo "::error::src/types/database.ts is stale. Run: supabase gen types typescript --local > src/types/database.ts"
+            exit 1
+          fi
+      - name: Stop stack
+        if: always()
+        run: supabase stop --no-backup
+
+  # ------------------------------------------------------------------
+  security:
+    name: Secrets · Dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: npm audit (high+)
+        run: npm audit --audit-level=high
