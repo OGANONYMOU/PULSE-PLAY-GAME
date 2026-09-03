@@ -15,16 +15,20 @@ const RELEASE = import.meta.env.VITE_APP_RELEASE as string | undefined;
 export async function initMonitoring(): Promise<void> {
   if (!DSN) return;
   try {
-    // Dynamic import so the SDK is only in the bundle when actually used.
-    const Sentry = await import(/* @vite-ignore */ '@sentry/react');
+    // String-built specifier + @vite-ignore so neither tsc nor Vite tries to
+    // resolve the SDK until the team has actually installed it.
+    const mod = '@sentry' + '/react';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const Sentry: any = await import(/* @vite-ignore */ mod);
     Sentry.init({
       dsn: DSN,
       environment: ENV,
       release: RELEASE,
       tracesSampleRate: ENV === 'production' ? 0.1 : 1.0,
       // Never send request bodies / headers; scrub common PII.
-      beforeSend(event) {
-        if (event.request) { delete event.request.data; delete event.request.headers; delete event.request.cookies; }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      beforeSend(event: any) {
+        if (event?.request) { delete event.request.data; delete event.request.headers; delete event.request.cookies; }
         return event;
       },
     });
