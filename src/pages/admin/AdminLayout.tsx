@@ -14,12 +14,13 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
 
+// `adminOnly: true` => ADMIN / SUPER_ADMIN only. Unmarked => MODERATOR too.
 const NAV_GROUPS = [
   {
     label: 'Overview',
     items: [
       { href: '/admin',           label: 'Dashboard',    Icon: LayoutDashboard, exact: true },
-      { href: '/admin/analytics', label: 'Analytics',    Icon: BarChart2 },
+      { href: '/admin/analytics', label: 'Analytics',    Icon: BarChart2, adminOnly: true },
       { href: '/admin/incidents', label: 'Incidents',    Icon: AlertTriangle, badge: 'Live' },
     ],
   },
@@ -27,16 +28,16 @@ const NAV_GROUPS = [
     label: 'Trust & Safety',
     items: [
       { href: '/admin/moderation',  label: 'Moderation',    Icon: ShieldAlert },
-      { href: '/admin/users',      label: 'Users',         Icon: Users },
+      { href: '/admin/users',      label: 'Users',         Icon: Users, adminOnly: true },
       { href: '/admin/audit',       label: 'Audit Log',     Icon: ClipboardList },
     ],
   },
   {
     label: 'Tournament Ops',
     items: [
-      { href: '/admin/tournaments',  label: 'Tournaments',   Icon: Trophy },
-      { href: '/admin/organizers',  label: 'Organizers',    Icon: Building2 },
-      { href: '/admin/permissions', label: 'Permissions',   Icon: UserCheck },
+      { href: '/admin/tournaments',  label: 'Tournaments',   Icon: Trophy, adminOnly: true },
+      { href: '/admin/organizers',  label: 'Organizers',    Icon: Building2, adminOnly: true },
+      { href: '/admin/permissions', label: 'Permissions',   Icon: UserCheck, adminOnly: true },
     ],
   },
   {
@@ -44,15 +45,15 @@ const NAV_GROUPS = [
     items: [
       { href: '/admin/community',   label: 'Community',     Icon: MessageSquare },
       { href: '/admin/posts',        label: 'Posts',         Icon: FileText },
-      { href: '/admin/announcements', label: 'Announcements', Icon: Megaphone },
-      { href: '/admin/games',        label: 'Games',         Icon: Gamepad2 },
+      { href: '/admin/announcements', label: 'Announcements', Icon: Megaphone, adminOnly: true },
+      { href: '/admin/games',        label: 'Games',         Icon: Gamepad2, adminOnly: true },
     ],
   },
   {
     label: 'System',
     items: [
-      { href: '/admin/loyalty',  label: 'Loyalty Codes', Icon: Tag },
-      { href: '/admin/settings', label: 'Settings', Icon: Settings },
+      { href: '/admin/loyalty',  label: 'Loyalty Codes', Icon: Tag, adminOnly: true },
+      { href: '/admin/settings', label: 'Settings', Icon: Settings, adminOnly: true },
     ],
   },
 ];
@@ -60,7 +61,7 @@ const NAV_GROUPS = [
 const ALL_NAV = NAV_GROUPS.flatMap(g => g.items);
 
 export function AdminLayout(): React.ReactElement {
-  const { isAdmin, isLoading, signOut, profile } = useAuth();
+  const { isAdmin, isModerator, isLoading, signOut, profile } = useAuth();
   const location  = useLocation();
   const navigate  = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -83,7 +84,12 @@ export function AdminLayout(): React.ReactElement {
     );
   }
 
-  if (!isAdmin) return <Navigate to="/" replace />;
+  if (!isAdmin && !isModerator) return <Navigate to="/" replace />;
+
+  // Moderators see only the non-adminOnly nav items.
+  const navGroups = NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(it => isAdmin || !(it as { adminOnly?: boolean }).adminOnly) }))
+    .filter(g => g.items.length > 0);
 
   const initial = profile?.username?.[0]?.toUpperCase() ?? 'A';
   const isSuper = profile?.role === 'ADMIN';
@@ -153,7 +159,7 @@ export function AdminLayout(): React.ReactElement {
 
       {/* Nav */}
       <nav className="flex-1 p-3 overflow-y-auto space-y-3">
-        {NAV_GROUPS.map(group => (
+        {navGroups.map(group => (
           <div key={group.label}>
             {(!collapsed || mobile) && (
               <p className="text-[10px] text-white/18 font-mono uppercase tracking-widest px-3 pb-1.5 pt-0.5">{group.label}</p>

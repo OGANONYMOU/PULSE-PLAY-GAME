@@ -25,7 +25,10 @@ interface AuthContextType {
   profile: Profile | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /** ADMIN or SUPER_ADMIN only. Gates sensitive surfaces (roles, permissions, economy, settings). */
   isAdmin: boolean;
+  /** SUPER_ADMIN only. Gates irreversible / platform-wide actions (e.g. kill switch). */
+  isSuperAdmin: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, metadata: {
     username: string;
@@ -205,7 +208,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       isLoading,
       isAuthenticated: !!user,
-      isAdmin: profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN' || profile?.role === 'MODERATOR',
+      // NOTE: MODERATOR is intentionally NOT an admin. Moderation-only surfaces
+      // use `isModerator`; sensitive surfaces use `isAdmin`.
+      isAdmin: profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN',
+      isSuperAdmin: profile?.role === 'SUPER_ADMIN',
   isBanned: profile?.is_banned ?? false,
   canParticipate: !!user && !profile?.is_banned,
   isModerator: profile?.role === 'MODERATOR' || profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN',

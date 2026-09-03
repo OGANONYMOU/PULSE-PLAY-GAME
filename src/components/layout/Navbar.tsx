@@ -110,7 +110,7 @@ export function Navbar(): React.ReactElement {
   const [mobileOpen, setMobileOpen]     = useState(false);
   const [scrolled, setScrolled]         = useState(false);
   const [notifOpen, setNotifOpen]       = useState(false);
-  const { profile, isAuthenticated, isAdmin, signOut } = useAuth();
+  const { profile, isAuthenticated, isAdmin, isModerator, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location  = useLocation();
   const navigate  = useNavigate();
@@ -264,7 +264,7 @@ export function Navbar(): React.ReactElement {
                         </div>
                       </div>
                       <DropdownMenuSeparator className="bg-white/10" />
-                      {isAdmin && (
+                      {(isAdmin || isModerator) && (
                         <DropdownMenuItem asChild>
                           <Link to="/admin" className="cursor-pointer text-cyan-400 focus:text-cyan-300 focus:bg-cyan-500/10">
                             <Shield className="mr-2 h-4 w-4" />Admin Panel
@@ -385,7 +385,7 @@ export function Navbar(): React.ReactElement {
                             <p className="text-[10px] text-white/40 truncate">{profile?.email}</p>
                           </div>
                         </div>
-                        {isAdmin && (
+                        {(isAdmin || isModerator) && (
                           <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cyan-400 hover:bg-cyan-500/10 transition-all">
                             <Shield className="w-4 h-4 flex-shrink-0" />Admin Panel
                           </Link>

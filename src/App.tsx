@@ -155,11 +155,23 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   }
 }
 
-// ── Admin route guard ─────────────────────────────────────────────────────────
+// ── Route guards ──────────────────────────────────────────────────────────────
+// `isAdmin` is ADMIN / SUPER_ADMIN only (see AuthContext). Sensitive surfaces —
+// user roles, permissions, economy/loyalty, platform settings, games,
+// tournaments, announcements, organizers — require it.
 function RequireAdmin({ children }: { children: React.ReactNode }): React.ReactElement {
   const { isAdmin, isLoading } = useAuth();
   if (isLoading) return <AppLoader />;
   if (!isAdmin) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+// Moderation-only surfaces (queues, cases, incidents, audit read) are open to
+// MODERATOR as well as ADMIN / SUPER_ADMIN.
+function RequireStaff({ children }: { children: React.ReactNode }): React.ReactElement {
+  const { isAdmin, isModerator, isLoading } = useAuth();
+  if (isLoading) return <AppLoader />;
+  if (!isAdmin && !isModerator) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -197,27 +209,31 @@ function AppContent(): React.ReactElement {
               <Route path="/profile/:username" element={<Profile />} />
               <Route path="/wallet"            element={<Wallet />} />
               <Route path="/rivalry/:playerA/:playerB" element={<RivalryPage />} />
-              <Route path="/organizers"            element={<AdminOrganizers />} />
+              {/* Legacy unguarded path — organizer admin lives under /admin now. */}
+              <Route path="/organizers"            element={<Navigate to="/admin/organizers" replace />} />
               <Route path="/terms"                 element={<Terms />} />
               <Route path="/privacy"               element={<Privacy />} />
 
-              {/* Admin — nested layout, guarded at route level */}
-              <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
+              {/* Admin — nested layout. Parent is staff-gated so MODERATOR can
+                  reach moderation surfaces; each sensitive child is additionally
+                  wrapped in <RequireAdmin> (ADMIN / SUPER_ADMIN only). */}
+              <Route path="/admin" element={<RequireStaff><AdminLayout /></RequireStaff>}>
                 <Route index                      element={<AdminDashboard />} />
-                <Route path="analytics"           element={<AdminAnalytics />} />
-                <Route path="users"               element={<AdminUsers />} />
-                <Route path="games"               element={<AdminGames />} />
-                <Route path="tournaments"         element={<AdminTournaments />} />
-                <Route path="organizers"          element={<AdminOrganizers />} />
-                <Route path="permissions"         element={<AdminPermissions />} />
+                <Route path="analytics"           element={<RequireAdmin><AdminAnalytics /></RequireAdmin>} />
+                <Route path="users"               element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
+                <Route path="games"               element={<RequireAdmin><AdminGames /></RequireAdmin>} />
+                <Route path="tournaments"         element={<RequireAdmin><AdminTournaments /></RequireAdmin>} />
+                <Route path="organizers"          element={<RequireAdmin><AdminOrganizers /></RequireAdmin>} />
+                <Route path="permissions"         element={<RequireAdmin><AdminPermissions /></RequireAdmin>} />
+                <Route path="settings"            element={<RequireAdmin><AdminSettings /></RequireAdmin>} />
+                <Route path="loyalty"             element={<RequireAdmin><AdminLoyalty /></RequireAdmin>} />
+                <Route path="announcements"       element={<RequireAdmin><AdminAnnouncements /></RequireAdmin>} />
+                {/* Moderation surfaces — MODERATOR + ADMIN */}
                 <Route path="moderation"          element={<AdminModeration />} />
                 <Route path="community"           element={<AdminCommunity />} />
                 <Route path="posts"               element={<AdminPosts />} />
-                <Route path="announcements"       element={<AdminAnnouncements />} />
                 <Route path="incidents"           element={<AdminIncidents />} />
-                <Route path="settings"            element={<AdminSettings />} />
                 <Route path="audit"               element={<AdminAuditLog />} />
-                <Route path="loyalty"             element={<AdminLoyalty />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
