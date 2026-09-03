@@ -3,6 +3,7 @@ import { Wallet as WalletIcon, User, ArrowUpRight, ArrowDownRight, ShieldCheck, 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
+import { usePlatformFlag } from '@/lib/killSwitch';
 import { formatDistanceToNow } from 'date-fns';
 
 // 1 PulsePoint = ₦1 — update when a real conversion rate is set
@@ -12,6 +13,7 @@ const MIN_REDEEM_PP = 500;
 export function Wallet(): React.ReactElement {
   const { user, isLoading: authLoading } = useAuth();
   const { balance, transactions, loading } = useWallet(user?.id);
+  const { enabled: redemptionEnabled } = usePlatformFlag('pp_redemption_enabled');
 
   if (authLoading) {
     return (
@@ -71,14 +73,16 @@ export function Wallet(): React.ReactElement {
             <p>Conversion rate: 1 PP = ₦{PP_TO_NAIRA_RATE}</p>
             <p>Minimum redemption: {MIN_REDEEM_PP.toLocaleString()} PP</p>
           </div>
-          <Button disabled className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold disabled:opacity-50">
+          <Button disabled={!redemptionEnabled || !canRedeem} className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold disabled:opacity-50">
             Redeem to Paystack
           </Button>
           <p className="text-[11px] text-white/35 mt-2 flex items-center gap-1.5">
             <Info className="w-3 h-3 flex-shrink-0" />
-            {canRedeem
-              ? 'Redemption opens once Paystack payout integration is live.'
-              : `You need at least ${MIN_REDEEM_PP.toLocaleString()} PP to redeem.`}
+            {!redemptionEnabled
+              ? 'Redemption is temporarily unavailable while payout processing is being finalized.'
+              : canRedeem
+                ? 'Redemption opens once Paystack payout integration is live.'
+                : `You need at least ${MIN_REDEEM_PP.toLocaleString()} PP to redeem.`}
           </p>
         </div>
 

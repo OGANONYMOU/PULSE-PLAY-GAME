@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { FootballBracket } from '@/components/tournament/FootballBracket';
 import { supabase } from '@/lib/supabase';
+import { getPlatformFlag } from '@/lib/killSwitch';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { formatDistanceToNow, format } from 'date-fns';
@@ -973,6 +974,12 @@ export function TournamentDetail() {
     if (!isAuthenticated || !user) { toast.error('Sign in to join tournaments'); return; }
     if (!tournament) return;
     if (tournament.entry_fee > 0 && !showIGNModal) { setShowIGNModal(true); return; }
+    // Phase 0 containment: paid entry is disabled until the server-authoritative
+    // wallet + escrow flow (Phases 1-2) is live. Free tournaments are unaffected.
+    if (tournament.entry_fee > 0 && !(await getPlatformFlag('paid_registration_enabled'))) {
+      toast.error('Paid tournament entry is temporarily unavailable. Free tournaments are open.');
+      return;
+    }
     setJoining(true);
     try {
       if (tournament.entry_fee > 0) {

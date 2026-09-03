@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { getPlatformFlag } from '@/lib/killSwitch';
 import { toast } from 'sonner';
 import { format, isPast, differenceInSeconds } from 'date-fns';
 import { TournamentsSEO } from '@/components/SEO';
@@ -394,6 +395,13 @@ export function Tournaments(): React.ReactElement {
     if (t.current_players >= t.max_players) { toast.error('Tournament is full.'); return; }
     if (isExpired(t)) { toast.error('This tournament has ended.'); return; }
     if (myRegs.has(t.id)) { toast.info('Already registered!'); return; }
+    // Phase 0 containment: paid entry is disabled until the server-authoritative
+    // wallet + escrow flow (Phases 1-2) is live. Free tournaments are unaffected.
+    const feeAmount = Number.parseFloat(String(t.entry_fee ?? '0').replace(/[^0-9.]/g, '')) || 0;
+    if (feeAmount > 0 && !(await getPlatformFlag('paid_registration_enabled'))) {
+      toast.error('Paid tournament entry is temporarily unavailable. Free tournaments are open.');
+      return;
+    }
     setRegistering(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase.from('tournament_participants') as any).insert({ tournament_id: t.id, user_id: user.id });
