@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth/callback
+Disallow: /wallet
+
+# Update the host below to the confirmed canonical domain (see
+# docs/production-readiness/decision-log.md D9).
+Sitemap: https://pulseplay.app/sitemap.xml
