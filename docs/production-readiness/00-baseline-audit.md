@@ -166,6 +166,14 @@ organizers / organizer_members / tournament_staff / tournament_admins / global_p
 - **Conflicting policies for the same table** applied from different files, last-write-wins, with no single file being authoritative — e.g. `tournaments` INSERT has *"Only admins can insert tournaments"* (early), *"Organizers can create tournaments"* (`v3`), *"Only admins and hosts can create tournaments"* (`v4_launch_readiness`).
 - Result: **there is no known-good way to reproduce the production schema from zero.** Phase 6 addresses this without destroying already-applied dated migrations.
 
+### CONFIRMED (Phase 12 static analysis) — `supabase db reset` currently FAILS on a blank DB
+
+Ran a script over `supabase/migrations/*.sql`: **18 core tables are created by NO dated migration** — including `profiles`, `games`, `tournaments`, `tournament_participants`, `matches`, `pulsepoints_ledger`, `tournament_wallet_transactions`, `leaderboard_entries`, `outbox_events`, `audit_logs`, `posts`, `announcements`, `clubs`, `organizers`, `organizer_members`, `global_permissions`, `tournament_rounds`, `match_confirmations`.
+
+They live only in the 14 root `supabase_*.sql` scripts. `20260117000001_admin_system_upgrade.sql` `ALTER`s `profiles`, so a clean `supabase db reset` errors on the first dated migration. **The migration chain is not reproducible from zero (STEP 2 = FAILED).**
+
+Fix requires a schema-only `pg_dump` of production (not available in this environment). `scripts/build-baseline-migration.sh` automates generating `00000000000001_baseline_schema.sql` from a read-only prod connection; the team must run it, review, and validate with a double `supabase db reset` + `supabase test db` on a scratch project. **State: `BLOCKED — ENVIRONMENT`.**
+
 ---
 
 ## 7. Uncommitted / untracked files to preserve
