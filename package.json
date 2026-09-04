@@ -13,7 +13,12 @@
     "test:db": "supabase test db",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
-    "db:verify": "supabase db reset --no-seed && supabase db reset --no-seed && supabase test db"
+    "db:verify": "supabase db reset --no-seed && supabase db reset --no-seed && supabase test db",
+    "db:analyze": "node scripts/analyze-migrations.mjs",
+    "db:baseline": "bash scripts/assemble-candidate-baseline.sh",
+    "readiness:check": "node scripts/readiness-check.mjs",
+    "readiness:beta": "node scripts/readiness-check.mjs --beta",
+    "readiness:real-money": "node scripts/readiness-check.mjs --real-money"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

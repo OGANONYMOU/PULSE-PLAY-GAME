@@ -13,14 +13,21 @@ import { supabase } from '@/lib/supabase';
  * Never gate anything security-relevant on these alone.
  */
 export type PlatformFlagKey =
+  | 'operating_mode_real_money'
   | 'real_money_enabled'
   | 'pp_purchase_enabled'
   | 'pp_redemption_enabled'
   | 'paid_registration_enabled'
   | 'payout_processing_enabled';
 
+/** True only when the platform is server-authoritatively in REAL_MONEY mode. */
+export function useIsRealMoneyMode(): boolean {
+  return usePlatformFlag('real_money_enabled').enabled;
+}
+
 // Fail closed: until we hear otherwise from the server, treat money features as off.
 const DEFAULT_STATE: Record<PlatformFlagKey, boolean> = {
+  operating_mode_real_money: false,
   real_money_enabled: false,
   pp_purchase_enabled: false,
   pp_redemption_enabled: false,
@@ -47,15 +54,17 @@ async function loadFlags(): Promise<Record<string, boolean>> {
       const map: Record<string, boolean> = { ...DEFAULT_STATE };
       for (const row of rows) map[row.key] = row.enabled;
 
-      // Mirror the server's master-gate semantics for the money-movement flags.
-      const master = map.real_money_enabled === true;
+      // Mirror the server's gate semantics: money-movement capabilities require
+      // operating_mode_real_money AND real_money_enabled AND the specific key.
+      const realMoneyMode = map.operating_mode_real_money === true && map.real_money_enabled === true;
+      map.real_money_enabled = realMoneyMode; // expose the *effective* mode under this key
       for (const k of [
         'pp_purchase_enabled',
         'pp_redemption_enabled',
         'paid_registration_enabled',
         'payout_processing_enabled',
       ] as const) {
-        map[k] = master && map[k] === true;
+        map[k] = realMoneyMode && map[k] === true;
       }
 
       cache = map;
