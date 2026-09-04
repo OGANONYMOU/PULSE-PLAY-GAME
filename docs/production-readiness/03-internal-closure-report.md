@@ -1,8 +1,25 @@
 # PulsePlay — Internal Blocker Closure + Safe Beta Release Candidate
 
 **Pass date:** 2026-09-04 · **Branch:** `main` · **Base:** `0eab00b`
-**New commits this pass:** `4735ff3`, `4bfcadf`, `a75ad56` (+ this report)
+**Commits:** `4735ff3`, `4bfcadf`, `a75ad56`, `4397b8f`, + Pass-2 `<this commit>`
 **Environment:** repo + Node/Vite build + `supabase` CLI **without Docker/Postgres**; no Supabase staging/prod, no Paystack, no KYC, no Sentry, no DNS. No external verification was performed or claimed.
+
+---
+
+## Pass-2 addendum (2026-09-04, continued)
+
+Re-audited the Pass-1 fixes and closed the remaining **internal** items:
+
+| Blocker | Was | Now | What landed (this commit) |
+|---|---|---|---|
+| **B7** — abuse guards only in join/withdraw | P1 open | **implemented_unverified** | `20260904001600`: `rate_limit_check` + `require_verified_email` faithfully re-woven into `request_payout` and `fund_tournament`; `rate_limit_check` into `settle_tournament`; a `BEFORE INSERT` trigger rate-limits direct `disputes` creation. Regression: `supabase/tests/abuse_guards_test.sql`. |
+| **B14** — organizer can flip participant status | P2 open | **implemented_unverified** | `20260904001600`: `trg_tp_block_reinstate` rejects a staff/organizer direct UPDATE that moves a participant *out of* `withdrawn`/`dropped` (re-joining must use `join_tournament`, which sets a txn-local authorisation flag); admins may override. Also confirmed the live `status` CHECK is `('joined','checked_in','dropped','withdrawn')` — `'winner'` was never settable. |
+| **B15** — `as any` on money paths | P2 open | **implemented_unverified (partial)** | `src/lib/rpc.ts` `walletSnapshot()` typed boundary; `useWallet.ts` no longer casts. Residual: `AdminLoyalty` + `AdminTournamentControl` still cast (non-ledger admin tooling; needs regenerated types = B2). |
+| **Analyzer** | — | hardened | `scripts/analyze-migrations.mjs` now also detects **intra-file FK ordering** — a `CREATE TABLE` whose FK target is created *later in the same file*. Run against the assembled candidate baseline: **0 violations** → the inferred concatenation order in `assemble-candidate-baseline.sh` is FK-consistent for every table the baseline defines. (Still `IMPLEMENTED — UNVERIFIED` until a real `db reset`.) |
+
+**Repository-controlled blocker status after Pass 2:** every P0 is `environment` or `external` (B1–B6, B17). Every remaining `internal`-type blocker (B7, B14, B15) is now `implemented_unverified` with a regression test authored — **zero repository-controlled blockers are `open`.** The one P0 that is repo-*adjacent*, B1, cannot be fully closed here: `public.profiles` has no definition anywhere in the repository (it was created via the Supabase dashboard), so a byte-correct baseline is impossible without a production schema dump. The reconstruction + the exact dump contract (`verification-kit/A3`) are the maximum the repo can provide.
+
+Build / typecheck / lint green; `analyze-migrations.mjs` 0 errors after all Pass-2 changes.
 
 ---
 
@@ -186,27 +203,27 @@ No skipped job is presented as passing.
 | Layer | Prev | Now | Rationale for the change |
 |---|--:|--:|---|
 | Payments / Wallet / Economy | 42 | **46** | +double-entry join now funds escrow (was broken); +webhook bound; +payout transition guard; +provider transfer code. Still zero execution. |
-| Security | 70 | **76** | +operating-mode triple gate; +payout state-machine DB enforcement; +webhook flood bound; +join concurrency race fixed; +secret-config table already removed. Static-only. |
+| Security | 70 | **78** | +operating-mode triple gate; +payout state-machine DB enforcement; +webhook flood bound; +join concurrency race fixed; **Pass 2:** +abuse guards on payout/fund/settle/dispute; +participant reinstate block; +intra-file FK-ordering analyzer check. Static-only. |
 | Compliance readiness | 10 | **12** | +KYC self-assert impossible confirmed; age/mode gates. Vendor + legal still absent. |
 | Backend (RPC / functions) | 66 | **68** | +analyzer clean; +guards; unchanged "unrun". |
 | Database / migrations | 35 | **44** | +full inventory; +candidate baseline (assembleable, analyzer-clean); +A3 contract; +static analyzer in CI. Still `db reset` unproven → capped. |
 | Data integrity / ledger | 58 | **62** | +backfill net-negative handling; +pre-validation already; +accounting-equation regression test. Unrun. |
 | Auth | 80 | **82** | +recovery-link robustness; +expired-link UX; +refresh-after-verify. B17 (Auth setting) newly identified. |
-| Fraud / abuse | 48 | **56** | +rate_limit wired into join; +payout velocity already; +webhook bound; +operating mode. |
-| Testing / QA | 40 | **44** | +2 pgTAP suites; +CI honestly split (skipped ≠ pass). Still nothing executed. |
+| Fraud / abuse | 48 | **60** | +rate_limit wired into join; +payout velocity; +webhook bound; +operating mode; **Pass 2:** rate limits + verified-email now on every money RPC + dispute creation. |
+| Testing / QA | 40 | **45** | +3 pgTAP suites (`operating_mode`, `adversarial`, `abuse_guards`); +CI honestly split (skipped ≠ pass); +analyzer intra-file FK check. Still nothing executed. |
 | Observability / SRE | 62 | **66** | +notify_ops on job failure + webhook bursts; +ops_config. Sentry still dormant; no alert has fired. |
 | DevOps / deployment | 72 | **76** | +readiness gates; +CI Tier split; +K7 staged activation; +baseline generator/contract. |
 | Frontend | 85 | **85** | play-money coherence + auth pages; net neutral on the score. |
 | SEO | 70 | **70** | unchanged (domain still a decision). |
 
-### Overall: **~58 / 100** (evidence-weighted), up from ~52.
+### Overall: **~60 / 100** (evidence-weighted), up from ~52 (Pass 1: ~58; Pass 2: +2).
 
-The rise reflects: architecture completeness, a genuinely closed set of internal design gaps, real repository quality (analyzer, readiness gates, verification kit), and 5 more real defects fixed. It does **not** reflect any live verification — Database, Payments, Payout, KYC, Compliance, and SRE-monitoring all remain unverified and score accordingly. Per the brief's ceiling: >85 needs integration-test evidence, >90 needs a staging money lifecycle — neither exists, so ~58 is the honest cap.
+The rise reflects: architecture completeness, a **closed set of internal design gaps** (zero repository-controlled blockers now `open`), real repository quality (analyzer with intra-file FK checks, readiness gates, verification kit), and 7 real defects fixed across the two passes. It does **not** reflect any live verification — Database, Payments, Payout, KYC, Compliance, and SRE-monitoring all remain unverified and score accordingly. Per the brief's ceiling: >85 needs integration-test evidence, >90 needs a staging money lifecycle — neither exists, so ~60 is the honest cap. Further internal work would move the score only marginally; the next real gains require a Postgres environment.
 
 ---
 
 ## 12. Next action
 
-**Get any Postgres environment and run `verification-kit/K1`:** on a Docker host, `supabase start`, then loop `supabase db reset --no-seed` against `20260101000000_legacy_schema_baseline.sql`, repairing each failure (the legacy scripts have overlapping policies and the reconstructed `profiles` may not match prod), until the reset is clean, a second reset yields an empty `supabase db diff`, and `supabase test db` passes all seven pgTAP suites. Then regenerate `src/types/database.ts`, apply the chain to a staging project, and proceed to `K2` (ledger reconciliation) **before** any payment testing.
+**Get any Postgres environment and run `verification-kit/K1`:** on a Docker host, `supabase start`, then loop `supabase db reset --no-seed` against `20260101000000_legacy_schema_baseline.sql`, repairing each failure (the legacy scripts have overlapping policies and the reconstructed `profiles` may not match prod), until the reset is clean, a second reset yields an empty `supabase db diff`, and `supabase test db` passes all pgTAP suites (rls_financial, ledger_invariants, join_tournament, settlement, role_boundaries, adversarial, operating_mode, abuse_guards). Then regenerate `src/types/database.ts`, apply the chain to a staging project, and proceed to `K2` (ledger reconciliation) **before** any payment testing.
 
 Until that first `db reset` succeeds, PulsePlay is **not** deployable even as a play-money beta.

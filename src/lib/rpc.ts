@@ -66,3 +66,38 @@ export async function requestPayout(args: {
   });
   return { data: data ?? null, error: error ?? null };
 }
+
+export type WalletTxnRow = {
+  id: string;
+  type: string;
+  amount: number;
+  currency: string;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  tournament_id: string;
+};
+
+/**
+ * Reads the two tables that back the wallet UI: the append-only
+ * pulsepoints_ledger (authoritative balance = Σ delta) and the human-readable
+ * tournament_wallet_transactions projection. One typed boundary; no `as any`
+ * in the hook.
+ */
+export async function walletSnapshot(userId: string): Promise<{
+  balance: number;
+  transactions: WalletTxnRow[];
+}> {
+  const [ledgerRes, txnRes] = await Promise.all([
+    db.from('pulsepoints_ledger').select('delta').eq('user_id', userId),
+    db.from('tournament_wallet_transactions')
+      .select('id, type, amount, currency, status, notes, created_at, tournament_id')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(25),
+  ]);
+  const ledger = (ledgerRes.data as { delta: number }[] | null) ?? [];
+  const balance = ledger.reduce((acc, r) => acc + (r.delta ?? 0), 0);
+  const transactions = (txnRes.data as WalletTxnRow[] | null) ?? [];
+  return { balance, transactions };
+}

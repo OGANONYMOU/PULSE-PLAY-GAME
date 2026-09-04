@@ -107,6 +107,28 @@ for (const f of files) {
     }
   }
 
+  // 3b. INTRA-FILE ordering — a CREATE TABLE whose FK target is created LATER
+  //     in the SAME file. (A FK to a table created by an EARLIER file is fine.)
+  //     Catches assembly-order bugs in the concatenated legacy baseline.
+  {
+    const thisFileCreates = new Set(
+      [...noComments.matchAll(/create table (?:if not exists )?(?:public\.)?"?([a-z0-9_]+)"?/gi)].map((m) => m[1].toLowerCase()),
+    );
+    const createdSoFar = new Set();
+    for (const stmt of noComments.split(/;\s*(?:\n|$)/)) {
+      const cm = /create table (?:if not exists )?(?:public\.)?"?([a-z0-9_]+)"?/i.exec(stmt);
+      if (!cm) continue;
+      for (const rm of stmt.matchAll(/references\s+(?:public\.)?"?([a-z0-9_]+)"?/gi)) {
+        const target = rm[1].toLowerCase();
+        if (target === cm[1].toLowerCase()) continue;
+        if (thisFileCreates.has(target) && !createdSoFar.has(target)) {
+          E(`${f}: public.${cm[1].toLowerCase()} FK -> public.${target}, which this file creates LATER (reorder)`);
+        }
+      }
+      createdSoFar.add(cm[1].toLowerCase());
+    }
+  }
+
   // 4. SECURITY DEFINER without SET search_path
   const defs = [...noComments.matchAll(/create (?:or replace )?function\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*?\blanguage\b[\s\S]*?(?=\$\$|\bas\b)/gi)];
   for (const d of defs) {

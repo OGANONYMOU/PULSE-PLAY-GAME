@@ -143,11 +143,14 @@ begin
 
   -- 8. Seat / re-activate.
   if v_existing.id is not null then
+    -- authorise the reinstate guard (trg_tp_block_reinstate) for this txn only
+    perform set_config('pulseplay.tp_reinstate_ok', 'on', true);
     update public.tournament_participants
        set status = 'joined',
            in_game_username = coalesce(p_in_game_username, in_game_username),
            checked_in_at = null, joined_at = now()
      where id = v_existing.id;
+    perform set_config('pulseplay.tp_reinstate_ok', 'off', true);
     v_reactivated := true;
   else
     insert into public.tournament_participants (tournament_id, user_id, status, in_game_username)
