@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIsRealMoneyMode } from '@/lib/killSwitch';
 import { useHostableOrganizers, useOrganizerManagement } from '@/hooks/useOrganizers';
 import { toast } from 'sonner';
 import { writeAudit } from '@/lib/audit';
@@ -644,6 +645,7 @@ export function TournamentCreateNew() {
   const { organizers, loading: organizersLoading, refresh: refreshOrganizers } = useHostableOrganizers() as ReturnType<typeof useHostableOrganizers> & { refresh?: () => void };
   const { createOrganizer } = useOrganizerManagement();
   
+  const realMoneyMode = useIsRealMoneyMode();
   const [step, setStep] = useState(0);
   const [games, setGames] = useState<Game[]>([]);
   const [saving, setSaving] = useState(false);
@@ -717,9 +719,11 @@ export function TournamentCreateNew() {
       tournament_family: form.tournament_family,
       tournament_type: form.tournament_type,
       date: form.date,
-      prize_pool: form.prize_amount > 0 ? `${form.prize_amount} PP` : '0',
-      prize_amount: form.prize_amount,
-      entry_fee: form.entry_fee,
+      // Belt-and-suspenders: the UI disables these in beta and the DB trigger
+      // rejects them, but never send a paid config from a play-money client.
+      prize_pool: realMoneyMode && form.prize_amount > 0 ? `${form.prize_amount} PP` : '0',
+      prize_amount: realMoneyMode ? form.prize_amount : 0,
+      entry_fee: realMoneyMode ? form.entry_fee : 0,
       currency: form.currency,
       max_players: form.max_players,
       team_size: form.team_size,
@@ -1018,12 +1022,20 @@ export function TournamentCreateNew() {
             {step === 4 && (
               <div className="space-y-5">
                 <h2 className="font-orbitron font-bold text-lg text-white">Prize & Entry</h2>
-                
+
+                {!realMoneyMode && (
+                  <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-200/90">
+                    Beta: paid entry fees and cash prizes are disabled. Tournaments are free to
+                    enter with virtual prizes only. (The server rejects paid tournaments in this mode.)
+                  </div>
+                )}
+
                 <div>
-                  <FieldLabel label="Entry Fee (PulsePoints)" hint="0 = free to enter" />
+                  <FieldLabel label="Entry Fee (PulsePoints)" hint={realMoneyMode ? '0 = free to enter' : 'disabled in beta'} />
                   <Input
                     type="number"
                     min="0"
+                    disabled={!realMoneyMode}
                     value={form.entry_fee === 0 ? '' : form.entry_fee}
                     onChange={(e) => setForm(prev => ({ ...prev, entry_fee: parseInt(e.target.value) || 0 }))}
                     placeholder="0"
@@ -1032,10 +1044,11 @@ export function TournamentCreateNew() {
                 </div>
 
                 <div>
-                  <FieldLabel label="Prize Pool (PulsePoints)" hint="Winner receives this amount" />
+                  <FieldLabel label="Prize Pool (PulsePoints)" hint={realMoneyMode ? 'Winner receives this amount' : 'disabled in beta'} />
                   <Input
                     type="number"
                     min="0"
+                    disabled={!realMoneyMode}
                     value={form.prize_amount === 0 ? '' : form.prize_amount}
                     onChange={(e) => setForm(prev => ({ ...prev, prize_amount: parseInt(e.target.value) || 0 }))}
                     placeholder="0"

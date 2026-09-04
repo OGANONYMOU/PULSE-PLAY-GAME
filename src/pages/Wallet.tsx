@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
-import { usePlatformFlag } from '@/lib/killSwitch';
+import { usePlatformFlag, useIsRealMoneyMode } from '@/lib/killSwitch';
 import { purchaseInit } from '@/lib/rpc';
+import { BetaModeNotice } from '@/components/BetaModeNotice';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -19,6 +20,7 @@ export function Wallet(): React.ReactElement {
   const { balance, transactions, loading } = useWallet(user?.id);
   const { enabled: redemptionEnabled } = usePlatformFlag('pp_redemption_enabled');
   const { enabled: purchaseEnabled } = usePlatformFlag('pp_purchase_enabled');
+  const realMoney = useIsRealMoneyMode();
   const [topUpNaira, setTopUpNaira] = useState('1000');
   const [buying, setBuying] = useState(false);
 
@@ -78,8 +80,12 @@ export function Wallet(): React.ReactElement {
           <p className="font-orbitron text-4xl sm:text-5xl font-black gradient-text mb-1">
             {loading ? '—' : balance.toLocaleString()} <span className="text-lg font-bold text-white/50">PP</span>
           </p>
-          <p className="text-white/40 text-sm">≈ ₦{nairaValue.toLocaleString()}</p>
+          {realMoney
+            ? <p className="text-white/40 text-sm">≈ ₦{nairaValue.toLocaleString()}</p>
+            : <p className="text-white/30 text-xs">Play credits — no cash value in beta</p>}
         </div>
+
+        <BetaModeNotice className="mb-6" />
 
         {/* Buy PulsePoints */}
         {purchaseEnabled && (
@@ -107,7 +113,8 @@ export function Wallet(): React.ReactElement {
           </div>
         )}
 
-        {/* Redeem */}
+        {/* Redeem — hidden entirely in play-money mode (nothing to redeem to) */}
+        {realMoney && (
         <div className="rounded-2xl bg-white/5 border border-white/10 p-5 sm:p-6 mb-6">
           <h2 className="font-orbitron font-bold text-sm text-white mb-3 flex items-center gap-2">
             <ArrowUpRight className="w-4 h-4 text-cyan-400" /> Redeem
@@ -132,6 +139,7 @@ export function Wallet(): React.ReactElement {
                 : `You need at least ${MIN_REDEEM_PP.toLocaleString()} PP to redeem.`}
           </p>
         </div>
+        )}
 
         {/* Transaction history */}
         <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">

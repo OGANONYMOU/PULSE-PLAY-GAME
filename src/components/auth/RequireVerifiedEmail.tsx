@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MailWarning } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 
 /**
@@ -38,6 +39,11 @@ export function RequireVerifiedEmail({ children }: { children: React.ReactNode }
           className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold w-full">
           {busy ? 'Sending…' : 'Resend verification email'}
         </Button>
+        <button
+          onClick={async () => { await supabase.auth.refreshSession(); location.reload(); }}
+          className="mt-3 text-xs text-white/40 hover:text-cyan-300 transition-colors">
+          I've already verified — refresh
+        </button>
       </div>
     </div>
   );

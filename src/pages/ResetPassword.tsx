@@ -25,13 +25,19 @@ export function ResetPassword(): React.ReactElement {
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
-    // If we arrive with a recovery session, switch to the set-password form.
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+    const looksLikeRecoveryUrl = () => {
+      const s = window.location.search + window.location.hash;
+      return /type=recovery/.test(s) || /[?&#]code=/.test(s) || /access_token=/.test(s);
+    };
+    // Supabase fires PASSWORD_RECOVERY once it exchanges the link.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setMode('recovery');
+      // Fallback: any session established while sitting on /auth/reset with a
+      // recovery-shaped URL is a recovery flow.
+      else if (session && looksLikeRecoveryUrl()) setMode('recovery');
     });
     supabase.auth.getSession().then(({ data }) => {
-      const hash = window.location.hash;
-      if (data.session && /type=recovery/.test(hash)) setMode('recovery');
+      if (data.session && looksLikeRecoveryUrl()) setMode('recovery');
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -50,6 +56,15 @@ export function ResetPassword(): React.ReactElement {
     if (pw.length < 8) { toast.error('Password must be at least 8 characters.'); return; }
     if (pw !== pw2) { toast.error('Passwords do not match.'); return; }
     setBusy(true);
+    // updateUser needs an active (recovery) session; if the link expired there
+    // won't be one and Supabase returns an auth error we surface plainly.
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session) {
+      setBusy(false);
+      toast.error('Your reset link has expired. Request a new one.');
+      setMode('request'); setSent(false);
+      return;
+    }
     const { error } = await updatePassword(pw);
     setBusy(false);
     if (error) { toast.error(error.message); return; }

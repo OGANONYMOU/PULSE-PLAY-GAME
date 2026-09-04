@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGames } from '@/hooks/useGames';
 import { useWallet } from '@/hooks/useWallet';
+import { useIsRealMoneyMode } from '@/lib/killSwitch';
 import { toast } from 'sonner';
 
 const ENTRY_FEE_PRESETS = [0, 50, 100, 250, 500];
@@ -24,11 +25,14 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
   const { games } = useGames();
   const { balance } = useWallet(profile?.id);
 
+  const realMoneyMode = useIsRealMoneyMode();
   const [gameId, setGameId] = useState('');
-  const [entryFee, setEntryFee] = useState(0);
+  const [entryFeeRaw, setEntryFee] = useState(0);
   const [inGameId, setInGameId] = useState('');
   const [creating, setCreating] = useState(false);
 
+  // Paid quick tournaments are only possible in real-money mode.
+  const entryFee = realMoneyMode ? entryFeeRaw : 0;
   const winnerGets = entryFee * QUICK_MAX_PLAYERS;
   const insufficientBalance = balance < entryFee;
   const canCreate = !!gameId && inGameId.trim() !== '' && !insufficientBalance;
@@ -144,6 +148,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
             </Select>
           </div>
 
+          {realMoneyMode ? (
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Entry Fee (PP)</label>
             <div className="flex gap-1.5 mb-2 flex-wrap">
@@ -170,6 +175,11 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               className="bg-white/5 border-white/10 text-white"
             />
           </div>
+          ) : (
+            <p className="text-xs text-cyan-200/80 rounded-lg bg-cyan-500/10 border border-cyan-500/25 px-3 py-2">
+              Beta: quick tournaments are free to enter with virtual prizes.
+            </p>
+          )}
 
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Your In-Game ID</label>
