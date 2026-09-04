@@ -102,6 +102,10 @@ begin
 
   -- 7. Charge the entry fee, exactly once, atomically.
   if v_fee > 0 then
+    -- Lock the joining user's row so two concurrent paid joins into DIFFERENT
+    -- tournaments cannot both pass the balance check and both debit.
+    perform 1 from public.profiles where id = v_uid for update;
+
     if v_double then
       if public.user_spendable_balance(v_uid) < v_fee then
         raise exception 'join_tournament: insufficient PulsePoints' using errcode = 'P0001';

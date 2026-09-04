@@ -141,12 +141,12 @@
     },
     {
       "id": "B13",
-      "title": "Webhook records unbounded invalid-signature rows",
+      "title": "Webhook invalid-signature surface",
       "severity": "P2", "category": "security", "owner": "backend", "type": "internal",
-      "status": "open",
-      "evidence": "paystack-webhook inserts a payment_events row before the signature check.",
-      "resolution": "Add an edge rate-limit / IP cap; TTL/retention on payment_events; only persist invalid-sig rows above a threshold with a counter.",
-      "verify": "load test: 10k bad-sig POSTs do not grow payment_events unboundedly",
+      "status": "implemented_unverified",
+      "evidence": "FIXED (20260904001500 + paystack-webhook rewrite): forged/unsigned requests now hit a bounded daily aggregate (webhook_rejections) via record_webhook_rejection(), with notify_ops() bursts at 10/100/1000. No per-request row is written for invalid signatures. Not load-tested.",
+      "resolution": "Load test in staging: 10k bad-sig POSTs must not grow payment_events; confirm the burst alert fires.",
+      "verify": "verification-kit/K3 bad-signature step + a load check",
       "blocks_beta": false,
       "blocks_real_money": false
     },

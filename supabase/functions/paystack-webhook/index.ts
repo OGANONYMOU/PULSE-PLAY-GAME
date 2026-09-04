@@ -18,31 +18,37 @@ Deno.serve(async (req) => {
   const sig = req.headers.get('x-paystack-signature');
   const valid = await verifyPaystackSignature(raw, sig);
 
-  let evt: any;
-  try { evt = JSON.parse(raw); } catch { return json({ error: 'bad json' }, 400); }
-
   const db = serviceClient();
+
+  // Reject forged / unsigned requests WITHOUT writing a per-request row
+  // (bounded aggregate only — prevents storage-bloat flooding).
+  if (!valid) {
+    await db.rpc('record_webhook_rejection', { p_reason: 'invalid_signature', p_sample: null });
+    return json({ error: 'invalid signature' }, 401);
+  }
+
+  let evt: any;
+  try { evt = JSON.parse(raw); }
+  catch {
+    await db.rpc('record_webhook_rejection', { p_reason: 'malformed', p_sample: null });
+    return json({ error: 'bad json' }, 400);
+  }
+
   const providerEventId: string =
     evt?.id?.toString() ?? evt?.data?.id?.toString() ?? `${evt?.event}:${evt?.data?.reference}`;
 
-  // Record the receipt first (dedupe on provider_event_id).
+  // Now that the request is authentic, record the receipt (dedupe on id).
   const { error: insErr } = await db.from('payment_events').insert({
     provider: 'paystack',
     provider_event_id: providerEventId,
     event_type: evt?.event ?? 'unknown',
-    signature_valid: valid,
+    signature_valid: true,
     raw: evt,
   });
-  // Unique violation => we've already seen this event. Ack and stop.
   if (insErr && !/duplicate key/i.test(insErr.message)) {
     return json({ error: 'could not record event' }, 500);
   }
   if (insErr) return json({ ok: true, note: 'duplicate event ignored' });
-
-  if (!valid) {
-    // Recorded for the security dashboard; do NOT act on it.
-    return json({ error: 'invalid signature' }, 401);
-  }
 
   const type: string = evt.event;
   const data = evt.data ?? {};

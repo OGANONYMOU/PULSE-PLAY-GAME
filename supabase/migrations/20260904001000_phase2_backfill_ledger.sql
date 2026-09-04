@@ -77,12 +77,16 @@ begin
   loop
     v_users := v_users + 1;
 
+    -- reviewed defaults false. A net-negative attributed sum is an anomaly that
+    -- must stay flagged for review even across reruns.
     insert into public.ledger_backfill_review (user_id, legacy_total, attributed, quarantined)
     values (r.user_id, r.legacy_total, r.attributed, r.legacy_total - r.attributed)
     on conflict (user_id) do update
       set legacy_total = excluded.legacy_total,
           attributed   = excluded.attributed,
-          quarantined  = excluded.quarantined;
+          quarantined  = excluded.quarantined,
+          reviewed     = case when excluded.attributed < 0 then false
+                              else public.ledger_backfill_review.reviewed end;
 
     v_quarant := v_quarant + (r.legacy_total - r.attributed);
 
