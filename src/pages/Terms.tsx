@@ -20,12 +20,12 @@ export function Terms() {
           <h1 className="font-orbitron text-4xl sm:text-5xl font-black text-white mb-4 uppercase tracking-wider">
             Terms of Service
           </h1>
-          <p className="text-slate-400 max-w-2xl mx-auto text-lg">
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
             Last Updated: November 26, 2026. Please read these terms carefully before participating in PulsePlay tournaments.
           </p>
         </motion.div>
 
-        <div className="space-y-8 text-slate-300">
+        <div className="space-y-8 text-foreground/85">
           <Section title="1. Acceptance of Terms">
             <p>
               By accessing or using the PulsePlay platform, registering for an account, or participating in any tournament, you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not access or use the platform.
@@ -72,7 +72,7 @@ export function Terms() {
           </Section>
         </div>
 
-        <div className="mt-12 text-center text-slate-400 text-sm">
+        <div className="mt-12 text-center text-muted-foreground text-sm">
           {SUPPORT_EMAIL
             ? <>If you have any questions about these Terms, please contact <a className="text-cyan-400 hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</>
             : <>If you have any questions about these Terms, please contact the PulsePlay team through the support channel listed on our website.</>}
@@ -88,13 +88,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="p-6 sm:p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors"
+      className="p-6 sm:p-8 rounded-2xl bg-white/5 border border-border hover:border-cyan-500/30 transition-colors"
     >
       <h2 className="font-orbitron text-xl font-bold text-white mb-4 flex items-center gap-2">
         <ChevronRight className="w-5 h-5 text-cyan-400" />
         {title}
       </h2>
-      <div className="text-slate-400 leading-relaxed">
+      <div className="text-muted-foreground leading-relaxed">
         {children}
       </div>
     </motion.section>

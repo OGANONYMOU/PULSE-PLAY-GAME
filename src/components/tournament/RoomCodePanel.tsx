@@ -70,7 +70,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
       className={cn(
         'p-4 rounded-2xl border space-y-3',
-        isLocked ? 'bg-white/[0.03] border-white/[0.08] opacity-60' : 'bg-white/[0.04] border-white/10'
+        isLocked ? 'bg-white/[0.03] border-border opacity-60' : 'bg-white/[0.04] border-border'
       )}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
 
       {!isLocked && (
         <div className="grid grid-cols-2 gap-2">
-          <div className="p-2.5 rounded-xl bg-black/30 border border-white/[0.08] flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-xl bg-black/30 border border-border flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Room ID</p>
               <p className="font-mono text-sm text-white font-bold truncate">{code.room_id}</p>
@@ -102,7 +102,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
               <Copy className="w-3 h-3 text-white/50" />
             </button>
           </div>
-          <div className="p-2.5 rounded-xl bg-black/30 border border-white/[0.08] flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-xl bg-black/30 border border-border flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Password</p>
               <p className="font-mono text-sm text-white font-bold truncate">
@@ -190,8 +190,8 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
     }
   };
 
-  const selectCls = 'w-full h-9 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50';
-  const inputCls = 'w-full h-9 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm outline-none focus:border-cyan-500/50 placeholder:text-white/50';
+  const selectCls = 'w-full h-9 bg-white/5 border border-border text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50';
+  const inputCls = 'w-full h-9 bg-white/5 border border-border text-white rounded-xl px-3 text-sm outline-none focus:border-cyan-500/50 placeholder:text-white/50';
 
   return (
     <div className="space-y-4">

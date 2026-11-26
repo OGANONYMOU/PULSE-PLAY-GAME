@@ -138,10 +138,10 @@ export function BRGameResultModal({
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
-          className="w-full sm:max-w-md bg-[#0b0b18] border border-white/10 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
+          className="w-full sm:max-w-md bg-[#0b0b18] border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-orange-500/15 flex items-center justify-center">
                 <Crosshair className="w-4 h-4 text-orange-400" />
@@ -191,7 +191,7 @@ export function BRGameResultModal({
                   </button>
                 )}
                 <button onClick={onClose}
-                  className="w-full py-2.5 rounded-xl border border-white/[0.12] text-white/50 text-sm hover:bg-white/5 transition-all">
+                  className="w-full py-2.5 rounded-xl border border-border text-white/50 text-sm hover:bg-white/5 transition-all">
                   Done
                 </button>
               </div>
@@ -203,7 +203,7 @@ export function BRGameResultModal({
                     <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">Session #</label>
                     <div className="relative">
                       <select value={session} onChange={e => setSession(parseInt(e.target.value))}
-                        className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50">
+                        className="w-full h-10 bg-white/5 border border-border text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50">
                         {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>Session {n}</option>)}
                       </select>
                       <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
@@ -215,7 +215,7 @@ export function BRGameResultModal({
                     </label>
                     <div className="relative">
                       <select value={gameNum} onChange={e => setGameNum(parseInt(e.target.value))}
-                        className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50">
+                        className="w-full h-10 bg-white/5 border border-border text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50">
                         {Array.from({ length: config.games_per_session }, (_, i) => i + 1).map(n => (
                           <option key={n} value={n}>
                             Game {n}{usedGames.includes(n) ? ' ✓' : ''}
@@ -237,7 +237,7 @@ export function BRGameResultModal({
                       type="number" min="0" max="99" value={kills}
                       onChange={e => setKills(e.target.value)}
                       placeholder="0"
-                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-red-500/40 placeholder:text-white/50"
+                      className="w-full h-10 bg-white/5 border border-border text-white rounded-xl px-3 text-sm focus:outline-none focus:border-red-500/40 placeholder:text-white/50"
                     />
                   </div>
                   <div>
@@ -248,7 +248,7 @@ export function BRGameResultModal({
                       type="number" min="1" max="100" value={placement}
                       onChange={e => setPlacement(e.target.value)}
                       placeholder="#"
-                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-blue-500/40 placeholder:text-white/50"
+                      className="w-full h-10 bg-white/5 border border-border text-white rounded-xl px-3 text-sm focus:outline-none focus:border-blue-500/40 placeholder:text-white/50"
                     />
                   </div>
                 </div>
@@ -257,7 +257,7 @@ export function BRGameResultModal({
                 {preview && (
                   <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
                     className={`flex items-center justify-between p-3 rounded-xl border ${
-                      parseInt(placement) === 1 ? 'bg-yellow-500/8 border-yellow-500/25' : 'bg-white/[0.04] border-white/10'
+                      parseInt(placement) === 1 ? 'bg-yellow-500/8 border-yellow-500/25' : 'bg-white/[0.04] border-border'
                     }`}>
                     {parseInt(placement) === 1 && <span className="text-yellow-400 font-bold text-sm">{victoryLabel}</span>}
                     {parseInt(placement) !== 1 && <span className="text-[10px] text-white/60">#{placement} · {kills} kills</span>}
@@ -285,7 +285,7 @@ export function BRGameResultModal({
                     onChange={e => setProofFile(e.target.files?.[0] ?? null)} />
                   <button onClick={() => fileRef.current?.click()}
                     className={`w-full h-10 rounded-xl border text-sm flex items-center justify-center gap-2 transition-all ${
-                      proofFile ? 'border-green-500/40 bg-green-500/8 text-green-400' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/20'
+                      proofFile ? 'border-green-500/40 bg-green-500/8 text-green-400' : 'border-border bg-white/5 text-white/60 hover:border-foreground/30'
                     }`}>
                     <Upload className="w-3.5 h-3.5" />
                     {proofFile ? proofFile.name.slice(0, 28) + (proofFile.name.length > 28 ? '…' : '') : 'Upload screenshot'}

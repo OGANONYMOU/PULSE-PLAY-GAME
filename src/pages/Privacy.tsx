@@ -20,12 +20,12 @@ export function Privacy() {
           <h1 className="font-orbitron text-4xl sm:text-5xl font-black text-white mb-4 uppercase tracking-wider">
             Privacy Policy
           </h1>
-          <p className="text-slate-400 max-w-2xl mx-auto text-lg">
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
             Last Updated: November 26, 2026. Your privacy and data security are our top priorities.
           </p>
         </motion.div>
 
-        <div className="space-y-8 text-slate-300">
+        <div className="space-y-8 text-foreground/85">
           <Section title="1. Information We Collect">
             <p className="mb-4">We collect information to provide better services to our users. This includes:</p>
             <ul className="list-disc pl-5 space-y-2">
@@ -87,13 +87,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="p-6 sm:p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors"
+      className="p-6 sm:p-8 rounded-2xl bg-white/5 border border-border hover:border-cyan-500/30 transition-colors"
     >
       <h2 className="font-orbitron text-xl font-bold text-white mb-4 flex items-center gap-2">
         <ChevronRight className="w-5 h-5 text-cyan-400" />
         {title}
       </h2>
-      <div className="text-slate-400 leading-relaxed">
+      <div className="text-muted-foreground leading-relaxed">
         {children}
       </div>
     </motion.section>

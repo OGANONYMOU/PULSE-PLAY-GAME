@@ -40,7 +40,7 @@ export function MobileBottomNav(): React.ReactElement | null {
         className="fixed bottom-0 left-0 right-0 z-50 sm:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="glass border-t border-white/10 bg-black/80 backdrop-blur-xl">
+        <div className="glass border-t border-border bg-black/80 backdrop-blur-xl">
           <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-2">
             {mobileNavItems.map((item) => {
               const Icon = item.icon;

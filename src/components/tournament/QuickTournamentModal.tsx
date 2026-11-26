@@ -122,7 +122,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full bg-[#0d0d1e] border-white/10">
+      <DialogContent className="max-w-md w-full bg-[#0d0d1e] border-border">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-cyan-400" />Quick Tournament
@@ -133,7 +133,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Game</label>
             <Select value={gameId} onValueChange={setGameId}>
-              <SelectTrigger className="bg-white/5 border-white/10 text-white">
+              <SelectTrigger className="bg-white/5 border-border text-white">
                 <SelectValue placeholder="Select a game" />
               </SelectTrigger>
               <SelectContent>
@@ -155,7 +155,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                     entryFee === preset
                       ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400'
-                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                      : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                   }`}
                 >
                   {preset === 0 ? 'Free' : preset}
@@ -167,7 +167,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               min={0}
               value={entryFee}
               onChange={e => setEntryFee(Math.max(0, Number(e.target.value)))}
-              className="bg-white/5 border-white/10 text-white"
+              className="bg-white/5 border-border text-white"
             />
           </div>
 
@@ -177,11 +177,11 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               value={inGameId}
               onChange={e => setInGameId(e.target.value)}
               placeholder="e.g. Pulse_Killer99"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
+              className="bg-white/5 border-border text-white placeholder:text-white/50"
             />
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-sm">
+          <div className="p-3.5 rounded-xl bg-white/5 border border-border flex items-center justify-between text-sm">
             <div>
               <p className="text-[10px] text-white/60 uppercase tracking-wider">Your Balance</p>
               <p className={`font-bold ${insufficientBalance ? 'text-red-400' : 'text-white'}`}>{balance.toLocaleString()} PP</p>

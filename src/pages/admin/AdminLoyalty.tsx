@@ -137,7 +137,7 @@ export function AdminLoyalty(): React.ReactElement {
   const activeCodes = codes.filter(c => c.is_active).length;
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
         className="flex items-start justify-between gap-4 flex-wrap">
@@ -164,7 +164,7 @@ export function AdminLoyalty(): React.ReactElement {
           { label: 'Active', val: activeCodes, Icon: CheckCircle, cls: 'text-green-400' },
           { label: 'Total Redemptions', val: totalUses, Icon: Users, cls: 'text-purple-400' },
         ].map(({ label, val, Icon, cls }) => (
-          <div key={label} className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-3">
+          <div key={label} className="p-4 rounded-2xl bg-white/[0.04] border border-border flex items-center gap-3">
             <Icon className={`w-5 h-5 ${cls} flex-shrink-0`} />
             <div>
               <div className="font-orbitron text-xl font-black text-white">{val}</div>
@@ -191,7 +191,7 @@ export function AdminLoyalty(): React.ReactElement {
             return (
               <motion.div key={c.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04 }}
-                className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex-wrap">
+                className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.04] border border-border flex-wrap">
                 {/* Code */}
                 <div className="flex items-center gap-2 min-w-[160px]">
                   <code className="font-mono font-bold text-sm text-white bg-white/[0.08] px-2 py-1 rounded-lg">
@@ -267,7 +267,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <Input value={form.code} onChange={e => setF('code', e.target.value.toUpperCase())}
                   className="font-mono uppercase" placeholder="PULSE-XXXXXX" />
                 <Button size="sm" variant="outline" onClick={() => setF('code', generateCode())}
-                  className="whitespace-nowrap text-xs border-white/15 text-white/50 hover:text-white">
+                  className="whitespace-nowrap text-xs border-border text-white/50 hover:text-white">
                   Generate
                 </Button>
               </div>

@@ -24,7 +24,7 @@ export function Wallet(): React.ReactElement {
   if (!user) {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6">
-        <div className="text-center p-10 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
+        <div className="text-center p-10 rounded-2xl bg-white/5 border border-border max-w-md w-full">
           <User className="w-16 h-16 mx-auto text-cyan-400 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Sign In Required</h2>
           <p className="text-white/50 text-sm mb-6">Please sign in to view your wallet.</p>
@@ -53,7 +53,7 @@ export function Wallet(): React.ReactElement {
         </div>
 
         {/* Cash-out is not live yet — say so plainly rather than imply it is. */}
-        <div className="rounded-2xl bg-white/5 border border-white/10 p-5 sm:p-6 mb-6">
+        <div className="rounded-2xl bg-white/5 border border-border p-5 sm:p-6 mb-6">
           <h2 className="font-orbitron font-bold text-sm text-white mb-3 flex items-center gap-2">
             <ArrowUpRight className="w-4 h-4 text-cyan-400" /> Cash redemption
           </h2>
@@ -68,8 +68,8 @@ export function Wallet(): React.ReactElement {
         </div>
 
         {/* Transaction history */}
-        <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-white/10">
+        <div className="rounded-2xl bg-white/5 border border-border overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-border">
             <h2 className="font-orbitron font-bold text-sm text-white/80">Transaction History</h2>
           </div>
           <div className="p-5 sm:p-6">
@@ -87,7 +87,7 @@ export function Wallet(): React.ReactElement {
                 {transactions.map((txn) => {
                   const isCredit = txn.amount >= 0;
                   return (
-                    <div key={txn.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+                    <div key={txn.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-border">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isCredit ? 'bg-green-500/15' : 'bg-red-500/15'}`}>
                         {isCredit
                           ? <ArrowDownRight className="w-4 h-4 text-green-400" />

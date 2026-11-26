@@ -80,10 +80,10 @@ type ActionCategory = typeof ACTION_CATEGORIES[number]['id'];
 
 const SEVERITY_CONFIG: Record<string, { color: string; bg: string; icon: React.ElementType; label: string }> = {
   // The database stores debug | info | warning | critical (default 'info'); low/medium/high are legacy UI values.
-  debug: { color: 'text-slate-400', bg: 'bg-slate-500/20', icon: Activity, label: 'Debug' },
+  debug: { color: 'text-muted-foreground', bg: 'bg-slate-500/20', icon: Activity, label: 'Debug' },
   info: { color: 'text-blue-400', bg: 'bg-blue-500/20', icon: Eye, label: 'Info' },
   warning: { color: 'text-orange-400', bg: 'bg-orange-500/20', icon: AlertTriangle, label: 'Warning' },
-  low: { color: 'text-slate-400', bg: 'bg-slate-500/20', icon: CheckCircle2, label: 'Low' },
+  low: { color: 'text-muted-foreground', bg: 'bg-slate-500/20', icon: CheckCircle2, label: 'Low' },
   medium: { color: 'text-blue-400', bg: 'bg-blue-500/20', icon: Eye, label: 'Medium' },
   high: { color: 'text-orange-400', bg: 'bg-orange-500/20', icon: AlertTriangle, label: 'High' },
   critical: { color: 'text-red-400', bg: 'bg-red-500/20', icon: ShieldAlert, label: 'Critical' },
@@ -107,12 +107,12 @@ const ACTION_ICONS: Record<string, { icon: React.ElementType; color: string }> =
   'content.post_delete': { icon: FileText, color: 'text-red-400' },
   'content.clip_delete': { icon: Gamepad2, color: 'text-red-400' },
   'system.login': { icon: Lock, color: 'text-green-400' },
-  'system.logout': { icon: Unlock, color: 'text-slate-400' },
+  'system.logout': { icon: Unlock, color: 'text-muted-foreground' },
   'system.permission_change': { icon: Shield, color: 'text-purple-400' },
   'moderation.resolve': { icon: Gavel, color: 'text-cyan-400' },
 };
 
-const getActionIcon = (action: string) => ACTION_ICONS[action] ?? { icon: Activity, color: 'text-slate-400' };
+const getActionIcon = (action: string) => ACTION_ICONS[action] ?? { icon: Activity, color: 'text-muted-foreground' };
 
 function formatTimestamp(ts: string): string {
   return format(new Date(ts), 'MMM dd, yyyy HH:mm:ss');
@@ -152,13 +152,13 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.02 }}
-      className="rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700 transition-colors"
+      className="rounded-xl overflow-hidden border border-border hover:border-border transition-colors"
     >
       <div
         onClick={() => hasDetails && onExpand(entry.id)}
         className={cn(
           'flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors',
-          isExpanded ? 'bg-slate-900/80' : 'bg-slate-950 hover:bg-slate-900/50'
+          isExpanded ? 'bg-card' : 'bg-card hover:bg-card'
         )}
       >
         <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', color.replace('text-', 'bg-').replace('400', '500') + '/20')}>
@@ -167,23 +167,23 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-slate-200">{entry.action}</span>
+            <span className="text-sm font-semibold text-foreground/85">{entry.action}</span>
             <SeverityBadge severity={entry.severity} />
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
             <span className="font-mono">{entry.actor_username ?? 'system'}</span>
             <span>•</span>
             <span>{formatRelative(entry.ts)}</span>
             {entry.target_name && (
               <>
                 <span>•</span>
-                <span className="text-slate-400">{entry.target_type}:{entry.target_name}</span>
+                <span className="text-muted-foreground">{entry.target_type}:{entry.target_name}</span>
               </>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:block">{formatTimestamp(entry.ts)}</span>
           {hasDetails && (
             <ChevronDown className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-180')} />
@@ -197,34 +197,34 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-t border-slate-800 overflow-hidden"
+            className="border-t border-border overflow-hidden"
           >
-            <div className="p-4 bg-slate-900/30">
+            <div className="p-4 bg-card">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 {entry.actor_id && (
                   <div>
-                    <p className="text-xs text-slate-400 mb-1">Actor</p>
-                    <p className="text-sm text-slate-300">{entry.actor_email}</p>
-                    <p className="text-xs text-slate-600 font-mono">{entry.actor_id}</p>
+                    <p className="text-xs text-muted-foreground mb-1">Actor</p>
+                    <p className="text-sm text-foreground/85">{entry.actor_email}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{entry.actor_id}</p>
                   </div>
                 )}
                 {entry.target_id && (
                   <div>
-                    <p className="text-xs text-slate-400 mb-1">Target</p>
-                    <p className="text-sm text-slate-300">{entry.target_type}:{entry.target_name}</p>
-                    <p className="text-xs text-slate-600 font-mono">{entry.target_id}</p>
+                    <p className="text-xs text-muted-foreground mb-1">Target</p>
+                    <p className="text-sm text-foreground/85">{entry.target_type}:{entry.target_name}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{entry.target_id}</p>
                   </div>
                 )}
                 {entry.ip_address && (
                   <div>
-                    <p className="text-xs text-slate-400 mb-1">IP Address</p>
-                    <p className="text-sm text-slate-300 font-mono">{entry.ip_address}</p>
+                    <p className="text-xs text-muted-foreground mb-1">IP Address</p>
+                    <p className="text-sm text-foreground/85 font-mono">{entry.ip_address}</p>
                   </div>
                 )}
               </div>
               <div>
-                <p className="text-xs text-slate-400 mb-2">Details</p>
-                <pre className="text-xs text-slate-400 font-mono bg-black/30 rounded-lg p-3 overflow-x-auto max-h-40 overflow-y-auto">
+                <p className="text-xs text-muted-foreground mb-2">Details</p>
+                <pre className="text-xs text-muted-foreground font-mono bg-black/30 rounded-lg p-3 overflow-x-auto max-h-40 overflow-y-auto">
                   {JSON.stringify(entry.details, null, 2)}
                 </pre>
               </div>
@@ -244,11 +244,11 @@ function StatCard({ title, value, change, icon: Icon, color }: {
   color: string;
 }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-800">
+    <Card className="bg-card border-border">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400 mb-1">{title}</p>
+            <p className="text-xs text-muted-foreground mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -484,13 +484,13 @@ export function AdminAuditLog(): React.ReactElement {
       <div className="p-8 text-center">
         <ShieldAlert className="w-12 h-12 mx-auto mb-4 text-red-400" />
         <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-slate-400">You do not have permission to view audit logs.</p>
+        <p className="text-muted-foreground">You do not have permission to view audit logs.</p>
       </div>
     );
   }
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -502,7 +502,7 @@ export function AdminAuditLog(): React.ReactElement {
             <History className="w-6 h-6 text-cyan-400" />
             Audit Logs
           </h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             {stats.totalEntries.toLocaleString()} total entries • {stats.criticalEvents} high/critical events
           </p>
         </div>
@@ -511,7 +511,7 @@ export function AdminAuditLog(): React.ReactElement {
             size="sm"
             variant="outline"
             onClick={() => setIsExportDialogOpen(true)}
-            className="border-slate-700 hover:bg-slate-800"
+            className="border-border hover:bg-muted"
           >
             <Download className="w-4 h-4 mr-1" />
             Export
@@ -524,7 +524,7 @@ export function AdminAuditLog(): React.ReactElement {
               setTimeout(() => setIsLoading(false), 500);
             }}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
           </Button>
@@ -563,21 +563,21 @@ export function AdminAuditLog(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by action, actor, or target..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-slate-900/50 border-slate-800"
+            className="pl-10 bg-card border-border"
           />
         </div>
         <div className="flex gap-2">
           <Select value={severityFilter} onValueChange={setSeverityFilter}>
-            <SelectTrigger className="w-36 bg-slate-900/50 border-slate-800">
+            <SelectTrigger className="w-36 bg-card border-border">
               <Filter className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Severity" />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-800">
+            <SelectContent className="bg-card border-border">
               <SelectItem value="all">All Severities</SelectItem>
               <SelectItem value="critical">Critical</SelectItem>
               <SelectItem value="high">High</SelectItem>
@@ -587,11 +587,11 @@ export function AdminAuditLog(): React.ReactElement {
           </Select>
 
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-36 bg-slate-900/50 border-slate-800">
+            <SelectTrigger className="w-36 bg-card border-border">
               <Calendar className="w-4 h-4 mr-2" />
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-800">
+            <SelectContent className="bg-card border-border">
               <SelectItem value="24h">Last 24 Hours</SelectItem>
               <SelectItem value="7d">Last 7 Days</SelectItem>
               <SelectItem value="30d">Last 30 Days</SelectItem>
@@ -599,11 +599,11 @@ export function AdminAuditLog(): React.ReactElement {
             </SelectContent>
           </Select>
           <Select value={actionFilter} onValueChange={setActionFilter}>
-            <SelectTrigger className="w-40 bg-slate-900/50 border-slate-800">
+            <SelectTrigger className="w-40 bg-card border-border">
               <Activity className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Action" />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-800 max-h-64">
+            <SelectContent className="bg-card border-border max-h-64">
               <SelectItem value="all">All Actions</SelectItem>
               {uniqueActions.map(action => (
                 <SelectItem key={action} value={action}>{action}</SelectItem>
@@ -612,11 +612,11 @@ export function AdminAuditLog(): React.ReactElement {
           </Select>
 
           <Select value={actorFilter} onValueChange={setActorFilter}>
-            <SelectTrigger className="w-40 bg-slate-900/50 border-slate-800">
+            <SelectTrigger className="w-40 bg-card border-border">
               <Users className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Actor" />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-800 max-h-64">
+            <SelectContent className="bg-card border-border max-h-64">
               <SelectItem value="all">All Actors</SelectItem>
               {uniqueActors.map(actor => (
                 <SelectItem key={actor as string} value={actor as string}>{actor}</SelectItem>
@@ -628,7 +628,7 @@ export function AdminAuditLog(): React.ReactElement {
 
       {/* Category Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ActionCategory)}>
-        <TabsList className="bg-slate-900/50 border border-slate-800 flex-wrap h-auto gap-1">
+        <TabsList className="bg-card border border-border flex-wrap h-auto gap-1">
           {ACTION_CATEGORIES.map(cat => {
             const Icon = cat.icon;
             const count = stats.actionsByCategory[cat.id] || 0;
@@ -636,11 +636,11 @@ export function AdminAuditLog(): React.ReactElement {
               <TabsTrigger
                 key={cat.id}
                 value={cat.id}
-                className="data-[state=active]:bg-slate-800 text-xs"
+                className="data-[state=active]:bg-muted text-xs"
               >
                 <Icon className="w-3 h-3 mr-1" />
                 {cat.label}
-                {count > 0 && <span className="ml-1 text-slate-400">({count})</span>}
+                {count > 0 && <span className="ml-1 text-muted-foreground">({count})</span>}
               </TabsTrigger>
             );
           })}
@@ -657,7 +657,7 @@ export function AdminAuditLog(): React.ReactElement {
             <div className="text-center py-12">
               <Activity className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No audit entries found</h3>
-              <p className="text-slate-400">Try adjusting your filters</p>
+              <p className="text-muted-foreground">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -677,8 +677,8 @@ export function AdminAuditLog(): React.ReactElement {
 
           {/* Pagination */}
           {!isLoading && paginatedLogs.length > 0 && (
-            <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-              <p className="text-xs text-slate-400">
+            <div className="flex items-center justify-between pt-4 border-t border-border">
+              <p className="text-xs text-muted-foreground">
                 Showing {currentPage * pageSize + 1} - {Math.min((currentPage + 1) * pageSize, filteredLogs.length)} of {filteredLogs.length}
               </p>
               <div className="flex items-center gap-2">
@@ -687,11 +687,11 @@ export function AdminAuditLog(): React.ReactElement {
                   size="sm"
                   onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
                   disabled={currentPage === 0}
-                  className="border-slate-700 text-slate-400 hover:bg-slate-800"
+                  className="border-border text-muted-foreground hover:bg-muted"
                 >
                   Previous
                 </Button>
-                <span className="text-xs text-slate-400 px-2">
+                <span className="text-xs text-muted-foreground px-2">
                   Page {currentPage + 1} of {totalPages}
                 </span>
                 <Button
@@ -699,7 +699,7 @@ export function AdminAuditLog(): React.ReactElement {
                   size="sm"
                   onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
                   disabled={currentPage >= totalPages - 1}
-                  className="border-slate-700 text-slate-400 hover:bg-slate-800"
+                  className="border-border text-muted-foreground hover:bg-muted"
                 >
                   Next
                 </Button>
@@ -711,29 +711,29 @@ export function AdminAuditLog(): React.ReactElement {
 
       {/* Export Dialog */}
       <Dialog open={isExportDialogOpen} onOpenChange={setIsExportDialogOpen}>
-        <DialogContent className="bg-slate-950 border-slate-800">
+        <DialogContent className="bg-card border-border">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-white">Export Audit Logs</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Export {filteredLogs.length} entries
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-4 py-4">
             <button
               onClick={() => handleExport('json')}
-              className="flex-1 p-4 rounded-lg border border-slate-800 hover:border-cyan-500/50 hover:bg-slate-900 transition-all text-center"
+              className="flex-1 p-4 rounded-lg border border-border hover:border-cyan-500/50 hover:bg-card transition-all text-center"
             >
               <FileJson className="w-8 h-8 mx-auto mb-2 text-cyan-400" />
               <p className="text-sm font-medium text-white">JSON</p>
-              <p className="text-xs text-slate-400">Full structured data</p>
+              <p className="text-xs text-muted-foreground">Full structured data</p>
             </button>
             <button
               onClick={() => handleExport('csv')}
-              className="flex-1 p-4 rounded-lg border border-slate-800 hover:border-green-500/50 hover:bg-slate-900 transition-all text-center"
+              className="flex-1 p-4 rounded-lg border border-border hover:border-green-500/50 hover:bg-card transition-all text-center"
             >
               <FileSpreadsheet className="w-8 h-8 mx-auto mb-2 text-green-400" />
               <p className="text-sm font-medium text-white">CSV</p>
-              <p className="text-xs text-slate-400">Spreadsheet format</p>
+              <p className="text-xs text-muted-foreground">Spreadsheet format</p>
             </button>
           </div>
         </DialogContent>

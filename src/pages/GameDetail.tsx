@@ -163,7 +163,7 @@ function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string
     ? `${(value / 1000).toFixed(1)}K`
     : String(value);
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 select-none">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-border select-none">
       <span className="text-cyan-400">{icon}</span>
       <span className="text-xs font-bold text-white">{display}</span>
       <span className="text-xs text-white/60">{label}</span>
@@ -185,7 +185,7 @@ function EmptyState({
       <h3 className="font-orbitron font-bold text-sm text-white mb-1.5">{title}</h3>
       <p className="text-white/60 text-xs max-w-xs mx-auto mb-4">{description}</p>
       {action && (
-        <Button asChild size="sm" variant="outline" className="border-white/20 hover:border-white/40 text-white/60 hover:text-white">
+        <Button asChild size="sm" variant="outline" className="border-border hover:border-foreground/30 text-white/60 hover:text-white">
           <Link to={action.href}>{action.label}</Link>
         </Button>
       )}
@@ -198,7 +198,7 @@ function HubTournamentCard({ t, game }: { t: Tournament; game: Game }) {
   const STATUS = {
     upcoming:  { label: 'Upcoming', cls: 'text-cyan-400 bg-cyan-500/12 border-cyan-500/25' },
     ongoing:   { label: '● LIVE',   cls: 'text-green-400 bg-green-500/12 border-green-500/25 animate-pulse' },
-    completed: { label: 'Ended',    cls: 'text-white/60 bg-white/5 border-white/10' },
+    completed: { label: 'Ended',    cls: 'text-white/60 bg-white/5 border-border' },
   };
   const s = STATUS[t.status] ?? STATUS.upcoming;
   const fill = Math.min(100, Math.round((t.current_players / t.max_players) * 100));
@@ -209,7 +209,7 @@ function HubTournamentCard({ t, game }: { t: Tournament; game: Game }) {
       <motion.div
         whileHover={{ y: -3, scale: 1.01 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        className="rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-cyan-500/30 hover:bg-white/[0.055] p-4 transition-colors group cursor-pointer"
+        className="rounded-2xl bg-white/[0.03] border border-border hover:border-cyan-500/30 hover:bg-white/[0.055] p-4 transition-colors group cursor-pointer"
       >
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -261,7 +261,7 @@ function HubTournamentCard({ t, game }: { t: Tournament; game: Game }) {
 
 // ── Leaderboard row ───────────────────────────────────────────────────────────
 function LbRow({ entry }: { entry: LeaderboardEntry }) {
-  const MEDAL = ['text-yellow-400', 'text-slate-300', 'text-amber-600'];
+  const MEDAL = ['text-yellow-400', 'text-foreground/85', 'text-amber-600'];
   const isTop3 = entry.rank <= 3;
   return (
     <motion.div
@@ -272,7 +272,7 @@ function LbRow({ entry }: { entry: LeaderboardEntry }) {
         'flex items-center gap-3 p-3 rounded-xl border transition-colors',
         entry.rank === 1
           ? 'bg-yellow-500/6 border-yellow-500/18'
-          : 'bg-white/[0.02] border-white/[0.06] hover:border-white/[0.12]',
+          : 'bg-white/[0.02] border-border hover:border-foreground/30',
       )}
     >
       <div className="w-7 text-center flex-shrink-0">
@@ -315,10 +315,10 @@ function ClanCard({ club }: { club: Club }) {
       <motion.div
         whileHover={{ y: -3 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        className="rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-purple-500/30 p-4 transition-colors group"
+        className="rounded-2xl bg-white/[0.03] border border-border hover:border-purple-500/30 p-4 transition-colors group"
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl overflow-hidden bg-foreground/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl overflow-hidden bg-foreground/[0.04] border border-border flex items-center justify-center flex-shrink-0">
             {club.logo_url
               ? <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" />
               : <span className="font-orbitron font-black text-white text-base">{club.tag?.[0] ?? '?'}</span>
@@ -336,7 +336,7 @@ function ClanCard({ club }: { club: Club }) {
           <p className="text-[11px] text-white/60 line-clamp-2 mb-3 leading-relaxed">{club.description}</p>
         )}
 
-        <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+        <div className="flex items-center justify-between pt-2 border-t border-border">
           <div className="flex items-center gap-3 text-[10px] text-white/60">
             <span className="flex items-center gap-1">
               <Users className="w-3 h-3" />{club.member_count}
@@ -351,7 +351,7 @@ function ClanCard({ club }: { club: Club }) {
             'text-[9px] px-2 py-0.5 rounded-full border font-semibold',
             club.is_public
               ? 'text-green-400 bg-green-500/12 border-green-500/22'
-              : 'text-white/60 bg-white/5 border-white/10'
+              : 'text-white/60 bg-white/5 border-border'
           )}>
             {club.is_public ? 'Open' : 'Invite Only'}
           </span>
@@ -365,7 +365,7 @@ function ClanCard({ club }: { club: Club }) {
 function NewsCard({ news }: { news: GameNews }) {
   const t = NEWS_TYPE[news.type] ?? NEWS_TYPE.announcement;
   return (
-    <div className="flex gap-3 p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.06] hover:border-white/[0.12] transition-colors">
+    <div className="flex gap-3 p-3.5 rounded-xl bg-white/[0.025] border border-border hover:border-foreground/30 transition-colors">
       {news.is_pinned && <div className="w-0.5 rounded-full bg-cyan-400 flex-shrink-0" />}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -390,7 +390,7 @@ function ClipMini({ clip, full = false }: { clip: Clip; full?: boolean }) {
         whileHover={{ scale: 1.02 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         className={cn(
-          'rounded-xl overflow-hidden bg-white/[0.04] border border-white/[0.08]',
+          'rounded-xl overflow-hidden bg-white/[0.04] border border-border',
           'hover:border-cyan-500/30 transition-colors group',
           full && 'flex gap-3 p-3 rounded-2xl',
         )}
@@ -420,7 +420,7 @@ function ClipMini({ clip, full = false }: { clip: Clip; full?: boolean }) {
 function DiscussRow({ post }: { post: Post }) {
   return (
     <Link to="/community">
-      <div className="flex gap-3 p-4 rounded-xl bg-white/[0.025] border border-white/[0.06] hover:border-white/[0.14] transition-colors group">
+      <div className="flex gap-3 p-4 rounded-xl bg-white/[0.025] border border-border hover:border-foreground/30 transition-colors group">
         <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
           <AvatarImage src={post.author?.avatar_url ?? undefined} alt="" />
           <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
@@ -690,7 +690,7 @@ export function GameDetail(): React.ReactElement {
         <div className="text-center">
           <Gamepad2 className="w-16 h-16 mx-auto text-white/50 mb-4" />
           <h1 className="font-orbitron text-2xl font-bold mb-2 text-white">{error ?? 'Game not found'}</h1>
-          <Button asChild variant="outline" className="border-white/20">
+          <Button asChild variant="outline" className="border-border">
             <Link to="/games"><ArrowLeft className="w-4 h-4 mr-2" />Back to Games</Link>
           </Button>
         </div>
@@ -764,7 +764,7 @@ export function GameDetail(): React.ReactElement {
             {/* Game icon / cover */}
             <div className="flex-shrink-0">
               <div
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-white/10 bg-white/5 flex items-center justify-center shadow-xl"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-border bg-white/5 flex items-center justify-center shadow-xl"
                 style={{ boxShadow: `0 0 30px ${cat.accent}30` }}
               >
                 {gameImg ? (
@@ -831,7 +831,7 @@ export function GameDetail(): React.ReactElement {
                   className={cn(
                     'gap-1.5 font-semibold h-8 px-3 text-xs transition-all',
                     isFollowing
-                      ? 'bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/20'
+                      ? 'bg-white/[0.08] hover:bg-white/[0.14] text-white border border-border'
                       : 'bg-primary text-white hover:opacity-90',
                   )}
                 >
@@ -846,7 +846,7 @@ export function GameDetail(): React.ReactElement {
                   size="sm"
                   variant="outline"
                   onClick={handleShare}
-                  className="border-white/[0.18] hover:border-white/40 gap-1.5 h-8 px-3 text-xs text-white/60 hover:text-white"
+                  className="border-border hover:border-foreground/30 gap-1.5 h-8 px-3 text-xs text-white/60 hover:text-white"
                 >
                   <Share2 className="w-3 h-3" />Share
                 </Button>
@@ -854,7 +854,7 @@ export function GameDetail(): React.ReactElement {
                   <Button
                     size="sm"
                     asChild
-                    className="bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.14] gap-1.5 h-8 px-3 text-xs"
+                    className="bg-white/[0.06] hover:bg-white/[0.12] text-white border border-border gap-1.5 h-8 px-3 text-xs"
                   >
                     <Link to={`/tournaments?game=${gameId}`}>
                       <Zap className="w-3 h-3 text-yellow-400" />
@@ -868,7 +868,7 @@ export function GameDetail(): React.ReactElement {
 
           {/* ═══ TAB BAR ═══════════════════════════════════════════════════════ */}
           <div
-            className="flex items-center gap-0 overflow-x-auto scrollbar-none border-b border-white/[0.08]"
+            className="flex items-center gap-0 overflow-x-auto scrollbar-none border-b border-border"
             role="tablist"
           >
             {HUB_TABS.map(tab => (
@@ -882,7 +882,7 @@ export function GameDetail(): React.ReactElement {
                   'transition-all border-b-2 -mb-px outline-none',
                   activeTab === tab.id
                     ? 'border-cyan-400 text-cyan-400'
-                    : 'border-transparent text-white/50 hover:text-white/65 hover:border-white/20',
+                    : 'border-transparent text-white/50 hover:text-white/65 hover:border-foreground/30',
                 )}
               >
                 {tab.icon}
@@ -924,7 +924,7 @@ export function GameDetail(): React.ReactElement {
                     { label: 'Clans',      val: clubs.length || '—',                                                  color: 'text-purple-400', from: 'from-purple-500/8'},
                     { label: 'Community',  val: fmt(game.player_count || 0),                                          color: 'text-yellow-400', from: 'from-yellow-500/8'},
                   ].map(s => (
-                    <div key={s.label} className={cn('rounded-2xl bg-gradient-to-br to-transparent border border-white/[0.07] p-4', s.from)}>
+                    <div key={s.label} className={cn('rounded-2xl bg-gradient-to-br to-transparent border border-border p-4', s.from)}>
                       <div className={cn('font-orbitron text-2xl font-black mb-0.5', s.color)}>{s.val}</div>
                       <div className="text-[10px] text-white/60 uppercase tracking-wider">{s.label}</div>
                     </div>
@@ -951,7 +951,7 @@ export function GameDetail(): React.ReactElement {
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-2xl bg-white/[0.02] border border-white/[0.06] p-8 text-center">
+                      <div className="rounded-2xl bg-white/[0.02] border border-border p-8 text-center">
                         <Trophy className="w-8 h-8 mx-auto text-white/50 mb-2" />
                         <p className="text-xs text-white/60">No tournaments yet</p>
                       </div>
@@ -1034,7 +1034,7 @@ export function GameDetail(): React.ReactElement {
                           'text-xs px-3 py-1.5 rounded-full font-semibold capitalize border transition-all',
                           tournamentFilter === f
                             ? 'bg-cyan-500/18 text-cyan-400 border-cyan-500/40'
-                            : 'bg-white/[0.04] text-white/60 border-white/10 hover:border-white/25 hover:text-white/65',
+                            : 'bg-white/[0.04] text-white/60 border-border hover:border-foreground/30 hover:text-white/65',
                         )}
                       >
                         {f === 'ongoing' ? '● Live' : f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}
@@ -1168,7 +1168,7 @@ export function GameDetail(): React.ReactElement {
                       {posts.map(p => <DiscussRow key={p.id} post={p} />)}
                     </div>
                     <div className="text-center">
-                      <Button asChild variant="outline" size="sm" className="border-white/[0.18] hover:border-white/40 text-white/55 hover:text-white">
+                      <Button asChild variant="outline" size="sm" className="border-border hover:border-foreground/30 text-white/55 hover:text-white">
                         <Link to="/community">
                           View All Discussions <ChevronRight className="w-3.5 h-3.5 ml-1" />
                         </Link>

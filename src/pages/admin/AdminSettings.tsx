@@ -56,7 +56,7 @@ export function AdminSettings() {
   }
 
   return (
-    <div className="p-4 sm:p-5 lg:p-8 min-h-screen">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="font-orbitron text-3xl font-bold mb-1">

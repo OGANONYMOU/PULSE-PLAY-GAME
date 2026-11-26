@@ -93,7 +93,7 @@ function PlayerSlot({
   if (!player) {
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03]">
-        <div className="w-6 h-6 rounded-full border border-dashed border-white/15 flex-shrink-0" />
+        <div className="w-6 h-6 rounded-full border border-dashed border-border flex-shrink-0" />
         <span className="text-[11px] text-white/60 italic">TBD</span>
       </div>
     );
@@ -148,10 +148,10 @@ function CopaBracketMatchCard({
     disputed:       { border: 'border-red-500/40',    badge: 'bg-red-500/20 text-red-400',     label: 'Disputed'      },
     completed:      { border: 'border-green-500/20',  badge: '', label: '' },
     verified:       { border: 'border-green-500/20',  badge: '', label: '' },
-    settled:        { border: 'border-white/[0.08]',       badge: '', label: '' },
+    settled:        { border: 'border-border',       badge: '', label: '' },
   };
 
-  const cfg = statusConfig[match.status] ?? { border: 'border-white/10', badge: '', label: '' };
+  const cfg = statusConfig[match.status] ?? { border: 'border-border', badge: '', label: '' };
 
   return (
     <motion.div
@@ -279,7 +279,7 @@ function RoundHeader({
         ? 'bg-green-500/8 border-green-500/15'
         : isActive
           ? 'bg-cyan-500/12 border-cyan-500/25'
-          : 'bg-white/[0.04] border-white/[0.08]'
+          : 'bg-white/[0.04] border-border'
     }`} style={{ width: MATCH_W }}>
       <p className={`font-orbitron font-black text-xs tracking-wide ${
         isDone ? 'text-green-400' : isActive ? 'text-cyan-400' : 'text-white'

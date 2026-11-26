@@ -167,7 +167,7 @@ function EmptyGames(p: { isFiltered: boolean; onClear: () => void }): React.Reac
         {p.isFiltered ? 'Try a different category or search term.' : 'No games have been added yet.'}
       </p>
       {p.isFiltered ? (
-        <Button onClick={p.onClear} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+        <Button onClick={p.onClear} variant="outline" className="border-border text-white hover:bg-white/10">
           Clear Filters
         </Button>
       ) : null}
@@ -235,7 +235,7 @@ export function Games(): React.ReactElement {
               placeholder="Search games..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-11 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/50 rounded-xl"
+              className="pl-11 h-11 bg-white/5 border-border text-white placeholder:text-white/50 rounded-xl"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
@@ -248,7 +248,7 @@ export function Games(): React.ReactElement {
                   'rounded-full flex-shrink-0 text-xs h-9 ' +
                   (category === c.value
                     ? 'bg-primary text-white border-0'
-                    : 'bg-white/5 border border-white/10 text-white/60 hover:bg-white/10 hover:text-white')
+                    : 'bg-white/5 border border-border text-white/60 hover:bg-white/10 hover:text-white')
                 }
               >
                 {c.label}
@@ -262,7 +262,7 @@ export function Games(): React.ReactElement {
         <div className="max-w-md mx-auto text-center py-16">
           <div className="p-8 rounded-2xl bg-red-500/10 border border-red-500/20">
             <p className="text-red-400 text-sm mb-4">{fetchError}</p>
-            <Button onClick={load} size="sm" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+            <Button onClick={load} size="sm" variant="outline" className="border-border text-white hover:bg-white/10">
               <RefreshCw className="w-4 h-4 mr-2" />Retry
             </Button>
           </div>

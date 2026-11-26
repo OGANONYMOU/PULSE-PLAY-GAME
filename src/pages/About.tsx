@@ -238,7 +238,7 @@ export function About() {
                     <div className={`w-3 h-3 rounded-full border-2 ${
                       item.current
                         ? 'bg-cyan-400 border-cyan-400 shadow-glow'
-                        : 'bg-background border-white/30'
+                        : 'bg-background border-border'
                     }`} />
                   </div>
 

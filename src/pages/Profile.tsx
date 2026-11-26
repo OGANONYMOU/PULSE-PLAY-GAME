@@ -74,14 +74,14 @@ function BioText(p: { show: boolean; bio: string | null; isOwn: boolean }): Reac
 }
 function TwitterLink(p: { username: string | null }): React.ReactElement {
   return p.username ? (
-    <a href={'https://twitter.com/' + p.username} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-white/10 hover:border-cyan-500/30 text-xs text-white/60 hover:text-cyan-400 transition-all">
+    <a href={'https://twitter.com/' + p.username} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-border hover:border-cyan-500/30 text-xs text-white/60 hover:text-cyan-400 transition-all">
       <Twitter className="w-3.5 h-3.5" /><span>{'@' + p.username}</span><ExternalLink className="w-3 h-3 opacity-50" />
     </a>
   ) : <span />;
 }
 function DiscordLink(p: { username: string | null }): React.ReactElement {
   return p.username ? (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white/60">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-border text-xs text-white/60">
       <MessageSquare className="w-3.5 h-3.5" /><span>{p.username}</span>
     </div>
   ) : <span />;
@@ -96,7 +96,7 @@ function SocialRow(p: { show: boolean; twitter: string | null; discord: string |
 }
 function EditBtn(p: { show: boolean; onClick: () => void }): React.ReactElement {
   return p.show ? (
-    <Button onClick={p.onClick} size="sm" className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs h-8">
+    <Button onClick={p.onClick} size="sm" className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-border text-white text-xs h-8">
       <Edit2 className="w-3.5 h-3.5" />Edit Profile
     </Button>
   ) : <span />;
@@ -106,7 +106,7 @@ function BannerBg(p: { url: string | null }): React.ReactElement {
 }
 function BannerUploadBtn(p: { show: boolean; uploading: boolean; onClick: () => void }): React.ReactElement {
   return p.show ? (
-    <button onClick={p.onClick} disabled={p.uploading} className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 border border-white/20 text-white text-xs transition-all">
+    <button onClick={p.onClick} disabled={p.uploading} className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 border border-border text-white text-xs transition-all">
       <Camera className="w-3.5 h-3.5" />{p.uploading ? 'Uploading...' : 'Change Banner'}
     </button>
   ) : <span />;
@@ -120,26 +120,26 @@ function AvatarUploadBtn(p: { show: boolean; uploading: boolean; onClick: () => 
 }
 function EditPanel(p: { show: boolean; form: EditForm; saving: boolean; onChange: (f: EditForm) => void; onSave: () => void; onCancel: () => void }): React.ReactElement {
   return p.show ? (
-    <div className="mt-6 p-5 rounded-xl bg-white/5 border border-white/10 space-y-4">
+    <div className="mt-6 p-5 rounded-xl bg-white/5 border border-border space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-orbitron font-bold text-sm text-white">Edit Profile</h3>
         <button onClick={p.onCancel} className="text-white/60 hover:text-white/80"><X className="w-4 h-4" /></button>
       </div>
       <Separator className="bg-white/10" />
       <div className="grid grid-cols-2 gap-3">
-        <div><label className="text-xs text-white/50 block mb-1.5">First Name</label><Input value={p.form.first_name} onChange={(e) => p.onChange({ ...p.form, first_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="First name" /></div>
-        <div><label className="text-xs text-white/50 block mb-1.5">Last Name</label><Input value={p.form.last_name} onChange={(e) => p.onChange({ ...p.form, last_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="Last name" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">First Name</label><Input value={p.form.first_name} onChange={(e) => p.onChange({ ...p.form, first_name: e.target.value })} className="bg-white/5 border-border text-white placeholder:text-white/50 h-9 text-sm" placeholder="First name" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">Last Name</label><Input value={p.form.last_name} onChange={(e) => p.onChange({ ...p.form, last_name: e.target.value })} className="bg-white/5 border-border text-white placeholder:text-white/50 h-9 text-sm" placeholder="Last name" /></div>
       </div>
       <div>
         <label className="text-xs text-white/50 block mb-1.5">Bio</label>
-        <Textarea value={p.form.bio} onChange={(e) => p.onChange({ ...p.form, bio: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm resize-none" rows={3} placeholder="Tell the community about yourself..." maxLength={300} />
+        <Textarea value={p.form.bio} onChange={(e) => p.onChange({ ...p.form, bio: e.target.value })} className="bg-white/5 border-border text-white placeholder:text-white/50 text-sm resize-none" rows={3} placeholder="Tell the community about yourself..." maxLength={300} />
         <span className="text-xs text-white/60 mt-1 block">{p.form.bio.length}/300</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div><label className="text-xs text-white/50 block mb-1.5">Twitter</label>
-          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="username" /></div>
+          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-border text-white placeholder:text-white/50 h-9 text-sm" placeholder="username" /></div>
         </div>
-        <div><label className="text-xs text-white/50 block mb-1.5">Discord</label><Input value={p.form.discord_username} onChange={(e) => p.onChange({ ...p.form, discord_username: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="user#0000" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">Discord</label><Input value={p.form.discord_username} onChange={(e) => p.onChange({ ...p.form, discord_username: e.target.value })} className="bg-white/5 border-border text-white placeholder:text-white/50 h-9 text-sm" placeholder="user#0000" /></div>
       </div>
       <div className="flex gap-2 justify-end pt-1">
         <Button variant="ghost" size="sm" onClick={p.onCancel} disabled={p.saving} className="text-white/60 hover:text-white hover:bg-white/10 h-8 text-xs">Cancel</Button>
@@ -165,7 +165,7 @@ function TabPosts(p: { active: boolean; posts: PostItem[]; isOwn: boolean }): Re
     ) : (
       <div className="space-y-3">
         {p.posts.map((post) => (
-          <div key={post.id} className="p-5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-all">
+          <div key={post.id} className="p-5 rounded-xl bg-white/5 border border-border hover:border-cyan-500/30 transition-all">
             <div className="flex items-start justify-between gap-3 mb-2">
               <h3 className="font-orbitron font-bold text-sm text-white">{post.title}</h3>
               <span className={'text-xs px-2 py-0.5 rounded-full flex-shrink-0 ' + tagClass(post.tag)}>{post.tag}</span>
@@ -224,7 +224,7 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
           <Link 
             key={e.id} 
             to={`/tournaments?id=${t.id}`}
-            className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-cyan-500/30 hover:bg-white/[0.08] transition-all group"
+            className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-border hover:border-cyan-500/30 hover:bg-white/[0.08] transition-all group"
           >
             <span className="text-xl flex-shrink-0">{t.games?.icon ?? '🎮'}</span>
             <div className="flex-1 min-w-0">
@@ -258,7 +258,7 @@ function TabAchievements(p: { active: boolean; joinedAt: string | null; postCoun
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {items.map((a) => (
-        <div key={a.label} className={'p-4 rounded-xl border text-center transition-all ' + (a.unlocked ? 'bg-white/5 border-white/15' : 'bg-white/[0.02] border-white/5 opacity-35')}>
+        <div key={a.label} className={'p-4 rounded-xl border text-center transition-all ' + (a.unlocked ? 'bg-white/5 border-border' : 'bg-white/[0.02] border-border opacity-35')}>
           <div className={'w-10 h-10 rounded-xl bg-gradient-to-br ' + (a.unlocked ? a.color : 'from-white/10 to-white/5') + ' flex items-center justify-center mx-auto mb-2.5'}>
             <a.icon className={`w-5 h-5 ${a.unlocked ? 'text-white' : 'text-white/60'}`} />
           </div>
@@ -384,7 +384,7 @@ export function Profile(): React.ReactElement {
   if (fetchError) {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6">
-        <div className="text-center p-10 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
+        <div className="text-center p-10 rounded-2xl bg-white/5 border border-border max-w-md w-full">
           <X className="w-12 h-12 mx-auto text-red-400 mb-4" />
           <h2 className="font-orbitron text-xl font-bold text-white mb-2">Failed to Load</h2>
           <p className="text-white/50 text-sm mb-6">{fetchError}</p>
@@ -397,7 +397,7 @@ export function Profile(): React.ReactElement {
   if (isOwnProfile && !user) {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6">
-        <div className="text-center p-10 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
+        <div className="text-center p-10 rounded-2xl bg-white/5 border border-border max-w-md w-full">
           <User className="w-16 h-16 mx-auto text-cyan-400 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Sign In Required</h2>
           <p className="text-white/50 text-sm mb-6">Please sign in to view your profile.</p>
@@ -410,11 +410,11 @@ export function Profile(): React.ReactElement {
   if (notFound || !profile) {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6">
-        <div className="text-center p-10 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
+        <div className="text-center p-10 rounded-2xl bg-white/5 border border-border max-w-md w-full">
           <User className="w-16 h-16 mx-auto text-white/60 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Player Not Found</h2>
           <p className="text-white/50 text-sm mb-6">This profile does not exist.</p>
-          <Button asChild variant="outline" className="border-white/20 text-white hover:bg-white/10"><Link to="/">Back to Home</Link></Button>
+          <Button asChild variant="outline" className="border-border text-white hover:bg-white/10"><Link to="/">Back to Home</Link></Button>
         </div>
       </div>
     );
@@ -437,7 +437,7 @@ export function Profile(): React.ReactElement {
           <input ref={bannerRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f, 'banner', 'banner_url', setIsUploadingBanner); }} />
         </div>
 
-        <div className="relative -mt-16 mx-2 sm:mx-0 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl p-5 sm:p-6 mb-4">
+        <div className="relative -mt-16 mx-2 sm:mx-0 rounded-2xl bg-white/5 border border-border backdrop-blur-xl p-5 sm:p-6 mb-4">
           <div className="flex flex-col sm:flex-row items-start gap-5">
             <div className="relative flex-shrink-0 -mt-14 sm:-mt-16">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-black/40">
@@ -453,7 +453,7 @@ export function Profile(): React.ReactElement {
                   <AdminBadge show={profile.role === 'ADMIN'} />{profile.role}
                 </span>
                 {/* GamerCred tier badge */}
-                <span className={`text-xs px-2.5 py-1 rounded-full font-bold border border-white/10 bg-white/5 flex items-center gap-1 ${credTier.color}`}>
+                <span className={`text-xs px-2.5 py-1 rounded-full font-bold border border-border bg-white/5 flex items-center gap-1 ${credTier.color}`}>
                   <Zap className="w-3 h-3" />{credTier.icon} {credTier.label}
                 </span>
                 {/* Win badge if user has won tournaments */}
@@ -491,7 +491,7 @@ export function Profile(): React.ReactElement {
                   navigator.clipboard.writeText(url);
                   toast.success('Profile link copied!');
                 }}
-                className="h-8 text-xs border-white/20 text-white hover:bg-white/10"
+                className="h-8 text-xs border-border text-white hover:bg-white/10"
               >
                 <Share2 className="w-3.5 h-3.5 mr-1.5" />Share
               </Button>
@@ -501,7 +501,7 @@ export function Profile(): React.ReactElement {
         </div>
 
         {/* Level progress card */}
-        <div className="mb-4 p-4 rounded-2xl bg-white/5 border border-white/10">
+        <div className="mb-4 p-4 rounded-2xl bg-white/5 border border-border">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <LevelBadge level={level} xp={xp} size="md" />
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -539,7 +539,7 @@ export function Profile(): React.ReactElement {
             { icon: Swords,        label: 'Matches',     value: matchesPlayed,                                          color: 'text-blue-400' },
             { icon: Gem,           label: 'PP Balance',  value: ppBalance.toLocaleString(),                             color: 'text-emerald-400' },
           ].map((s) => (
-            <div key={s.label} className="p-4 rounded-xl bg-white/5 border border-white/10 text-center hover:border-white/20 transition-all">
+            <div key={s.label} className="p-4 rounded-xl bg-white/5 border border-border text-center hover:border-foreground/30 transition-all">
               <s.icon className={'w-5 h-5 mx-auto mb-1.5 ' + s.color} />
               <div className="font-orbitron text-xl font-bold text-white">{s.value}</div>
               <div className="text-xs text-white/60 mt-0.5">{s.label}</div>
@@ -547,8 +547,8 @@ export function Profile(): React.ReactElement {
           ))}
         </div>
 
-        <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
-          <div className="flex border-b border-white/10">
+        <div className="rounded-2xl bg-white/5 border border-border overflow-hidden">
+          <div className="flex border-b border-border">
             {tabs.map((tab) => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all flex-1 justify-center min-h-[44px] ' + (activeTab === tab.id ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5' : 'text-white/60 hover:text-white/70 hover:bg-white/5')}>
                 <tab.icon className="w-4 h-4" /><span className="hidden sm:inline">{tab.label}</span>

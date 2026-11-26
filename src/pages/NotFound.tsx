@@ -15,7 +15,7 @@ export function NotFound(): React.ReactElement {
         transition={{ duration: 0.4 }}
         className="text-center max-w-md"
       >
-        <div className="w-20 h-20 rounded-3xl bg-foreground/[0.04] border border-white/10 flex items-center justify-center mx-auto mb-6">
+        <div className="w-20 h-20 rounded-3xl bg-foreground/[0.04] border border-border flex items-center justify-center mx-auto mb-6">
           <Frown className="w-10 h-10 text-white/60" />
         </div>
         <div className="font-orbitron text-7xl font-black text-primary mb-4">404</div>

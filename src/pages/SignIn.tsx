@@ -70,7 +70,7 @@ export function SignIn(): React.ReactElement {
               }
             }}
             disabled={oauthLoading}
-            className="w-full h-11 flex items-center justify-center gap-2 border border-white/10 bg-white/5 text-white hover:bg-white/10"
+            className="w-full h-11 flex items-center justify-center gap-2 border border-border bg-white/5 text-white hover:bg-white/10"
           >
             <span className="inline-flex h-5 w-5 rounded-full bg-white text-black font-bold items-center justify-center text-[10px]">G</span>
             {oauthLoading ? 'Opening Google…' : 'Continue with Google'}

@@ -110,7 +110,7 @@ function OrganizerFormDialog({
             <Input value={form.name} onChange={e => {
               const name = e.target.value;
               setForm(p => ({ ...p, name, slug: isEdit ? p.slug : generateSlug(name) }));
-            }} placeholder="Lagos eSports Federation" className="bg-white/5 border-white/10" required />
+            }} placeholder="Lagos eSports Federation" className="bg-white/5 border-border" required />
           </div>
 
           <div>
@@ -118,7 +118,7 @@ function OrganizerFormDialog({
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm font-mono">@</span>
               <Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
-                placeholder="lagos-esports" className="pl-7 bg-white/5 border-white/10 font-mono text-sm" required />
+                placeholder="lagos-esports" className="pl-7 bg-white/5 border-border font-mono text-sm" required />
             </div>
           </div>
 
@@ -126,7 +126,7 @@ function OrganizerFormDialog({
             <label className="text-xs text-white/50 uppercase tracking-wider block mb-1.5">Description</label>
             <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
               rows={3} placeholder="Brief description of your organization…"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/50 resize-none focus:outline-none focus:border-cyan-500/40" />
+              className="w-full bg-white/5 border border-border rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/50 resize-none focus:outline-none focus:border-cyan-500/40" />
           </div>
 
           <div>
@@ -137,7 +137,7 @@ function OrganizerFormDialog({
                 return (
                   <button key={v} type="button" onClick={() => setForm(p => ({ ...p, visibility: v }))}
                     className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
-                      form.visibility === v ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-400' : 'border-white/10 text-white/50 hover:border-white/20'
+                      form.visibility === v ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-400' : 'border-border text-white/50 hover:border-foreground/30'
                     }`}>
                     <Icon className="w-3.5 h-3.5" />{v.charAt(0).toUpperCase() + v.slice(1)}
                   </button>
@@ -147,7 +147,7 @@ function OrganizerFormDialog({
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="border-white/15">Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose} className="border-border">Cancel</Button>
             <Button type="submit" disabled={loading || !form.name.trim() || !form.slug.trim()}
               className="bg-primary text-white">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : isEdit ? 'Save Changes' : 'Create Organizer'}
@@ -241,13 +241,13 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
       {/* Add member */}
       {canManage && (
-        <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+        <div className="p-4 rounded-xl bg-white/[0.03] border border-border space-y-3">
           <p className="text-xs font-bold text-white/60 uppercase tracking-wider">Add Member</p>
           <div className="flex gap-2">
             <Input value={searchUser} onChange={e => setSearchUser(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && searchForUser()}
-              placeholder="Search by username…" className="bg-white/5 border-white/10 text-sm flex-1" />
-            <Button onClick={searchForUser} disabled={searching} size="sm" variant="outline" className="border-white/15 shrink-0">
+              placeholder="Search by username…" className="bg-white/5 border-border text-sm flex-1" />
+            <Button onClick={searchForUser} disabled={searching} size="sm" variant="outline" className="border-border shrink-0">
               {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Find'}
             </Button>
           </div>
@@ -266,7 +266,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                 <div>
                   <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Role</label>
                   <select value={addRole} onChange={e => setAddRole(e.target.value as typeof addRole)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
+                    className="w-full bg-white/5 border border-border rounded-lg px-2 py-1.5 text-xs text-white">
                     {['member','moderator','manager','co_host'].map(r => (
                       <option key={r} value={r}>{r.replace('_', ' ')}</option>
                     ))}
@@ -281,7 +281,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                   ].map(({ key, label }) => (
                     <label key={key} className="flex items-center gap-2 text-xs cursor-pointer">
                       <input type="checkbox" checked={addPermissions[key]} onChange={e => setAddPermissions(p => ({ ...p, [key]: e.target.checked }))}
-                        className="rounded border-white/20" />
+                        className="rounded border-border" />
                       <span className="text-white/60">{label}</span>
                     </label>
                   ))}
@@ -310,7 +310,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
             const isMe = m.user_id === profile?.id;
             const isOrgOwner = m.user_id === organizer.owner_id;
             return (
-              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-border">
                 <Avatar className="w-8 h-8 flex-shrink-0">
                   <AvatarImage src={m.profile?.avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-primary text-white text-xs font-bold">{uname[0].toUpperCase()}</AvatarFallback>
@@ -368,7 +368,7 @@ function OrganizerCard({
   return (
     <div className="gaming-card p-5 group hover:border-cyan-500/20 transition-all">
       <div className="flex items-start gap-4">
-        <Avatar className="w-14 h-14 rounded-2xl border-2 border-white/10 flex-shrink-0">
+        <Avatar className="w-14 h-14 rounded-2xl border-2 border-border flex-shrink-0">
           <AvatarImage src={organizer.avatar_url ?? undefined} alt="" />
           <AvatarFallback className="bg-primary rounded-2xl">
             <Building2 className="w-6 h-6 text-white" />
@@ -397,7 +397,7 @@ function OrganizerCard({
           </div>
 
           {organizer.owner && (
-            <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-white/5">
+            <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-border">
               <Avatar className="w-4 h-4">
                 <AvatarImage src={organizer.owner.avatar_url ?? undefined} alt="" />
                 <AvatarFallback className="bg-white/10 text-[8px]">{organizer.owner.username[0]}</AvatarFallback>
@@ -414,7 +414,7 @@ function OrganizerCard({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/5 flex-wrap">
+      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border flex-wrap">
         <Link to={`/tournaments/create?organizer=${organizer.id}`} className="flex-1">
           <Button size="sm" className="w-full bg-primary text-white text-xs h-8 gap-1.5 font-bold">
             <Zap className="w-3.5 h-3.5" />Create Tournament
@@ -424,11 +424,11 @@ function OrganizerCard({
         {canManage && (
           <>
             <Button size="sm" variant="outline" onClick={() => onManageMembers(organizer)}
-              className="border-white/15 text-white/60 hover:bg-white/5 text-xs h-8 gap-1.5">
+              className="border-border text-white/60 hover:bg-white/5 text-xs h-8 gap-1.5">
               <Users className="w-3.5 h-3.5" />Members
             </Button>
             <Button size="sm" variant="outline" onClick={() => onEdit(organizer)}
-              className="border-white/15 text-white/60 hover:bg-white/5 text-xs h-8 gap-1.5">
+              className="border-border text-white/60 hover:bg-white/5 text-xs h-8 gap-1.5">
               <Edit2 className="w-3.5 h-3.5" />Edit
             </Button>
           </>
@@ -480,7 +480,7 @@ export function AdminOrganizers() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -519,7 +519,7 @@ export function AdminOrganizers() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
         <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-          placeholder="Search organizers…" className="pl-10 bg-white/5 border-white/10" />
+          placeholder="Search organizers…" className="pl-10 bg-white/5 border-border" />
       </div>
 
       {/* My organizers quick banner (for non-admins with orgs) */}

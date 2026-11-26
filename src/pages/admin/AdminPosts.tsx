@@ -77,7 +77,7 @@ interface ContentStats {
 
 const STATUS_CONFIG: Record<ContentStatus, { label: string; color: string; icon: React.ElementType }> = {
   active: { label: 'Active', color: 'text-green-400', icon: CheckCircle2 },
-  hidden: { label: 'Hidden', color: 'text-slate-400', icon: EyeOff },
+  hidden: { label: 'Hidden', color: 'text-muted-foreground', icon: EyeOff },
   featured: { label: 'Featured', color: 'text-yellow-400', icon: Crown },
   pinned: { label: 'Pinned', color: 'text-cyan-400', icon: Pin },
   deleted: { label: 'Deleted', color: 'text-red-400', icon: Trash2 },
@@ -111,11 +111,11 @@ function StatCard({ title, value, change, icon: Icon, color }: {
   color: string;
 }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-800">
+    <Card className="bg-card border-border">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400 mb-1">{title}</p>
+            <p className="text-xs text-muted-foreground mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -143,12 +143,12 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="group relative bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden hover:border-slate-700 transition-all"
+      className="group relative bg-card border border-border rounded-xl overflow-hidden hover:border-border transition-all"
     >
       <div className="p-4">
         <div className="flex items-start gap-3">
           {/* Avatar / Type Icon */}
-          <div className={cn('w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0', typeConfig.color.replace('text-', 'bg-').replace('400', '500/20'), 'border-slate-700')}>
+          <div className={cn('w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0', typeConfig.color.replace('text-', 'bg-').replace('400', '500/20'), 'border-border')}>
             <TypeIcon className={cn('w-5 h-5', typeConfig.color)} />
           </div>
 
@@ -161,7 +161,7 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
                 {statusConfig.label}
               </Badge>
               {item.tag && (
-                <Badge className={cn('border', TAG_COLORS[item.tag] || 'bg-slate-500/20 text-slate-400 border-slate-500/30')}>
+                <Badge className={cn('border', TAG_COLORS[item.tag] || 'bg-slate-500/20 text-muted-foreground border-slate-500/30')}>
                   {item.tag}
                 </Badge>
               )}
@@ -177,17 +177,17 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
               <h4 className="font-orbitron font-bold text-sm text-white mb-1 truncate">{item.title}</h4>
             )}
 
-            <p className="text-sm text-slate-400 line-clamp-2">{item.content}</p>
+            <p className="text-sm text-muted-foreground line-clamp-2">{item.content}</p>
 
             {/* Media Preview */}
             {item.media_url && item.type === 'clip' && (
-              <div className="mt-2 aspect-video bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+              <div className="mt-2 aspect-video bg-card rounded-lg overflow-hidden border border-border">
                 <video src={item.media_url} className="w-full h-full object-cover" poster={item.media_url} />
               </div>
             )}
 
             {/* Stats Row */}
-            <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
+            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <ThumbsUp className="w-3 h-3" />
                 {item.likes}
@@ -211,18 +211,18 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
           <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={() => onView(item)}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-400 transition-all"
+              className="p-2 rounded-lg bg-muted hover:bg-cyan-500/20 text-muted-foreground hover:text-cyan-400 transition-all"
               title="View"
             >
               <Eye className="w-4 h-4" />
             </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all">
+                <button className="p-2 rounded-lg bg-muted hover:bg-accent text-muted-foreground hover:text-white transition-all">
                   <MoreHorizontal className="w-4 h-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-slate-900 border-slate-800">
+              <DropdownMenuContent className="bg-card border-border">
                 <DropdownMenuItem
                   onClick={() => onStatusChange(item.id, 'featured')}
                   className="text-yellow-400 focus:bg-yellow-500/10"
@@ -239,7 +239,7 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => onStatusChange(item.id, item.status === 'hidden' ? 'active' : 'hidden')}
-                  className="text-slate-400 focus:bg-slate-500/10"
+                  className="text-muted-foreground focus:bg-slate-500/10"
                 >
                   <EyeOff className="w-4 h-4 mr-2" />
                   {item.status === 'hidden' ? 'Unhide' : 'Hide'}
@@ -271,13 +271,13 @@ function ContentDetailModal({ item, onClose, onStatusChange, onDelete }: {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="bg-slate-950 border-slate-800 max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="bg-card border-border max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
             <typeConfig.icon className={cn('w-5 h-5', typeConfig.color)} />
             {item.title || `${typeConfig.label} Detail`}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             Posted by {item.author.username} • {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
           </DialogDescription>
         </DialogHeader>
@@ -295,12 +295,12 @@ function ContentDetailModal({ item, onClose, onStatusChange, onDelete }: {
             )}
           </div>
 
-          <div className="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
-            <p className="text-sm text-slate-300 whitespace-pre-wrap">{item.content}</p>
+          <div className="p-4 bg-card rounded-xl border border-border">
+            <p className="text-sm text-foreground/85 whitespace-pre-wrap">{item.content}</p>
           </div>
 
           {item.media_url && (
-            <div className="rounded-xl overflow-hidden border border-slate-800">
+            <div className="rounded-xl overflow-hidden border border-border">
               {item.type === 'clip' ? (
                 <video src={item.media_url} controls className="w-full" />
               ) : (
@@ -310,16 +310,16 @@ function ContentDetailModal({ item, onClose, onStatusChange, onDelete }: {
           )}
 
           <div className="grid grid-cols-3 gap-4">
-            <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-400 mb-1">Likes</p>
+            <div className="p-3 bg-card rounded-xl border border-border text-center">
+              <p className="text-xs text-muted-foreground mb-1">Likes</p>
               <p className="text-xl font-bold text-white">{item.likes}</p>
             </div>
-            <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-400 mb-1">Comments</p>
+            <div className="p-3 bg-card rounded-xl border border-border text-center">
+              <p className="text-xs text-muted-foreground mb-1">Comments</p>
               <p className="text-xl font-bold text-white">{item.comments}</p>
             </div>
-            <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-400 mb-1">Views</p>
+            <div className="p-3 bg-card rounded-xl border border-border text-center">
+              <p className="text-xs text-muted-foreground mb-1">Views</p>
               <p className="text-xl font-bold text-white">{item.views}</p>
             </div>
           </div>
@@ -330,19 +330,19 @@ function ContentDetailModal({ item, onClose, onStatusChange, onDelete }: {
                 <Flag className="w-4 h-4" />
                 <span className="font-medium">Reported {item.flags} times</span>
               </div>
-              <p className="text-xs text-slate-400">This content has been flagged by users for review.</p>
+              <p className="text-xs text-muted-foreground">This content has been flagged by users for review.</p>
             </div>
           )}
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} className="border-slate-700">
+          <Button variant="outline" onClick={onClose} className="border-border">
             Close
           </Button>
           <Button
             variant="outline"
             onClick={() => onStatusChange(item.id, item.status === 'hidden' ? 'active' : 'hidden')}
-            className="border-slate-700"
+            className="border-border"
           >
             <EyeOff className="w-4 h-4 mr-1" />
             {item.status === 'hidden' ? 'Unhide' : 'Hide'}
@@ -386,7 +386,7 @@ function DeleteConfirm({ content, onClose, onConfirm }: {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="bg-slate-950 border-slate-800 max-w-sm">
+      <DialogContent className="bg-card border-border max-w-sm">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
@@ -394,15 +394,15 @@ function DeleteConfirm({ content, onClose, onConfirm }: {
             </div>
             <div>
               <DialogTitle className="font-orbitron text-white">Delete Content</DialogTitle>
-              <DialogDescription className="text-slate-400">This cannot be undone</DialogDescription>
+              <DialogDescription className="text-muted-foreground">This cannot be undone</DialogDescription>
             </div>
           </div>
         </DialogHeader>
-        <p className="text-sm text-slate-400 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           Are you sure you want to delete this {content.type} by <span className="font-bold text-white">{content.author.username}</span>?
         </p>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="border-slate-700">
+          <Button variant="outline" onClick={onClose} className="border-border">
             Cancel
           </Button>
           <Button onClick={confirm} disabled={deleting} className="bg-red-500 hover:bg-red-600">
@@ -591,7 +591,7 @@ export function AdminPosts(): React.ReactElement {
   };
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -603,7 +603,7 @@ export function AdminPosts(): React.ReactElement {
             <MessageSquare className="w-6 h-6 text-cyan-400" />
             Community Content
           </h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             {stats.total} items • {stats.reported} reported • {stats.featured} featured
           </p>
         </div>
@@ -612,7 +612,7 @@ export function AdminPosts(): React.ReactElement {
             variant="outline"
             onClick={() => setIsLoading(true)}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
           </Button>
@@ -651,20 +651,20 @@ export function AdminPosts(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search content by title, content, or author..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-slate-900/50 border-slate-800"
+            className="pl-10 bg-card border-border"
           />
         </div>
         <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ContentStatus | 'all')}>
-          <SelectTrigger className="w-40 bg-slate-900/50 border-slate-800">
+          <SelectTrigger className="w-40 bg-card border-border">
             <Filter className="w-4 h-4 mr-2" />
             <SelectValue placeholder="Status" />
           </SelectTrigger>
-          <SelectContent className="bg-slate-900 border-slate-800">
+          <SelectContent className="bg-card border-border">
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="featured">Featured</SelectItem>
@@ -676,31 +676,31 @@ export function AdminPosts(): React.ReactElement {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
-        <TabsList className="bg-slate-900/50 border border-slate-800 flex-wrap h-auto">
-          <TabsTrigger value="all" className="data-[state=active]:bg-slate-800">
+        <TabsList className="bg-card border border-border flex-wrap h-auto">
+          <TabsTrigger value="all" className="data-[state=active]:bg-muted">
             All
           </TabsTrigger>
-          <TabsTrigger value="post" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="post" className="data-[state=active]:bg-muted">
             <FileText className="w-3 h-3 mr-1" />
             Posts
           </TabsTrigger>
-          <TabsTrigger value="clip" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="clip" className="data-[state=active]:bg-muted">
             <Play className="w-3 h-3 mr-1" />
             Clips
           </TabsTrigger>
-          <TabsTrigger value="discussion" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="discussion" className="data-[state=active]:bg-muted">
             <MessageSquare className="w-3 h-3 mr-1" />
             Discussions
           </TabsTrigger>
-          <TabsTrigger value="comment" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="comment" className="data-[state=active]:bg-muted">
             <MessageCircle className="w-3 h-3 mr-1" />
             Comments
           </TabsTrigger>
-          <TabsTrigger value="reported" className="data-[state=active]:bg-slate-800 text-red-400">
+          <TabsTrigger value="reported" className="data-[state=active]:bg-muted text-red-400">
             <Flag className="w-3 h-3 mr-1" />
             Reported
           </TabsTrigger>
-          <TabsTrigger value="featured" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="featured" className="data-[state=active]:bg-muted">
             <Crown className="w-3 h-3 mr-1" />
             Featured
           </TabsTrigger>
@@ -717,7 +717,7 @@ export function AdminPosts(): React.ReactElement {
             <div className="text-center py-12">
               <MessageSquare className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No content found</h3>
-              <p className="text-slate-400">Try adjusting your filters</p>
+              <p className="text-muted-foreground">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-3">

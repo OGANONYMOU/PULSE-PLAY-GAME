@@ -282,8 +282,8 @@ function getHealthColor(status: TournamentHealthStatus): string {
     case 'healthy': return 'text-green-500 bg-green-500/10 border-green-500/30';
     case 'warning': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30';
     case 'critical': return 'text-red-500 bg-red-500/10 border-red-500/30';
-    case 'suspended': return 'text-slate-400 bg-slate-500/10 border-slate-500/30';
-    default: return 'text-slate-400 bg-slate-500/10 border-slate-500/30';
+    case 'suspended': return 'text-muted-foreground bg-slate-500/10 border-slate-500/30';
+    default: return 'text-muted-foreground bg-slate-500/10 border-slate-500/30';
   }
 }
 
@@ -312,9 +312,9 @@ function getStatusColor(status: TournamentStatus): string {
     case 'ongoing': return 'bg-red-500/20 text-red-400 border-red-500/40 animate-pulse';
     case 'upcoming': return 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40';
     case 'completed': return 'bg-green-500/20 text-green-400 border-green-500/40';
-    case 'cancelled': return 'bg-slate-500/20 text-slate-400 border-slate-500/40';
+    case 'cancelled': return 'bg-slate-500/20 text-muted-foreground border-slate-500/40';
     case 'locked': return 'bg-purple-500/20 text-purple-400 border-purple-500/40';
-    default: return 'bg-slate-500/20 text-slate-400 border-slate-500/40';
+    default: return 'bg-slate-500/20 text-muted-foreground border-slate-500/40';
   }
 }
 
@@ -400,10 +400,10 @@ function HealthIndicatorCard({ indicator }: { indicator: HealthIndicator }) {
   const Icon = icons[indicator.type];
   
   return (
-    <div className="flex items-start gap-2 p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+    <div className="flex items-start gap-2 p-3 rounded-lg bg-card border border-border">
       <Icon className={cn("w-4 h-4 mt-0.5", statusColors[indicator.status])} />
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-slate-400 capitalize">{indicator.type}</p>
+        <p className="text-xs text-muted-foreground capitalize">{indicator.type}</p>
         <p className={cn("text-sm font-medium truncate", statusColors[indicator.status])}>
           {indicator.message}
         </p>
@@ -434,17 +434,17 @@ function FilterPanel({
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          className="overflow-hidden border-b border-slate-800"
+          className="overflow-hidden border-b border-border"
         >
-          <div className="p-4 space-y-4 bg-slate-900/50">
+          <div className="p-4 space-y-4 bg-card">
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Status</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Status</label>
                 <Select value={filters.status} onValueChange={(v) => onChange({ ...filters, status: v as TournamentFilters['status'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="upcoming">Upcoming</SelectItem>
                     <SelectItem value="ongoing">Live</SelectItem>
@@ -456,12 +456,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Game</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Game</label>
                 <Select value={filters.game} onValueChange={(v) => onChange({ ...filters, game: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Games</SelectItem>
                     {games.map(g => (
                       <SelectItem key={g.id} value={g.id}>{g.icon} {g.name}</SelectItem>
@@ -471,12 +471,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Health Status</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Health Status</label>
                 <Select value={filters.healthStatus} onValueChange={(v) => onChange({ ...filters, healthStatus: v as TournamentFilters['healthStatus'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Health</SelectItem>
                     <SelectItem value="healthy">Healthy</SelectItem>
                     <SelectItem value="warning">Warning</SelectItem>
@@ -487,12 +487,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Fraud Risk</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Fraud Risk</label>
                 <Select value={filters.fraudRisk} onValueChange={(v) => onChange({ ...filters, fraudRisk: v as TournamentFilters['fraudRisk'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Risks</SelectItem>
                     <SelectItem value="none">No Risk</SelectItem>
                     <SelectItem value="low">Low Risk</SelectItem>
@@ -505,12 +505,12 @@ function FilterPanel({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Date Range</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Date Range</label>
                 <Select value={filters.dateRange} onValueChange={(v) => onChange({ ...filters, dateRange: v as TournamentFilters['dateRange'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Time</SelectItem>
                     <SelectItem value="today">Today</SelectItem>
                     <SelectItem value="week">This Week</SelectItem>
@@ -521,12 +521,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Sort By</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Sort By</label>
                 <Select value={filters.sortBy} onValueChange={(v) => onChange({ ...filters, sortBy: v as TournamentFilters['sortBy'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="date_desc">Date (Newest)</SelectItem>
                     <SelectItem value="date_asc">Date (Oldest)</SelectItem>
                     <SelectItem value="prize_high">Prize (High-Low)</SelectItem>
@@ -538,12 +538,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Region</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Region</label>
                 <Select value={filters.region} onValueChange={(v) => onChange({ ...filters, region: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Regions</SelectItem>
                     <SelectItem value="lagos">Lagos</SelectItem>
                     <SelectItem value="abuja">Abuja</SelectItem>
@@ -621,8 +621,8 @@ function TournamentDetailSheet({
   
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-2xl bg-slate-950 border-slate-800 overflow-y-auto">
-        <SheetHeader className="pb-4 border-b border-slate-800">
+      <SheetContent className="w-full sm:max-w-2xl bg-card border-border overflow-y-auto">
+        <SheetHeader className="pb-4 border-b border-border">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-2">
@@ -631,7 +631,7 @@ function TournamentDetailSheet({
                   {tournament.name}
                 </SheetTitle>
               </div>
-              <SheetDescription className="text-slate-400">
+              <SheetDescription className="text-muted-foreground">
                 {tournament.games?.name} • {tournament.region || 'Online'} • Created {formatDistanceToNow(new Date(tournament.created_at), { addSuffix: true })}
               </SheetDescription>
             </div>
@@ -643,37 +643,37 @@ function TournamentDetailSheet({
           
           {/* Quick Stats */}
           <div className="grid grid-cols-4 gap-2 mt-4">
-            <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Users className="w-4 h-4 mx-auto mb-1 text-cyan-400" />
               <p className="text-lg font-bold text-white">{participants.length}</p>
-              <p className="text-[10px] text-slate-400">Players</p>
+              <p className="text-[10px] text-muted-foreground">Players</p>
             </div>
-            <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
               <DollarSign className="w-4 h-4 mx-auto mb-1 text-yellow-400" />
               <p className="text-lg font-bold text-white">{tournament.prize_pool}</p>
-              <p className="text-[10px] text-slate-400">Prize Pool</p>
+              <p className="text-[10px] text-muted-foreground">Prize Pool</p>
             </div>
-            <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Calendar className="w-4 h-4 mx-auto mb-1 text-purple-400" />
               <p className="text-sm font-bold text-white">{format(new Date(tournament.date), 'MMM d')}</p>
-              <p className="text-[10px] text-slate-400">{format(new Date(tournament.date), 'h:mm a')}</p>
+              <p className="text-[10px] text-muted-foreground">{format(new Date(tournament.date), 'h:mm a')}</p>
             </div>
-            <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Flag className="w-4 h-4 mx-auto mb-1 text-orange-400" />
               <p className="text-lg font-bold text-white">{disputes.filter(d => d.status === 'open' || d.status === 'under_review').length}</p>
-              <p className="text-[10px] text-slate-400">Disputes</p>
+              <p className="text-[10px] text-muted-foreground">Disputes</p>
             </div>
           </div>
         </SheetHeader>
         
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-2 py-4 border-b border-slate-800">
+        <div className="flex flex-wrap gap-2 py-4 border-b border-border">
           {canEdit && tournament.status !== 'completed' && tournament.status !== 'cancelled' && (
             <Button
               size="sm"
               variant="outline"
               onClick={() => onAction('edit')}
-              className="border-slate-700 hover:bg-slate-800"
+              className="border-border hover:bg-muted"
             >
               <Edit3 className="w-4 h-4 mr-1" />
               Edit
@@ -740,13 +740,13 @@ function TournamentDetailSheet({
         
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
-          <TabsList className="bg-slate-900 border border-slate-800">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-slate-800">Overview</TabsTrigger>
-            <TabsTrigger value="health" className="data-[state=active]:bg-slate-800">Health</TabsTrigger>
-            <TabsTrigger value="participants" className="data-[state=active]:bg-slate-800">
+          <TabsList className="bg-card border border-border">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-muted">Overview</TabsTrigger>
+            <TabsTrigger value="health" className="data-[state=active]:bg-muted">Health</TabsTrigger>
+            <TabsTrigger value="participants" className="data-[state=active]:bg-muted">
               Participants ({participants.length})
             </TabsTrigger>
-            <TabsTrigger value="disputes" className="data-[state=active]:bg-slate-800">
+            <TabsTrigger value="disputes" className="data-[state=active]:bg-muted">
               Disputes ({disputes.length})
             </TabsTrigger>
           </TabsList>
@@ -754,48 +754,48 @@ function TournamentDetailSheet({
           <TabsContent value="overview" className="mt-4 space-y-4">
             {/* Description */}
             {tournament.description && (
-              <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+              <div className="p-4 rounded-lg bg-card border border-border">
                 <h4 className="text-sm font-medium text-white mb-2 flex items-center gap-2">
                   <FileText className="w-4 h-4 text-cyan-400" />
                   Description
                 </h4>
-                <p className="text-sm text-slate-400">{tournament.description}</p>
+                <p className="text-sm text-muted-foreground">{tournament.description}</p>
               </div>
             )}
             
             {/* Rules */}
             {tournament.rules && (
-              <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+              <div className="p-4 rounded-lg bg-card border border-border">
                 <h4 className="text-sm font-medium text-white mb-2 flex items-center gap-2">
                   <Gavel className="w-4 h-4 text-yellow-400" />
                   Rules
                 </h4>
-                <p className="text-sm text-slate-400 whitespace-pre-wrap">{tournament.rules}</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{tournament.rules}</p>
               </div>
             )}
             
             {/* Tournament Details Grid */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-400">Format</p>
+              <div className="p-3 rounded-lg bg-card border border-border">
+                <p className="text-xs text-muted-foreground">Format</p>
                 <p className="text-sm font-medium text-white">{tournament.format || 'Standard'}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-400">Duration</p>
+              <div className="p-3 rounded-lg bg-card border border-border">
+                <p className="text-xs text-muted-foreground">Duration</p>
                 <p className="text-sm font-medium text-white">{tournament.duration}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-400">Entry Fee</p>
+              <div className="p-3 rounded-lg bg-card border border-border">
+                <p className="text-xs text-muted-foreground">Entry Fee</p>
                 <p className="text-sm font-medium text-white">{tournament.entry_fee || 'Free'}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-400">Verification Required</p>
+              <div className="p-3 rounded-lg bg-card border border-border">
+                <p className="text-xs text-muted-foreground">Verification Required</p>
                 <p className="text-sm font-medium text-white">{tournament.requires_verification ? 'Yes' : 'No'}</p>
               </div>
             </div>
             
             {/* Organizer Info */}
-            <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+            <div className="p-4 rounded-lg bg-card border border-border">
               <h4 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
                 <Crown className="w-4 h-4 text-yellow-400" />
                 Organizer
@@ -810,7 +810,7 @@ function TournamentDetailSheet({
                 <div>
                   <p className="text-sm font-medium text-white">{tournament.profiles?.username || 'Unknown'}</p>
                   {tournament.organizers && (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {tournament.organizers.name}
                       {['verified', 'featured'].includes(tournament.organizers.verified_status) && (
                         <span className="ml-2 text-cyan-400">✓ Verified</span>
@@ -891,15 +891,15 @@ function TournamentDetailSheet({
           
           <TabsContent value="participants" className="mt-4">
             {participants.length === 0 ? (
-              <div className="text-center py-8 text-slate-400">
+              <div className="text-center py-8 text-muted-foreground">
                 <Users className="w-12 h-12 mx-auto mb-3 opacity-20" />
                 <p>No participants registered yet</p>
               </div>
             ) : (
               <div className="space-y-2">
                 {participants.map((p, i) => (
-                  <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-800">
-                    <span className="text-xs text-slate-400 w-6">{i + 1}</span>
+                  <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border">
+                    <span className="text-xs text-muted-foreground w-6">{i + 1}</span>
                     <Avatar className="w-8 h-8">
                       <AvatarImage src={p.profiles?.avatar_url || ''} alt="" />
                       <AvatarFallback className="bg-primary text-white text-xs">
@@ -908,7 +908,7 @@ function TournamentDetailSheet({
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-white truncate">{p.profiles?.username || 'Unknown'}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-muted-foreground">
                         GamerCred: {p.profiles?.gamercred || 0} • Registered {formatDistanceToNow(new Date(p.joined_at), { addSuffix: true })}
                       </p>
                     </div>
@@ -923,7 +923,7 @@ function TournamentDetailSheet({
                         "text-[10px]",
                         p.status === 'winner' ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' :
                         p.status === 'eliminated' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
-                        p.status === 'withdrawn' ? 'bg-slate-500/20 text-slate-400 border-slate-500/30' :
+                        p.status === 'withdrawn' ? 'bg-slate-500/20 text-muted-foreground border-slate-500/30' :
                         'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
                       )}>
                         {p.status}
@@ -937,7 +937,7 @@ function TournamentDetailSheet({
           
           <TabsContent value="disputes" className="mt-4">
             {disputes.length === 0 ? (
-              <div className="text-center py-8 text-slate-400">
+              <div className="text-center py-8 text-muted-foreground">
                 <CheckCircle2 className="w-12 h-12 mx-auto mb-3 opacity-20 text-green-500" />
                 <p>No disputes reported</p>
               </div>
@@ -951,7 +951,7 @@ function TournamentDetailSheet({
                       dispute.status === 'open' ? 'bg-red-500/5 border-red-500/20' :
                       dispute.status === 'under_review' ? 'bg-yellow-500/5 border-yellow-500/20' :
                       dispute.status === 'resolved' ? 'bg-green-500/5 border-green-500/20' :
-                      'bg-slate-900/50 border-slate-800'
+                      'bg-card border-border'
                     )}
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -962,7 +962,7 @@ function TournamentDetailSheet({
                             dispute.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
                             dispute.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
                             dispute.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                            'bg-slate-500/20 text-slate-400'
+                            'bg-slate-500/20 text-muted-foreground'
                           )}>
                             {dispute.priority}
                           </Badge>
@@ -971,19 +971,19 @@ function TournamentDetailSheet({
                             dispute.status === 'open' ? 'bg-red-500/20 text-red-400' :
                             dispute.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-400' :
                             dispute.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
-                            'bg-slate-500/20 text-slate-400'
+                            'bg-slate-500/20 text-muted-foreground'
                           )}>
                             {dispute.status.replace('_', ' ')}
                           </Badge>
                         </div>
                         <p className="text-sm font-medium text-white">{dispute.type.replace('_', ' ')}</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-muted-foreground">
                           Reported by {dispute.reported_by_username || dispute.reported_by} • {formatDistanceToNow(new Date(dispute.created_at), { addSuffix: true })}
                         </p>
                       </div>
                       {dispute.match_details && (
                         <div className="text-right">
-                          <p className="text-xs text-slate-400">Match</p>
+                          <p className="text-xs text-muted-foreground">Match</p>
                           <p className="text-sm font-medium text-white">
                             Round {dispute.match_details.round} • Match {dispute.match_details.match_number}
                           </p>
@@ -991,12 +991,12 @@ function TournamentDetailSheet({
                       )}
                     </div>
                     
-                    <p className="text-sm text-slate-400 mb-3">{dispute.description}</p>
+                    <p className="text-sm text-muted-foreground mb-3">{dispute.description}</p>
                     
                     {dispute.evidence.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-3">
                         {dispute.evidence.map((_evidence, i) => (
-                          <Badge key={i} variant="outline" className="text-[10px] border-slate-700">
+                          <Badge key={i} variant="outline" className="text-[10px] border-border">
                             Evidence {i + 1}
                           </Badge>
                         ))}
@@ -1004,7 +1004,7 @@ function TournamentDetailSheet({
                     )}
                     
                     {canModerate && dispute.status !== 'resolved' && dispute.status !== 'rejected' && (
-                      <div className="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+                      <div className="flex gap-2 mt-3 pt-3 border-t border-border">
                         <Button
                           size="sm"
                           variant="outline"
@@ -1018,7 +1018,7 @@ function TournamentDetailSheet({
                           size="sm"
                           variant="outline"
                           onClick={() => onAction('dismiss_dispute', { disputeId: dispute.id })}
-                          className="border-slate-700 hover:bg-slate-800"
+                          className="border-border hover:bg-muted"
                         >
                           <XCircle className="w-3 h-3 mr-1" />
                           Dismiss
@@ -1027,11 +1027,11 @@ function TournamentDetailSheet({
                     )}
                     
                     {dispute.resolution && (
-                      <div className="mt-3 p-3 rounded bg-slate-900/50">
-                        <p className="text-xs text-slate-400 mb-1">Resolution</p>
-                        <p className="text-sm text-slate-300">{dispute.resolution}</p>
+                      <div className="mt-3 p-3 rounded bg-card">
+                        <p className="text-xs text-muted-foreground mb-1">Resolution</p>
+                        <p className="text-sm text-foreground/85">{dispute.resolution}</p>
                         {dispute.resolved_by && (
-                          <p className="text-xs text-slate-400 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             Resolved by {dispute.resolved_by} • {dispute.resolved_at && formatDistanceToNow(new Date(dispute.resolved_at), { addSuffix: true })}
                           </p>
                         )}
@@ -1046,31 +1046,31 @@ function TournamentDetailSheet({
         
         {/* Resolve Dispute Dialog */}
         <Dialog open={!!selectedDispute} onOpenChange={() => setSelectedDispute(null)}>
-          <DialogContent className="bg-slate-950 border-slate-800">
+          <DialogContent className="bg-card border-border">
             <DialogHeader>
               <DialogTitle className="font-orbitron text-white">Resolve Dispute</DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogDescription className="text-muted-foreground">
                 Provide a resolution for this dispute. This will be recorded in the audit log.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800">
-                <p className="text-xs text-slate-400">Dispute</p>
+              <div className="p-3 rounded-lg bg-card border border-border">
+                <p className="text-xs text-muted-foreground">Dispute</p>
                 <p className="text-sm font-medium text-white">{selectedDispute?.type.replace('_', ' ')}</p>
-                <p className="text-sm text-slate-400">{selectedDispute?.description}</p>
+                <p className="text-sm text-muted-foreground">{selectedDispute?.description}</p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm text-slate-400">Resolution Notes</label>
+                <label className="text-sm text-muted-foreground">Resolution Notes</label>
                 <Textarea
                   value={resolutionNote}
                   onChange={(e) => setResolutionNote(e.target.value)}
                   placeholder="Describe how this dispute was resolved..."
-                  className="bg-slate-900 border-slate-800 min-h-[100px]"
+                  className="bg-card border-border min-h-[100px]"
                 />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSelectedDispute(null)} className="border-slate-700">
+              <Button variant="outline" onClick={() => setSelectedDispute(null)} className="border-border">
                 Cancel
               </Button>
               <Button
@@ -1329,9 +1329,9 @@ export function AdminTournaments(): React.ReactElement {
         case 'date_asc':
           return new Date(a.date).getTime() - new Date(b.date).getTime();
         case 'prize_high':
-          return parseFloat(b.prize_pool.replace(/[^0-9.]/g, '')) - parseFloat(a.prize_pool.replace(/[^0-9.]/g, ''));
+          return parseFloat(String(b.prize_pool ?? "").replace(/[^0-9.]/g, '')) - parseFloat(String(a.prize_pool ?? "").replace(/[^0-9.]/g, ''));
         case 'prize_low':
-          return parseFloat(a.prize_pool.replace(/[^0-9.]/g, '')) - parseFloat(b.prize_pool.replace(/[^0-9.]/g, ''));
+          return parseFloat(String(a.prize_pool ?? "").replace(/[^0-9.]/g, '')) - parseFloat(String(b.prize_pool ?? "").replace(/[^0-9.]/g, ''));
         case 'players_high':
           return b.current_players - a.current_players;
         case 'created_desc':
@@ -1347,7 +1347,7 @@ export function AdminTournaments(): React.ReactElement {
   // KPIs
   const kpis = useMemo(() => {
     const totalPrize = tournaments.reduce((sum, t) => {
-      const value = parseFloat(t.prize_pool.replace(/[^0-9.]/g, ''));
+      const value = parseFloat(String(t.prize_pool ?? "").replace(/[^0-9.]/g, ''));
       return sum + (isNaN(value) ? 0 : value);
     }, 0);
     
@@ -1542,13 +1542,13 @@ export function AdminTournaments(): React.ReactElement {
       <div className="p-8 text-center">
         <ShieldAlert className="w-12 h-12 mx-auto mb-4 text-red-400" />
         <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-slate-400">You don't have permission to view tournaments.</p>
+        <p className="text-muted-foreground">You don't have permission to view tournaments.</p>
       </div>
     );
   }
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -1557,7 +1557,7 @@ export function AdminTournaments(): React.ReactElement {
       >
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Tournament Management</h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             {kpis.total} total • {kpis.live} live • {kpis.upcoming} upcoming • {kpis.critical} critical health
           </p>
         </div>
@@ -1567,8 +1567,8 @@ export function AdminTournaments(): React.ReactElement {
             variant="outline"
             onClick={() => setShowFilters(!showFilters)}
             className={cn(
-              "border-slate-700 hover:bg-slate-800",
-              showFilters && "bg-slate-800"
+              "border-border hover:bg-muted",
+              showFilters && "bg-muted"
             )}
           >
             <Filter className="w-4 h-4 mr-1" />
@@ -1579,7 +1579,7 @@ export function AdminTournaments(): React.ReactElement {
             variant="outline"
             onClick={fetchTournaments}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
           </Button>
@@ -1606,12 +1606,12 @@ export function AdminTournaments(): React.ReactElement {
           { label: 'Critical', value: kpis.critical, icon: AlertOctagon, color: 'orange' },
           { label: 'Prize Pool', value: `₦${(kpis.totalPrize / 1000).toFixed(0)}K`, icon: DollarSign, color: 'yellow' },
         ].map(({ label, value, icon: Icon, color }) => (
-          <Card key={label} className="bg-slate-900/50 border-slate-800">
+          <Card key={label} className="bg-card border-border">
             <CardContent className="p-4 flex items-center gap-3">
               <Icon className={cn("w-5 h-5", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-slate-400">{label}</p>
+                <p className="text-[10px] text-muted-foreground">{label}</p>
               </div>
             </CardContent>
           </Card>
@@ -1621,12 +1621,12 @@ export function AdminTournaments(): React.ReactElement {
       {/* Search and Filters */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search tournaments by name, game, or region..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-slate-900/50 border-slate-800"
+            className="pl-10 bg-card border-border"
           />
         </div>
         
@@ -1649,7 +1649,7 @@ export function AdminTournaments(): React.ReactElement {
         <div className="text-center py-12">
           <Trophy className="w-16 h-16 mx-auto mb-4 text-slate-700" />
           <h3 className="text-lg font-medium text-white mb-2">No tournaments found</h3>
-          <p className="text-slate-400">Try adjusting your filters or search query</p>
+          <p className="text-muted-foreground">Try adjusting your filters or search query</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1667,7 +1667,7 @@ export function AdminTournaments(): React.ReactElement {
                   transition={{ delay: index * 0.03 }}
                 >
                   <Card 
-                    className="bg-slate-900/50 border-slate-800 hover:border-slate-700 transition-colors cursor-pointer"
+                    className="bg-card border-border hover:border-border transition-colors cursor-pointer"
                     onClick={() => {
                       setSelectedTournament(tournament);
                       setIsDetailOpen(true);
@@ -1690,7 +1690,7 @@ export function AdminTournaments(): React.ReactElement {
                               <Crown className="w-4 h-4 text-yellow-400" />
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                             <span>{tournament.games?.name}</span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
@@ -1731,7 +1731,7 @@ export function AdminTournaments(): React.ReactElement {
                               setSelectedTournament(tournament);
                               setIsDetailOpen(true);
                             }}
-                            className="text-slate-400 hover:text-white"
+                            className="text-muted-foreground hover:text-white"
                           >
                             <ChevronRight className="w-5 h-5" />
                           </Button>
@@ -1762,35 +1762,35 @@ export function AdminTournaments(): React.ReactElement {
 
       {/* Create Tournament Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
-        <DialogContent className="bg-slate-950 border-slate-800 max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-card border-border max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-white">Create Tournament</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Create a new tournament. All fields marked with * are required.
             </DialogDescription>
           </DialogHeader>
           
           <div className="grid grid-cols-2 gap-4 py-4">
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Tournament Name *</label>
+              <label className="text-sm text-muted-foreground">Tournament Name *</label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., eFootball Premier League Season 1"
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Game *</label>
+              <label className="text-sm text-muted-foreground">Game *</label>
               <Select
                 value={formData.game_id}
                 onValueChange={(v) => setFormData({ ...formData, game_id: v })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue placeholder="Select game" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   {games.map(g => (
                     <SelectItem key={g.id} value={g.id}>
                       {g.icon} {g.name}
@@ -1801,45 +1801,45 @@ export function AdminTournaments(): React.ReactElement {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Date & Time *</label>
+              <label className="text-sm text-muted-foreground">Date & Time *</label>
               <Input
                 type="datetime-local"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Prize Pool *</label>
+              <label className="text-sm text-muted-foreground">Prize Pool *</label>
               <Input
                 value={formData.prize_pool}
                 onChange={(e) => setFormData({ ...formData, prize_pool: e.target.value })}
                 placeholder="e.g., ₦500,000"
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Max Players</label>
+              <label className="text-sm text-muted-foreground">Max Players</label>
               <Input
                 type="number"
                 value={formData.max_players}
                 onChange={(e) => setFormData({ ...formData, max_players: parseInt(e.target.value) })}
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Duration</label>
+              <label className="text-sm text-muted-foreground">Duration</label>
               <Select
                 value={formData.duration}
                 onValueChange={(v) => setFormData({ ...formData, duration: v })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="1 Day">1 Day</SelectItem>
                   <SelectItem value="2 Days">2 Days</SelectItem>
                   <SelectItem value="3 Days">3 Days</SelectItem>
@@ -1850,15 +1850,15 @@ export function AdminTournaments(): React.ReactElement {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Format</label>
+              <label className="text-sm text-muted-foreground">Format</label>
               <Select
                 value={formData.format}
                 onValueChange={(v) => setFormData({ ...formData, format: v })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="single_elimination">Single Elimination</SelectItem>
                   <SelectItem value="double_elimination">Double Elimination</SelectItem>
                   <SelectItem value="round_robin">Round Robin</SelectItem>
@@ -1869,15 +1869,15 @@ export function AdminTournaments(): React.ReactElement {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Region</label>
+              <label className="text-sm text-muted-foreground">Region</label>
               <Select
                 value={formData.region || undefined}
                 onValueChange={(v) => setFormData({ ...formData, region: v })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="online">Online</SelectItem>
                   <SelectItem value="lagos">Lagos</SelectItem>
                   <SelectItem value="abuja">Abuja</SelectItem>
@@ -1889,22 +1889,22 @@ export function AdminTournaments(): React.ReactElement {
             </div>
             
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Description</label>
+              <label className="text-sm text-muted-foreground">Description</label>
               <Textarea
                 value={formData.description || undefined}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Describe the tournament..."
-                className="bg-slate-900 border-slate-800 min-h-[80px]"
+                className="bg-card border-border min-h-[80px]"
               />
             </div>
             
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Rules</label>
+              <label className="text-sm text-muted-foreground">Rules</label>
               <Textarea
                 value={formData.rules || undefined}
                 onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
                 placeholder="Tournament rules and regulations..."
-                className="bg-slate-900 border-slate-800 min-h-[80px]"
+                className="bg-card border-border min-h-[80px]"
               />
             </div>
           </div>
@@ -1913,7 +1913,7 @@ export function AdminTournaments(): React.ReactElement {
             <Button
               variant="outline"
               onClick={() => setCreateModalOpen(false)}
-              className="border-slate-700"
+              className="border-border"
             >
               Cancel
             </Button>
@@ -1935,13 +1935,13 @@ export function AdminTournaments(): React.ReactElement {
 
       {/* Delete Confirmation */}
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-        <DialogContent className="bg-slate-950 border-slate-800">
+        <DialogContent className="bg-card border-border">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-red-400 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5" />
               Delete Tournament
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Are you sure you want to delete <strong>{selectedTournament?.name}</strong>? This action cannot be undone and will remove all associated data including participants, matches, and disputes.
             </DialogDescription>
           </DialogHeader>
@@ -1949,7 +1949,7 @@ export function AdminTournaments(): React.ReactElement {
             <Button
               variant="outline"
               onClick={() => setDeleteConfirmOpen(false)}
-              className="border-slate-700"
+              className="border-border"
             >
               Cancel
             </Button>
@@ -1967,39 +1967,39 @@ export function AdminTournaments(): React.ReactElement {
 
       {/* Edit Tournament Modal */}
       <Dialog open={editModalOpen} onOpenChange={(o) => { if (!o) { setEditModalOpen(false); setFormData(BLANK_FORM); } }}>
-        <DialogContent className="bg-slate-950 border-slate-800 max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-card border-border max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-white flex items-center gap-2">
               <Edit3 className="w-5 h-5 text-cyan-400" />
               Edit Tournament
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Update details for <strong>{selectedTournament?.name}</strong>.
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-2 gap-4 py-4">
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Tournament Name *</label>
+              <label className="text-sm text-muted-foreground">Tournament Name *</label>
               <Input value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g., eFootball Premier League Season 1" className="bg-slate-900 border-slate-800" />
+                placeholder="e.g., eFootball Premier League Season 1" className="bg-card border-border" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Game *</label>
+              <label className="text-sm text-muted-foreground">Game *</label>
               <Select value={formData.game_id} onValueChange={v => setFormData({ ...formData, game_id: v })}>
-                <SelectTrigger className="bg-slate-900 border-slate-800"><SelectValue placeholder="Select game" /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border"><SelectValue placeholder="Select game" /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
                   {games.map(g => <SelectItem key={g.id} value={g.id}>{g.icon} {g.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Status</label>
+              <label className="text-sm text-muted-foreground">Status</label>
               <Select value={formData.status} onValueChange={v => setFormData({ ...formData, status: v as TournamentStatus })}>
-                <SelectTrigger className="bg-slate-900 border-slate-800"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="upcoming">Upcoming</SelectItem>
                   <SelectItem value="ongoing">Ongoing</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
@@ -2010,34 +2010,34 @@ export function AdminTournaments(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Start Date & Time *</label>
+              <label className="text-sm text-muted-foreground">Start Date & Time *</label>
               <Input type="datetime-local" value={formData.date as string}
-                onChange={e => setFormData({ ...formData, date: e.target.value })} className="bg-slate-900 border-slate-800" />
+                onChange={e => setFormData({ ...formData, date: e.target.value })} className="bg-card border-border" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">End Date & Time</label>
+              <label className="text-sm text-muted-foreground">End Date & Time</label>
               <Input type="datetime-local" value={(formData.end_date as string) ?? ''}
-                onChange={e => setFormData({ ...formData, end_date: e.target.value || null })} className="bg-slate-900 border-slate-800" />
+                onChange={e => setFormData({ ...formData, end_date: e.target.value || null })} className="bg-card border-border" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Prize Pool *</label>
+              <label className="text-sm text-muted-foreground">Prize Pool *</label>
               <Input value={formData.prize_pool} onChange={e => setFormData({ ...formData, prize_pool: e.target.value })}
-                placeholder="e.g., ₦500,000" className="bg-slate-900 border-slate-800" />
+                placeholder="e.g., ₦500,000" className="bg-card border-border" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Max Players</label>
+              <label className="text-sm text-muted-foreground">Max Players</label>
               <Input type="number" value={formData.max_players}
-                onChange={e => setFormData({ ...formData, max_players: parseInt(e.target.value) })} className="bg-slate-900 border-slate-800" />
+                onChange={e => setFormData({ ...formData, max_players: parseInt(e.target.value) })} className="bg-card border-border" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Duration</label>
+              <label className="text-sm text-muted-foreground">Duration</label>
               <Select value={formData.duration} onValueChange={v => setFormData({ ...formData, duration: v })}>
-                <SelectTrigger className="bg-slate-900 border-slate-800"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="1 Day">1 Day</SelectItem>
                   <SelectItem value="2 Days">2 Days</SelectItem>
                   <SelectItem value="3 Days">3 Days</SelectItem>
@@ -2048,10 +2048,10 @@ export function AdminTournaments(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Format</label>
+              <label className="text-sm text-muted-foreground">Format</label>
               <Select value={formData.format} onValueChange={v => setFormData({ ...formData, format: v })}>
-                <SelectTrigger className="bg-slate-900 border-slate-800"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="single_elimination">Single Elimination</SelectItem>
                   <SelectItem value="double_elimination">Double Elimination</SelectItem>
                   <SelectItem value="round_robin">Round Robin</SelectItem>
@@ -2062,10 +2062,10 @@ export function AdminTournaments(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Region</label>
+              <label className="text-sm text-muted-foreground">Region</label>
               <Select value={formData.region ?? 'online'} onValueChange={v => setFormData({ ...formData, region: v })}>
-                <SelectTrigger className="bg-slate-900 border-slate-800"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="online">Online</SelectItem>
                   <SelectItem value="lagos">Lagos</SelectItem>
                   <SelectItem value="abuja">Abuja</SelectItem>
@@ -2077,37 +2077,37 @@ export function AdminTournaments(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Entry Fee</label>
+              <label className="text-sm text-muted-foreground">Entry Fee</label>
               <Input value={formData.entry_fee ?? ''} onChange={e => setFormData({ ...formData, entry_fee: e.target.value })}
-                placeholder="e.g., ₦500 or Free" className="bg-slate-900 border-slate-800" />
+                placeholder="e.g., ₦500 or Free" className="bg-card border-border" />
             </div>
 
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Description</label>
+              <label className="text-sm text-muted-foreground">Description</label>
               <Textarea value={formData.description ?? ''} onChange={e => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Describe the tournament..." className="bg-slate-900 border-slate-800 min-h-[80px]" />
+                placeholder="Describe the tournament..." className="bg-card border-border min-h-[80px]" />
             </div>
 
             <div className="col-span-2 space-y-2">
-              <label className="text-sm text-slate-400">Rules</label>
+              <label className="text-sm text-muted-foreground">Rules</label>
               <Textarea value={formData.rules ?? ''} onChange={e => setFormData({ ...formData, rules: e.target.value })}
-                placeholder="Tournament rules and regulations..." className="bg-slate-900 border-slate-800 min-h-[80px]" />
+                placeholder="Tournament rules and regulations..." className="bg-card border-border min-h-[80px]" />
             </div>
 
             <div className="col-span-2 flex items-center gap-3">
               <input type="checkbox" id="edit-featured" checked={!!formData.is_featured}
                 onChange={e => setFormData({ ...formData, is_featured: e.target.checked })}
                 className="w-4 h-4 accent-cyan-500" />
-              <label htmlFor="edit-featured" className="text-sm text-slate-400">Featured tournament</label>
+              <label htmlFor="edit-featured" className="text-sm text-muted-foreground">Featured tournament</label>
               <input type="checkbox" id="edit-verify" checked={!!formData.requires_verification}
                 onChange={e => setFormData({ ...formData, requires_verification: e.target.checked })}
                 className="w-4 h-4 accent-cyan-500 ml-4" />
-              <label htmlFor="edit-verify" className="text-sm text-slate-400">Requires verification</label>
+              <label htmlFor="edit-verify" className="text-sm text-muted-foreground">Requires verification</label>
             </div>
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setEditModalOpen(false); setFormData(BLANK_FORM); }} className="border-slate-700">
+            <Button variant="outline" onClick={() => { setEditModalOpen(false); setFormData(BLANK_FORM); }} className="border-border">
               Cancel
             </Button>
             <Button onClick={handleUpdate} disabled={actionInProgress}

@@ -38,7 +38,7 @@ function NotificationPanel({
   return (
     <div className="w-80 max-h-[420px] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-cyan-400" />
           <span className="font-bold text-sm text-white">Notifications</span>
@@ -72,7 +72,7 @@ function NotificationPanel({
             <button
               key={n.id}
               onClick={() => { onMarkRead(n.id); onNavigate(); }}
-              className={`w-full text-left flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors border-b border-white/5 last:border-0 ${!n.is_read ? 'bg-cyan-500/5' : ''}`}
+              className={`w-full text-left flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors border-b border-border last:border-0 ${!n.is_read ? 'bg-cyan-500/5' : ''}`}
             >
               <div className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${!n.is_read ? 'bg-cyan-500/20' : 'bg-white/5'}`}>
                 {notifIcon(n.type)}
@@ -291,7 +291,7 @@ export function Navbar(): React.ReactElement {
               {/* Hamburger — shown below lg */}
               <Button
                 variant="ghost" size="icon"
-                className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 border border-white/10 hover:bg-white/10 rounded-xl flex-shrink-0"
+                className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 border border-border hover:bg-white/10 rounded-xl flex-shrink-0"
                 onClick={() => setMobileOpen(v => !v)}
                 aria-label="Toggle menu"
                 aria-expanded={mobileOpen}
@@ -341,11 +341,11 @@ export function Navbar(): React.ReactElement {
                   </nav>
 
                   {/* Auth section */}
-                  <div className="mt-2 pt-2 border-t border-white/10">
+                  <div className="mt-2 pt-2 border-t border-border">
                     {!isAuthenticated ? (
                       <div className="flex gap-2">
                         <Button asChild variant="outline" size="sm"
-                          className="flex-1 border-white/20 text-white hover:bg-white/10 text-xs font-bold uppercase h-10">
+                          className="flex-1 border-border text-white hover:bg-white/10 text-xs font-bold uppercase h-10">
                           <Link to="/signin">Sign In</Link>
                         </Button>
                         <Button asChild size="sm"

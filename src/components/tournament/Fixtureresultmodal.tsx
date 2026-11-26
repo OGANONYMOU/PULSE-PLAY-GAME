@@ -140,7 +140,7 @@ function ScoreStepper({
           type="button"
           onClick={() => onChange(String(Math.max(0, num - 1)))}
           disabled={disabled || num === 0}
-          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 text-white font-bold text-lg
+          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-border text-white font-bold text-lg
                      hover:bg-white/[0.14] disabled:opacity-30 transition-all active:scale-95"
         >
           −
@@ -158,14 +158,14 @@ function ScoreStepper({
             'disabled:opacity-40',
             highlight
               ? 'border-cyan-500/50 bg-cyan-500/8'
-              : 'border-white/[0.12]',
+              : 'border-border',
           )}
         />
         <button
           type="button"
           onClick={() => onChange(String(Math.min(99, num + 1)))}
           disabled={disabled}
-          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 text-white font-bold text-lg
+          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-border text-white font-bold text-lg
                      hover:bg-white/[0.14] disabled:opacity-30 transition-all active:scale-95"
         >
           +
@@ -211,7 +211,7 @@ function EvidenceUpload({
       <div
         className={cn(
           'relative rounded-2xl border-2 border-dashed transition-all',
-          dragging ? 'border-cyan-400/60 bg-cyan-500/6' : 'border-white/[0.12] bg-white/[0.03]',
+          dragging ? 'border-cyan-400/60 bg-cyan-500/6' : 'border-border bg-white/[0.03]',
           disabled && 'opacity-40 pointer-events-none',
         )}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
@@ -251,7 +251,7 @@ function EvidenceUpload({
             onClick={() => inputRef.current?.click()}
             className="w-full p-6 flex flex-col items-center gap-2"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-border flex items-center justify-center">
               <Upload className="w-5 h-5 text-white/60" />
             </div>
             <div className="text-sm text-white/60">
@@ -550,14 +550,14 @@ export function FixtureResultModal({
 
         {/* Panel */}
         <motion.div
-          className="relative z-10 w-full sm:max-w-lg bg-[#0b0b18] border border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+          className="relative z-10 w-full sm:max-w-lg bg-[#0b0b18] border border-border rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
             <div>
               <div className="font-orbitron font-bold text-sm text-white">
                 {view === 'dispute'  && 'Raise a Dispute'}
@@ -609,7 +609,7 @@ export function FixtureResultModal({
               <>
                 {/* Existing result display (when completed and not editing) */}
                 {isCompleted && (
-                  <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-4">
+                  <div className="rounded-2xl bg-white/[0.04] border border-border p-4">
                     <div className="flex items-center gap-3">
                       <div className="flex-1 text-right">
                         <PlayerBlock player={homePlayer} />
@@ -700,7 +700,7 @@ export function FixtureResultModal({
                         disabled={saving}
                         rows={2}
                         placeholder="Any additional notes about this match…"
-                        className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none
+                        className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5 resize-none
                                    outline-none focus:border-cyan-500/50 placeholder:text-white/50 transition-colors"
                       />
                     </div>
@@ -729,7 +729,7 @@ export function FixtureResultModal({
                           <button
                             onClick={() => setView('postpone')}
                             disabled={saving}
-                            className="h-9 rounded-xl border border-white/[0.12] bg-white/[0.04] text-white/60 text-xs font-bold hover:bg-white/[0.08] hover:text-white/70 transition-colors"
+                            className="h-9 rounded-xl border border-border bg-white/[0.04] text-white/60 text-xs font-bold hover:bg-white/[0.08] hover:text-white/70 transition-colors"
                           >
                             <Clock className="w-3 h-3 inline mr-1.5" />Postpone
                           </button>
@@ -764,7 +764,7 @@ export function FixtureResultModal({
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
@@ -801,7 +801,7 @@ export function FixtureResultModal({
                           'w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all',
                           disputeReason === r
                             ? 'bg-red-500/12 border-red-500/40 text-red-300'
-                            : 'bg-white/[0.03] border-white/[0.08] text-white/50 hover:border-white/[0.18] hover:text-white/75',
+                            : 'bg-white/[0.03] border-border text-white/50 hover:border-foreground/30 hover:text-white/75',
                         )}
                       >
                         {r}
@@ -819,13 +819,13 @@ export function FixtureResultModal({
                     onChange={e => setDisputeNotes(e.target.value)}
                     rows={3}
                     placeholder="Describe the issue in detail…"
-                    className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none
+                    className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5 resize-none
                                outline-none focus:border-red-500/50 placeholder:text-white/50 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
@@ -856,7 +856,7 @@ export function FixtureResultModal({
                           'w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all',
                           postponeReason === r
                             ? 'bg-amber-500/12 border-amber-500/40 text-amber-300'
-                            : 'bg-white/[0.03] border-white/[0.08] text-white/50 hover:border-white/[0.18] hover:text-white/75',
+                            : 'bg-white/[0.03] border-border text-white/50 hover:border-foreground/30 hover:text-white/75',
                         )}
                       >
                         {r}
@@ -873,13 +873,13 @@ export function FixtureResultModal({
                     type="datetime-local"
                     value={newDate}
                     onChange={e => setNewDate(e.target.value)}
-                    className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-3 py-2.5
+                    className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5
                                outline-none focus:border-amber-500/50 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
@@ -920,7 +920,7 @@ export function FixtureResultModal({
                             'rounded-2xl border p-4 text-center transition-all',
                             forfeitSide === side
                               ? 'bg-red-500/12 border-red-500/40'
-                              : 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.18]',
+                              : 'bg-white/[0.03] border-border hover:border-foreground/30',
                           )}
                         >
                           <Avatar className="h-10 w-10 mx-auto mb-2">
@@ -938,7 +938,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
@@ -955,7 +955,7 @@ export function FixtureResultModal({
           </div>
 
           {/* Footer meta */}
-          <div className="px-5 py-3 border-t border-white/[0.06] flex items-center justify-between">
+          <div className="px-5 py-3 border-t border-border flex items-center justify-between">
             <div className="text-[10px] text-white/60">
               {profile?.username ?? 'You'} · {staffRole ?? (isAdmin ? 'admin' : 'viewer')}
             </div>

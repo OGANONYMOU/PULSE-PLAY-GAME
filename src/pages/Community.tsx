@@ -265,7 +265,7 @@ export function Community() {
                             className={`px-2.5 py-1 rounded-full text-xs border font-medium transition-all ${
                               selectedTag === tag.value
                                 ? tag.color + ' ring-1 ring-current'
-                                : 'bg-muted/40 text-muted-foreground border-border/40 hover:border-white/20'
+                                : 'bg-muted/40 text-muted-foreground border-border/40 hover:border-foreground/30'
                             }`}>
                             {tag.label}
                           </button>
@@ -311,7 +311,7 @@ export function Community() {
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                     activeFilter === 'all'
                       ? 'bg-primary text-white border-0'
-                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                      : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                   }`}>
                   All Posts
                 </button>
@@ -320,7 +320,7 @@ export function Community() {
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       activeFilter === tag.value
                         ? tag.color + ' ring-1 ring-current'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                        : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                     }`}>
                     {tag.label}
                   </button>
@@ -457,7 +457,7 @@ export function Community() {
               <div className="space-y-1">
                 {TRENDING.map(({ label, filter }) => (
                   <button key={label} onClick={() => setActiveFilter(filter)}
-                    className="w-full flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-all group text-left">
+                    className="w-full flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-foreground/30 transition-all group text-left">
                     <Hash className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                     <span className="text-sm group-hover:text-cyan-400 transition-colors flex-1">{label}</span>
                     <Zap className="w-3 h-3 text-transparent group-hover:text-cyan-400/60 transition-all" />
@@ -509,7 +509,7 @@ export function Community() {
               <div className="gaming-card p-5 text-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-foreground/[0.04]" />
                 <div className="relative z-10">
-                  <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-full bg-white/5 border border-border flex items-center justify-center mx-auto mb-3">
                     <Lock className="w-5 h-5 text-muted-foreground" />
                   </div>
                   <h3 className="font-bold mb-1 text-sm">Join the Community</h3>
@@ -570,7 +570,7 @@ export function Community() {
                   {selectedPost.content}
                 </p>
 
-                <div className="flex items-center gap-4 py-3 border-y border-white/10">
+                <div className="flex items-center gap-4 py-3 border-y border-border">
                   <button onClick={() => handleLike(selectedPost.id)}
                     className={`flex items-center gap-1.5 text-sm transition-all hover:scale-110 active:scale-95 ${
                       currentDialogPost?.liked_by_me ? 'text-red-400' : 'text-muted-foreground hover:text-red-400'

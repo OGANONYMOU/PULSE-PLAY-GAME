@@ -27,7 +27,7 @@ function DeleteConfirm(p: { club: Club; onClose: () => void; onDeleted: () => vo
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-sm bg-card border border-white/10 rounded-2xl p-6 shadow-2xl">
+        className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
             <AlertCircle className="w-5 h-5 text-red-400" />
@@ -36,7 +36,7 @@ function DeleteConfirm(p: { club: Club; onClose: () => void; onDeleted: () => vo
         </div>
         <p className="text-sm text-white/60 mb-6">Delete <span className="font-bold text-white">[{p.club.tag}] {p.club.name}</span>?</p>
         <div className="flex gap-3">
-          <Button variant="ghost" size="sm" onClick={p.onClose} className="flex-1 border border-white/10 text-white/50 text-xs">Cancel</Button>
+          <Button variant="ghost" size="sm" onClick={p.onClose} className="flex-1 border border-border text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={confirm} disabled={deleting} className="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-bold gap-2">
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}Delete
           </Button>
@@ -73,7 +73,7 @@ export function AdminClubs(): React.ReactElement {
   const totalMembers = clubs.reduce((s, c) => s + c.member_count, 0);
 
   return (
-    <div className="p-5 sm:p-7 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
@@ -84,7 +84,7 @@ export function AdminClubs(): React.ReactElement {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search clubs…"
-              className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm w-44" />
+              className="pl-8 h-9 bg-white/5 border-border text-white placeholder:text-white/50 text-sm w-44" />
           </div>
           <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/60 hover:text-white h-9 w-9 p-0">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
@@ -99,7 +99,7 @@ export function AdminClubs(): React.ReactElement {
           { label: 'Public',        val: clubs.filter(c => c.is_public).length,  color: 'text-green-400' },
           { label: 'Total Members', val: totalMembers,                   color: 'text-purple-400' },
         ].map(s => (
-          <div key={s.label} className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-center">
+          <div key={s.label} className="p-3 rounded-xl bg-white/[0.04] border border-border text-center">
             <p className={'font-orbitron font-black text-xl ' + s.color}>{s.val}</p>
             <p className="text-[11px] text-white/60">{s.label}</p>
           </div>
@@ -117,7 +117,7 @@ export function AdminClubs(): React.ReactElement {
         <div className="space-y-2">
           {filtered.map((c, i) => (
             <motion.div key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-              className="flex items-center gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/15 transition-all group">
+              className="flex items-center gap-4 p-4 rounded-xl bg-white/[0.03] border border-border hover:border-foreground/30 transition-all group">
               <div className="w-10 h-10 rounded-xl bg-foreground/[0.04] flex items-center justify-center text-base flex-shrink-0">
                 {c.games?.icon ?? <Users className="w-4 h-4 text-white/60" />}
               </div>

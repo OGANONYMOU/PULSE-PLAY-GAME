@@ -156,7 +156,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
             >
               Refresh
             </button>
-            <a href="/" className="px-6 py-2 rounded-lg border border-white/20 text-white hover:bg-white/10 transition-colors">
+            <a href="/" className="px-6 py-2 rounded-lg border border-border text-white hover:bg-white/10 transition-colors">
               Go home
             </a>
           </div>

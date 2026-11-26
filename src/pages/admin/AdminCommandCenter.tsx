@@ -140,7 +140,7 @@ function ActivityFeed({
                 ? "bg-red-500/10 border-red-500/30" 
                 : activity.severity === 'warning'
                   ? "bg-yellow-500/10 border-yellow-500/30"
-                  : "bg-slate-800/50 border-slate-700/50 hover:bg-slate-800"
+                  : "bg-muted border-border hover:bg-muted"
             )}
           >
             <div className="flex items-start gap-3">
@@ -151,18 +151,18 @@ function ActivityFeed({
                 activity.severity === 'info' && "bg-blue-500"
               )} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-200 font-medium truncate">
+                <p className="text-sm text-foreground/85 font-medium truncate">
                   {activity.title}
                 </p>
-                <p className="text-xs text-slate-400 mt-0.5 line-clamp-2">
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                   {activity.description}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-muted-foreground">
                     {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
                   </span>
                   {activity.actor && (
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-muted-foreground">
                       by {activity.actor.username}
                     </span>
                   )}
@@ -170,7 +170,7 @@ function ActivityFeed({
               </div>
               <button
                 onClick={() => onDismiss(activity.id)}
-                className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-slate-300"
+                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground/85"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -180,7 +180,7 @@ function ActivityFeed({
       </AnimatePresence>
       
       {activities.length === 0 && (
-        <div className="text-center py-8 text-slate-400">
+        <div className="text-center py-8 text-muted-foreground">
           <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No recent activity</p>
         </div>
@@ -287,9 +287,9 @@ function GlobalSearchCommand({
       />
 
       {/* Type Filters */}
-      <div className="px-4 py-2 border-b border-slate-800">
+      <div className="px-4 py-2 border-b border-border">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-slate-400">Filter:</span>
+          <span className="text-xs text-muted-foreground">Filter:</span>
           {['user', 'tournament', 'game', 'post', 'report'].map((type) => (
             <button
               key={type}
@@ -298,7 +298,7 @@ function GlobalSearchCommand({
                 'px-2 py-1 rounded-md text-xs font-medium capitalize transition-all',
                 selectedTypes.includes(type)
                   ? TYPE_COLORS[type]
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  : 'bg-muted text-muted-foreground hover:bg-accent'
               )}
             >
               {type}
@@ -311,14 +311,14 @@ function GlobalSearchCommand({
         {isSearching ? (
           <div className="py-8 text-center">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-cyan-400" />
-            <p className="text-sm text-slate-400 mt-3">Searching across all entities...</p>
+            <p className="text-sm text-muted-foreground mt-3">Searching across all entities...</p>
           </div>
         ) : query && searchResults.length === 0 ? (
           <CommandEmpty className="py-8">
             <div className="text-center">
-              <Search className="w-8 h-8 mx-auto text-slate-600 mb-2" />
-              <p className="text-slate-400">No results found for &quot;{query}&quot;</p>
-              <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
+              <Search className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+              <p className="text-muted-foreground">No results found for &quot;{query}&quot;</p>
+              <p className="text-xs text-muted-foreground mt-1">Try a different search term</p>
             </div>
           </CommandEmpty>
         ) : query ? (
@@ -329,7 +329,7 @@ function GlobalSearchCommand({
                   <CommandItem
                     key={result.id}
                     onSelect={() => handleSelect(result)}
-                    className="flex items-center gap-3 py-3 px-4 cursor-pointer hover:bg-slate-800/50"
+                    className="flex items-center gap-3 py-3 px-4 cursor-pointer hover:bg-muted"
                   >
                     <div className={cn('w-10 h-10 rounded-lg border flex items-center justify-center', TYPE_COLORS[type].replace('text-', 'bg-').replace('400', '500/20'))}>
                       {result.image_url ? (
@@ -337,14 +337,14 @@ function GlobalSearchCommand({
                           <AvatarImage src={result.image_url} alt="" />
                         </Avatar>
                       ) : (
-                        TYPE_ICONS[type] || <Search className="w-4 h-4 text-slate-400" />
+                        TYPE_ICONS[type] || <Search className="w-4 h-4 text-muted-foreground" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-200 truncate">
+                      <p className="text-sm font-medium text-foreground/85 truncate">
                         {result.title}
                       </p>
-                      <p className="text-xs text-slate-400 truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {result.subtitle}
                       </p>
                     </div>
@@ -353,14 +353,14 @@ function GlobalSearchCommand({
                         {result.status}
                       </Badge>
                     )}
-                    <ArrowUpRight className="w-4 h-4 text-slate-600" />
+                    <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
                   </CommandItem>
                 ))}
               </CommandGroup>
             ))}
           </>
         ) : (
-          <div className="p-4 text-center text-slate-400">
+          <div className="p-4 text-center text-muted-foreground">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p className="text-sm">Type to search across all entities</p>
             <p className="text-xs mt-1 opacity-60">Users, tournaments, games, posts, and more</p>
@@ -448,12 +448,12 @@ function Sidebar({
         initial={false}
         animate={{ width: isCollapsed ? 80 : 280 }}
         className={cn(
-          "fixed left-0 top-0 h-full z-50 bg-slate-950 border-r border-slate-800/50",
+          "fixed left-0 top-0 h-full z-50 bg-card border-r border-border",
           "flex flex-col overflow-hidden"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800/50">
+        <div className="flex items-center justify-between p-4 border-b border-border">
           {!isCollapsed && (
             <Link to="/admin" className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -463,13 +463,13 @@ function Sidebar({
                 <h1 className="text-sm font-bold text-white tracking-tight">
                   PULSE<span className="text-cyan-400">ADMIN</span>
                 </h1>
-                <p className="text-[10px] text-slate-400">Operations Console</p>
+                <p className="text-[10px] text-muted-foreground">Operations Console</p>
               </div>
             </Link>
           )}
           <button
             onClick={onToggle}
-            className="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+            className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-white transition-colors"
           >
             {isCollapsed ? <Menu className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
@@ -491,12 +491,12 @@ function Sidebar({
                   "group relative",
                   isActive
                     ? "bg-cyan-500/10 text-cyan-400 border-l-2 border-cyan-400"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                    : "text-muted-foreground hover:text-foreground/85 hover:bg-muted"
                 )}
               >
                 <span className={cn(
                   "transition-colors",
-                  isActive ? "text-cyan-400" : "group-hover:text-slate-200"
+                  isActive ? "text-cyan-400" : "group-hover:text-foreground/85"
                 )}>
                   {item.icon}
                 </span>
@@ -521,7 +521,7 @@ function Sidebar({
                 
                 {/* Tooltip for collapsed */}
                 {isCollapsed && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-slate-800 text-slate-200 text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50">
+                  <div className="absolute left-full ml-2 px-2 py-1 bg-muted text-foreground/85 text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50">
                     {item.label}
                   </div>
                 )}
@@ -537,8 +537,8 @@ function Sidebar({
               onClick={() => setActivityPanelOpen(!activityPanelOpen)}
               className={cn(
                 "w-full flex items-center justify-between px-3 py-2 rounded-lg",
-                "text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors",
-                activityPanelOpen && "bg-slate-800/50 text-slate-200"
+                "text-sm text-muted-foreground hover:text-foreground/85 hover:bg-muted transition-colors",
+                activityPanelOpen && "bg-muted text-foreground/85"
               )}
             >
               <span className="flex items-center gap-2">
@@ -570,17 +570,17 @@ function Sidebar({
         )}
 
         {/* Footer */}
-        <div className="border-t border-slate-800/50 p-3">
+        <div className="border-t border-border p-3">
           {/* Status */}
           <div className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/50",
+            "flex items-center gap-2 px-3 py-2 rounded-lg bg-card",
             isCollapsed && "justify-center"
           )}>
             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             {!isCollapsed && (
               <div className="flex-1">
-                <p className="text-xs text-slate-300">System Online</p>
-                <p className="text-[10px] text-slate-400">All systems operational</p>
+                <p className="text-xs text-foreground/85">System Online</p>
+                <p className="text-[10px] text-muted-foreground">All systems operational</p>
               </div>
             )}
           </div>
@@ -602,17 +602,17 @@ function TopBar({
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/50">
+    <header className="sticky top-0 z-30 bg-card backdrop-blur-xl border-b border-border">
       <div className="flex items-center justify-between h-16 px-6">
         {/* Left - Search & Quick Actions */}
         <div className="flex items-center gap-4">
           <button
             onClick={onSearchOpen}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all w-64"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-muted text-muted-foreground hover:text-foreground/85 hover:bg-muted transition-all w-64"
           >
             <Search className="w-4 h-4" />
             <span className="text-sm">Search...</span>
-            <kbd className="ml-auto text-[10px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-400">
+            <kbd className="ml-auto text-[10px] bg-accent px-1.5 py-0.5 rounded text-muted-foreground">
               ⌘K
             </kbd>
           </button>
@@ -624,7 +624,7 @@ function TopBar({
                 key={action.id}
                 variant="ghost"
                 size="sm"
-                className="text-slate-400 hover:text-slate-200"
+                className="text-muted-foreground hover:text-foreground/85"
                 onClick={() => action.href ? navigate(action.href) : action.action?.()}
               >
                 <Zap className="w-4 h-4 mr-1" />
@@ -639,14 +639,14 @@ function TopBar({
           {/* Alerts */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors">
+              <button className="relative p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground/85 transition-colors">
                 <Bell className="w-5 h-5" />
                 {unreadAlerts > 0 && (
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 bg-slate-900 border-slate-800">
+            <DropdownMenuContent align="end" className="w-80 bg-card border-border">
               <DropdownMenuLabel className="flex items-center justify-between">
                 <span>Alerts</span>
                 {unreadAlerts > 0 && (
@@ -655,13 +655,13 @@ function TopBar({
                   </Badge>
                 )}
               </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-slate-800" />
+              <DropdownMenuSeparator className="bg-muted" />
               {alerts.slice(0, 5).map((alert) => (
                 <DropdownMenuItem
                   key={alert.id}
                   className={cn(
                     "flex flex-col items-start gap-1 p-3 cursor-pointer",
-                    !alert.acknowledged_by && "bg-slate-800/50"
+                    !alert.acknowledged_by && "bg-muted"
                   )}
                 >
                   <div className="flex items-center gap-2 w-full">
@@ -672,20 +672,20 @@ function TopBar({
                     ) : (
                       <Activity className="w-4 h-4 text-blue-500" />
                     )}
-                    <span className="text-sm font-medium text-slate-200 flex-1">
+                    <span className="text-sm font-medium text-foreground/85 flex-1">
                       {alert.title}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-muted-foreground">
                       {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 line-clamp-2 pl-6">
+                  <p className="text-xs text-muted-foreground line-clamp-2 pl-6">
                     {alert.message}
                   </p>
                 </DropdownMenuItem>
               ))}
               {alerts.length === 0 && (
-                <div className="py-8 text-center text-slate-400">
+                <div className="py-8 text-center text-muted-foreground">
                   <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">No alerts</p>
                 </div>
@@ -696,24 +696,24 @@ function TopBar({
           {/* Profile */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-800 transition-colors">
+              <button className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors">
                 <Avatar className="w-8 h-8 border-2 border-cyan-500/30">
                   <AvatarImage src={profile?.avatar_url || ''} alt="" />
-                  <AvatarFallback className="bg-slate-700 text-cyan-400 text-xs font-bold">
+                  <AvatarFallback className="bg-accent text-cyan-400 text-xs font-bold">
                     {profile?.username?.[0]?.toUpperCase() || 'A'}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-medium text-slate-200">{profile?.username}</p>
-                  <p className="text-[10px] text-slate-400 uppercase tracking-wider">
+                  <p className="text-sm font-medium text-foreground/85">{profile?.username}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
                     {role}
                   </p>
                 </div>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-slate-900 border-slate-800">
+            <DropdownMenuContent align="end" className="w-56 bg-card border-border">
               <DropdownMenuLabel>Admin Account</DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-slate-800" />
+              <DropdownMenuSeparator className="bg-muted" />
               <DropdownMenuItem onClick={() => navigate('/profile')}>
                 <UserCircle className="w-4 h-4 mr-2" />
                 Profile
@@ -722,7 +722,7 @@ function TopBar({
                 <Settings className="w-4 h-4 mr-2" />
                 Settings
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-slate-800" />
+              <DropdownMenuSeparator className="bg-muted" />
               <DropdownMenuItem onClick={() => { signOut(); navigate('/'); }} className="text-red-400">
                 <LogOut className="w-4 h-4 mr-2" />
                 Sign Out
@@ -764,17 +764,17 @@ export function AdminCommandCenter() {
 
   if (isLoading || !isInitialized) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-card flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-400">Initializing Admin Console...</p>
+          <p className="text-muted-foreground">Initializing Admin Console...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-card text-foreground/85">
       {/* Global Search */}
       <GlobalSearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
 

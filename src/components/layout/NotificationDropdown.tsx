@@ -23,7 +23,7 @@ function NotifRow({ notif, onRead }: { notif: Notification; onRead: (id: string)
     <motion.div
       initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
       onClick={() => !notif.is_read && onRead(notif.id)}
-      className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-white/[0.04] border-b border-white/5 last:border-0 ${!notif.is_read ? 'bg-white/[0.03]' : ''}`}>
+      className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-white/[0.04] border-b border-border last:border-0 ${!notif.is_read ? 'bg-white/[0.03]' : ''}`}>
       <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${meta.bg}`}>
         <Icon className={`w-4 h-4 ${meta.color}`} />
       </div>
@@ -55,7 +55,7 @@ export function NotificationBell() {
         aria-label="Notifications">
         <Bell className="w-3.5 h-3.5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center px-0.5 ring-2 ring-[#0a0a14]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center px-0.5 ring-2 ring-[#0e0e10]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -68,8 +68,8 @@ export function NotificationBell() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -4 }} transition={{ duration: 0.15 }}
-              className="absolute right-0 top-11 z-50 w-80 bg-[#0c0c1a]/98 border border-white/10 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden backdrop-blur-2xl">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08]">
+              className="absolute right-0 top-11 z-50 w-80 bg-[#0c0c1a]/98 border border-border rounded-2xl shadow-2xl shadow-black/60 overflow-hidden backdrop-blur-2xl">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                 <span className="font-orbitron font-bold text-xs text-white">Notifications</span>
                 <div className="flex items-center gap-2">
                   {unreadCount > 0 && (

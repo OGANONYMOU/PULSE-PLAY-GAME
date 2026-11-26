@@ -215,7 +215,7 @@ export default function Home() {
                     asChild
                     variant="outline"
                     size="lg"
-                    className="border-white/15 hover:bg-white/[0.03] text-base px-8 h-12 rounded-lg transition-all duration-300"
+                    className="border-border hover:bg-white/[0.03] text-base px-8 h-12 rounded-lg transition-all duration-300"
                   >
                     <Link to="/profile">
                       <Play className="mr-2 w-4 h-4" />
@@ -229,7 +229,7 @@ export default function Home() {
                     size="lg"
                     onClick={handleGoogleSignIn}
                     disabled={googleLoading}
-                    className="bg-white/10 hover:bg-white/20 text-white font-semibold text-base px-8 h-12 rounded-lg border border-white/20 transition-all duration-300"
+                    className="bg-white/10 hover:bg-white/20 text-white font-semibold text-base px-8 h-12 rounded-lg border border-border transition-all duration-300"
                   >
                     {googleLoading ? (
                       <>
@@ -247,7 +247,7 @@ export default function Home() {
                     asChild
                     variant="outline"
                     size="lg"
-                    className="border-white/15 hover:bg-white/[0.03] text-base px-8 h-12 rounded-lg transition-all duration-300"
+                    className="border-border hover:bg-white/[0.03] text-base px-8 h-12 rounded-lg transition-all duration-300"
                   >
                     <Link to="/register">
                       Create Account
@@ -289,7 +289,7 @@ export default function Home() {
               rotateY: [0, 3, 0],
             }}
             transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 right-[15%] w-20 h-20 rounded-2xl bg-foreground/[0.04] border border-white/5 hidden lg:block"
+            className="absolute top-1/4 right-[15%] w-20 h-20 rounded-2xl bg-foreground/[0.04] border border-border hidden lg:block"
           />
           <motion.div
             animate={{ 
@@ -297,7 +297,7 @@ export default function Home() {
               rotateY: [0, -4, 0],
             }}
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/3 left-[10%] w-16 h-16 rounded-full bg-foreground/[0.04] border border-white/5 hidden lg:block"
+            className="absolute bottom-1/3 left-[10%] w-16 h-16 rounded-full bg-foreground/[0.04] border border-border hidden lg:block"
           />
           <motion.div
             animate={{ 
@@ -305,7 +305,7 @@ export default function Home() {
               rotateX: [0, 5, 0],
             }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-            className="absolute top-1/3 left-[20%] w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 border border-white/5 hidden lg:block"
+            className="absolute top-1/3 left-[20%] w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 border border-border hidden lg:block"
           />
         </div>
       </section>
@@ -337,7 +337,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
             {ecosystemFeatures.map((feature, index) => (
               <FloatingCard key={index} delay={index * 0.1}>
-                <div className={`group relative p-8 rounded-2xl bg-white/[0.03] backdrop-blur-sm border border-white/10 hover:border-purple-500/30 transition-all duration-500 ${
+                <div className={`group relative p-8 rounded-2xl bg-white/[0.03] backdrop-blur-sm border border-border hover:border-purple-500/30 transition-all duration-500 ${
                   feature.highlight ? 'md:col-span-2' : ''
                 }`}>
                   {/* Subtle glow on hover */}
@@ -401,7 +401,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
-                    className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:border-cyan-500/20 transition-colors"
+                    className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.02] border border-border hover:border-cyan-500/20 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center flex-shrink-0">
                       <feature.icon className="w-5 h-5 text-cyan-400" />
@@ -423,7 +423,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="relative"
             >
-              <div className="relative p-7 sm:p-9 rounded-2xl bg-white/[0.03] border border-white/10 shadow-xl overflow-hidden">
+              <div className="relative p-7 sm:p-9 rounded-2xl bg-white/[0.03] border border-border shadow-xl overflow-hidden">
                 {/* Subtle glow */}
                 <div className="absolute -top-16 -right-16 w-32 h-32 bg-cyan-500/15 rounded-full blur-2xl" />
                 
@@ -494,7 +494,7 @@ export default function Home() {
               {trustFeatures.map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/25 transition-all duration-300 group"
+                  className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.02] border border-border hover:border-emerald-500/25 transition-all duration-300 group"
                 >
                   <div className="w-8 h-8 rounded-md bg-emerald-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-500/15 transition-colors">
                     <Lock className="w-4 h-4 text-emerald-400" />
@@ -511,7 +511,7 @@ export default function Home() {
           AUTHENTICATION SECTION - Only shown when not logged in
           ═══════════════════════════════════════════════════════════════════════════════ */}
       {!isAuthenticated && (
-        <section className="py-20 sm:py-28 relative overflow-hidden border-t border-white/[0.08]">
+        <section className="py-20 sm:py-28 relative overflow-hidden border-t border-border">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-cyan-500/8 via-transparent to-transparent rounded-full" />
           </div>
@@ -576,7 +576,7 @@ export default function Home() {
                         size="lg"
                         onClick={handleGoogleSignIn}
                         disabled={googleLoading}
-                        className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold h-12 rounded-lg transition-all"
+                        className="w-full bg-white/10 hover:bg-white/20 text-white border border-border font-semibold h-12 rounded-lg transition-all"
                       >
                         {googleLoading ? (
                           <>
@@ -626,7 +626,7 @@ export default function Home() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-2xl mx-auto"
           >
-            <div className="relative p-8 sm:p-12 rounded-2xl bg-white/[0.03] border border-white/[0.08] shadow-xl overflow-hidden">
+            <div className="relative p-8 sm:p-12 rounded-2xl bg-white/[0.03] border border-border shadow-xl overflow-hidden">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl" />
               
               <div className="relative z-10 text-center">

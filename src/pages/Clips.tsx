@@ -67,7 +67,7 @@ export function Clips(): React.ReactElement {
       {/* Tabs + grid */}
       <div className="max-w-7xl mx-auto mb-8">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ClipTab)}>
-          <TabsList className="bg-white/5 border border-white/10 p-1 mb-6">
+          <TabsList className="bg-white/5 border border-border p-1 mb-6">
             <TabsTrigger value="this-week"
               className="data-[state=active]:data-[state=active]:bg-primary data-[state=active]:text-white">
               <Calendar className="w-4 h-4 mr-2" />This Week

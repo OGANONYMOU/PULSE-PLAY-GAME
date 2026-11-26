@@ -47,7 +47,7 @@ export function MobileStickyActions({
             {showBack && (
               <button
                 onClick={() => navigate(-1)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 text-white text-sm font-medium backdrop-blur-sm border border-white/10 active:scale-95 transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 text-white text-sm font-medium backdrop-blur-sm border border-border active:scale-95 transition-all"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{backLabel}</span>
@@ -69,7 +69,7 @@ export function MobileStickyActions({
                       'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium backdrop-blur-sm transition-all active:scale-95 min-h-[44px]',
                       isPrimary 
                         ? 'bg-primary text-white' 
-                        : 'bg-white/10 text-white border border-white/10'
+                        : 'bg-white/10 text-white border border-border'
                     )}
                   >
                     <Icon className="w-4 h-4" />

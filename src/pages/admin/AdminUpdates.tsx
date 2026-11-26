@@ -107,13 +107,13 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
       <motion.div
         initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-        className="w-full sm:max-w-xl bg-card border border-white/10 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+        className="w-full sm:max-w-xl bg-card border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
         {/* Drag handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-0 flex-shrink-0">
           <div className="w-10 h-1 rounded-full bg-white/20" />
         </div>
         {/* Header */}
-        <div className={'flex items-start gap-4 p-5 border-b border-white/[0.08] flex-shrink-0 ' + s.bg}>
+        <div className={'flex items-start gap-4 p-5 border-b border-border flex-shrink-0 ' + s.bg}>
           <div className={'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ' + s.bg + ' border ' + s.border}>
             <Icon className={'w-5 h-5 ' + s.accent} />
           </div>
@@ -121,7 +121,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
             <div className="flex items-center gap-2 mb-1">
               <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{s.label}</span>
               <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
-              {!entry.is_published && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/[0.08] text-white/60 border border-white/10">Draft</span>}
+              {!entry.is_published && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/[0.08] text-white/60 border border-border">Draft</span>}
             </div>
             <h2 className="font-orbitron font-black text-base text-white leading-snug">{entry.title}</h2>
             {entry.games && <p className="text-[11px] text-white/60 mt-1 flex items-center gap-1"><Gamepad2 className="w-3 h-3" />{entry.games.icon} {entry.games.name}</p>}
@@ -142,7 +142,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
           </div>
         </div>
         {/* Footer actions */}
-        <div className="flex items-center gap-2 p-4 border-t border-white/[0.08] flex-shrink-0">
+        <div className="flex items-center gap-2 p-4 border-t border-border flex-shrink-0">
           <Button size="sm" onClick={onEdit} className="flex-1 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/25 gap-1.5 text-xs">
             <Pencil className="w-3.5 h-3.5" />Edit
           </Button>
@@ -202,18 +202,18 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
     setSaving(false);
   };
 
-  const inp = 'bg-white/5 border-white/10 text-white placeholder:text-white/50 focus:border-cyan-500/50 text-sm';
+  const inp = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 text-sm';
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
-        className="w-full sm:max-w-xl bg-card border border-white/10 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[96vh] flex flex-col">
+        className="w-full sm:max-w-xl bg-card border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[96vh] flex flex-col">
         {/* Drag handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-0 flex-shrink-0">
           <div className="w-10 h-1 rounded-full bg-white/20" />
         </div>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className={'w-8 h-8 rounded-xl flex items-center justify-center ' + s.bg + ' border ' + s.border}>
               <s.icon className={'w-4 h-4 ' + s.accent} />
@@ -238,7 +238,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
                 return (
                   <button key={t} onClick={() => { set('type', t); set('tag', t === 'update' ? 'Patch' : 'Announcement'); }}
                     className={'flex items-center justify-center gap-2 py-2.5 rounded-xl border font-bold text-xs transition-all ' +
-                      (form.type === t ? ts.bg + ' ' + ts.border + ' ' + ts.accent : 'bg-white/[0.04] border-white/10 text-white/60 hover:bg-white/[0.08] hover:text-white')}>
+                      (form.type === t ? ts.bg + ' ' + ts.border + ' ' + ts.accent : 'bg-white/[0.04] border-border text-white/60 hover:bg-white/[0.08] hover:text-white')}>
                     <ts.icon className="w-3.5 h-3.5" />{ts.label}
                   </button>
                 );
@@ -250,7 +250,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           <div className="flex flex-col gap-1.5">
             <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Game (optional)</label>
             <select value={form.game_id} onChange={e => set('game_id', e.target.value)}
-              className="w-full bg-white/5 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50">
+              className="w-full bg-white/5 border border-border text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50">
               <option value="">— All games / General —</option>
               {games.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
             </select>
@@ -270,7 +270,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
               {tagPresets.map(t => (
                 <button key={t} onClick={() => set('tag', t)}
                   className={'text-[11px] px-2.5 py-1 rounded-full border font-bold transition-all ' +
-                    (form.tag === t ? s.tag + ' ' + s.tagBorder : 'bg-white/[0.04] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.08]')}>
+                    (form.tag === t ? s.tag + ' ' + s.tagBorder : 'bg-white/[0.04] border-border text-white/60 hover:text-white hover:bg-white/[0.08]')}>
                   {t}
                 </button>
               ))}
@@ -286,7 +286,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           </div>
 
           {/* Published toggle */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-border">
             <div>
               <p className="text-xs font-semibold text-white">Published</p>
               <p className="text-[10px] text-white/60">Visible to all users on the Games page</p>
@@ -299,7 +299,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-white/[0.08] flex-shrink-0">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-border flex-shrink-0">
           <Button variant="ghost" size="sm" onClick={onClose} className="text-white/50 hover:text-white text-xs">Cancel</Button>
           <Button size="sm" onClick={save} disabled={saving}
             className="bg-primary text-white text-xs font-bold gap-2">
@@ -324,7 +324,7 @@ function DeleteConfirm({ entry, onClose, onDeleted }: { entry: GameUpdate; onClo
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-sm bg-card border border-white/10 rounded-2xl p-6 shadow-2xl">
+        className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
             <AlertCircle className="w-5 h-5 text-red-400" />
@@ -336,7 +336,7 @@ function DeleteConfirm({ entry, onClose, onDeleted }: { entry: GameUpdate; onClo
         </div>
         <p className="text-sm text-white/60 mb-6">Delete <span className="font-bold text-white">"{entry.title}"</span>?</p>
         <div className="flex gap-3">
-          <Button variant="ghost" size="sm" onClick={onClose} className="flex-1 border border-white/10 text-white/50 text-xs">Cancel</Button>
+          <Button variant="ghost" size="sm" onClick={onClose} className="flex-1 border border-border text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={confirm} disabled={deleting} className="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-bold gap-2">
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}Delete
           </Button>
@@ -357,7 +357,7 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.035 }}
       className={'group flex items-start gap-3 p-4 rounded-xl border transition-all cursor-pointer ' +
-        (entry.is_published ? 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.18] hover:bg-white/5' : 'bg-white/[0.015] border-white/5 opacity-55 hover:opacity-80')}
+        (entry.is_published ? 'bg-white/[0.03] border-border hover:border-foreground/30 hover:bg-white/5' : 'bg-white/[0.015] border-border opacity-55 hover:opacity-80')}
       onClick={onClick}>
       {/* Type dot */}
       <div className={'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ' + s.bg + ' border ' + s.border}>
@@ -369,7 +369,7 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
         <div className="flex items-center gap-1.5 flex-wrap mb-1">
           <span className={'text-[9px] px-1.5 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
           {entry.games && <span className="text-[10px] text-white/60">{entry.games.icon} {entry.games.name}</span>}
-          {!entry.is_published && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 border border-white/10 font-bold">Draft</span>}
+          {!entry.is_published && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 border border-border font-bold">Draft</span>}
         </div>
         <h3 className="font-semibold text-sm text-white truncate leading-snug group-hover:text-white/90">{entry.title}</h3>
         <p className="text-[11px] text-white/60 line-clamp-1 mt-0.5 leading-relaxed">{entry.content}</p>
@@ -452,7 +452,7 @@ export function AdminUpdates(): React.ReactElement {
   const defaultType: EntryType = modal === 'new-news' ? 'news' : 'update';
 
   return (
-    <div className="p-5 sm:p-7 max-w-4xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full space-y-6">
       {/* Page header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -483,7 +483,7 @@ export function AdminUpdates(): React.ReactElement {
 
       {/* Tab bar + search */}
       <div className="flex items-center gap-3 mb-5">
-        <div className="flex rounded-xl border border-white/[0.08] overflow-hidden flex-shrink-0">
+        <div className="flex rounded-xl border border-border overflow-hidden flex-shrink-0">
           {(['update', 'news'] as EntryType[]).map(t => {
             const ts = TYPE_STYLE[t];
             const active = tab === t;
@@ -503,7 +503,7 @@ export function AdminUpdates(): React.ReactElement {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
           <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search ${tab}s…`}
-            className="pl-9 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm" />
+            className="pl-9 h-9 bg-white/5 border-border text-white placeholder:text-white/50 text-sm" />
           {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"><X className="w-3.5 h-3.5" /></button>}
         </div>
       </div>

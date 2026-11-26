@@ -21,7 +21,7 @@ interface TopGame     { name: string; icon: string; players: number; tournaments
 // ── Custom tooltip ────────────────────────────────────────────────────────
 function Tip(p: { active?: boolean; payload?: Array<{ name: string; value: number; color: string }>; label?: string }): React.ReactElement {
   return p.active && p.payload?.length ? (
-    <div className="bg-card/98 border border-white/10 rounded-xl px-4 py-2.5 text-xs shadow-xl">
+    <div className="bg-card/98 border border-border rounded-xl px-4 py-2.5 text-xs shadow-xl">
       <p className="text-white/60 mb-1.5">{p.label}</p>
       {p.payload.map(e => (
         <p key={e.name} className="font-bold" style={{ color: e.color }}>{e.name}: {e.value}</p>
@@ -68,7 +68,7 @@ function Section(p: {
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: p.delay }}
-      className="p-5 rounded-2xl bg-white/[0.04] border border-white/[0.08]"
+      className="p-5 rounded-2xl bg-white/[0.04] border border-border"
     >
       <div className="flex items-center justify-between mb-5">
         <div>
@@ -161,7 +161,7 @@ export function AdminAnalytics(): React.ReactElement {
   const ROLE_COLORS = ['#06b6d4', '#eab308', '#ef4444'];
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}

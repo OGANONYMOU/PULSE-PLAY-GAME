@@ -105,7 +105,7 @@ const REASON_LABELS: Record<ReportReason, { label: string; severity: 'low' | 'me
 };
 
 const PRIORITY_COLORS: Record<ReportPriority, string> = {
-  low: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
+  low: 'bg-slate-500/20 text-muted-foreground border-slate-500/30',
   medium: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
   high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   urgent: 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse',
@@ -115,7 +115,7 @@ const STATUS_COLORS: Record<ReportStatus, string> = {
   pending: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
   under_review: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
   resolved: 'bg-green-500/20 text-green-400 border-green-500/30',
-  dismissed: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
+  dismissed: 'bg-slate-500/20 text-muted-foreground border-slate-500/30',
 };
 
 function getSeverityFromToxicity(score: number): 'none' | 'low' | 'medium' | 'high' | 'severe' {
@@ -158,7 +158,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
       <div className="flex items-center gap-2 mb-3">
         <Icon className={cn("w-5 h-5", getSeverityColor(severity))} />
         <h4 className="font-medium text-white">AI Analysis</h4>
-        <Badge variant="outline" className="text-[10px] border-slate-700">
+        <Badge variant="outline" className="text-[10px] border-border">
           {analysis.ai_confidence * 100}% confidence
         </Badge>
       </div>
@@ -167,7 +167,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
         {/* Toxicity Score */}
         <div>
           <div className="flex justify-between text-xs mb-1">
-            <span className="text-slate-400">Toxicity Score</span>
+            <span className="text-muted-foreground">Toxicity Score</span>
             <span className={getSeverityColor(severity)}>{analysis.toxicity_score}/100</span>
           </div>
           <Progress value={analysis.toxicity_score} className="h-2" />
@@ -184,7 +184,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
                   "text-[10px]",
                   cat.score > 50 ? 'border-red-500/30 text-red-400' :
                   cat.score > 25 ? 'border-orange-500/30 text-orange-400' :
-                  'border-slate-700 text-slate-400'
+                  'border-border text-muted-foreground'
                 )}
               >
                 {cat.name}: {cat.score}%
@@ -195,8 +195,8 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
 
         {/* Flagged Words */}
         {analysis.flagged_words && analysis.flagged_words.length > 0 && (
-          <div className="pt-2 border-t border-slate-800">
-            <p className="text-xs text-slate-400 mb-1">Flagged Terms</p>
+          <div className="pt-2 border-t border-border">
+            <p className="text-xs text-muted-foreground mb-1">Flagged Terms</p>
             <div className="flex flex-wrap gap-1">
               {analysis.flagged_words.map((word, i) => (
                 <Badge key={i} className="text-[10px] bg-red-500/20 text-red-400">
@@ -207,7 +207,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
           </div>
         )}
 
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-muted-foreground">
           This is an automated assessment. Always review content manually before taking action.
         </p>
       </div>
@@ -237,7 +237,7 @@ function ModerationCaseSheet({
   const reasonConfig = REASON_LABELS[report.reason];
 
   const MODERATION_ACTIONS = [
-    { id: 'dismiss', label: 'Dismiss Report', icon: XCircle, color: 'text-slate-400', bg: 'bg-slate-500/10' },
+    { id: 'dismiss', label: 'Dismiss Report', icon: XCircle, color: 'text-muted-foreground', bg: 'bg-slate-500/10' },
     { id: 'warn', label: 'Warn User', icon: AlertTriangle, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
     { id: 'mute', label: 'Mute User (24h)', icon: VolumeX, color: 'text-orange-400', bg: 'bg-orange-500/10' },
     { id: 'delete_content', label: 'Delete Content', icon: Trash2, color: 'text-red-400', bg: 'bg-red-500/10' },
@@ -247,8 +247,8 @@ function ModerationCaseSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-xl bg-slate-950 border-slate-800 overflow-y-auto">
-        <SheetHeader className="pb-4 border-b border-slate-800">
+      <SheetContent className="w-full sm:max-w-xl bg-card border-border overflow-y-auto">
+        <SheetHeader className="pb-4 border-b border-border">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className={cn(
@@ -261,7 +261,7 @@ function ModerationCaseSheet({
                 <SheetTitle className="font-orbitron text-lg text-white">
                   {report.type} Report
                 </SheetTitle>
-                <SheetDescription className="text-slate-400">
+                <SheetDescription className="text-muted-foreground">
                   Reported {formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}
                 </SheetDescription>
               </div>
@@ -283,7 +283,7 @@ function ModerationCaseSheet({
                   reasonConfig.severity === 'critical' ? 'bg-red-500/20 text-red-400' :
                   reasonConfig.severity === 'high' ? 'bg-orange-500/20 text-orange-400' :
                   reasonConfig.severity === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                  'bg-slate-500/20 text-slate-400'
+                  'bg-slate-500/20 text-muted-foreground'
                 )}
               >
                 {reasonConfig.label}
@@ -300,7 +300,7 @@ function ModerationCaseSheet({
 
         <div className="space-y-6 py-4">
           {/* Reporter Info */}
-          <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+          <div className="p-4 rounded-lg bg-card border border-border">
             <h4 className="text-sm font-medium text-white mb-3">Reporter</h4>
             <div className="flex items-center gap-3">
               <Avatar className="w-10 h-10">
@@ -311,7 +311,7 @@ function ModerationCaseSheet({
               </Avatar>
               <div>
                 <p className="text-sm font-medium text-white">@{report.reporter?.username || 'Unknown'}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted-foreground">
                   Risk Level: <span className={cn(
                     report.reporter?.risk_level === 'critical' ? 'text-red-400' :
                     report.reporter?.risk_level === 'high' ? 'text-orange-400' :
@@ -324,28 +324,28 @@ function ModerationCaseSheet({
           </div>
 
           {/* Content Preview */}
-          <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+          <div className="p-4 rounded-lg bg-card border border-border">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-medium text-white">Reported Content</h4>
               {report.content_author && (
                 <div className="flex items-center gap-2">
                   <Avatar className="w-6 h-6">
                     <AvatarImage src={report.content_author.avatar_url || ''} alt="" />
-                    <AvatarFallback className="text-[10px] bg-slate-700">
+                    <AvatarFallback className="text-[10px] bg-accent">
                       {report.content_author.username[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="text-xs text-slate-400">@{report.content_author.username}</span>
+                  <span className="text-xs text-muted-foreground">@{report.content_author.username}</span>
                 </div>
               )}
             </div>
 
             {report.content_preview ? (
-              <div className="p-3 rounded bg-slate-900 border border-slate-800">
-                <p className="text-sm text-slate-300 whitespace-pre-wrap">{report.content_preview}</p>
+              <div className="p-3 rounded bg-card border border-border">
+                <p className="text-sm text-foreground/85 whitespace-pre-wrap">{report.content_preview}</p>
               </div>
             ) : (
-              <p className="text-sm text-slate-400 italic">Content preview not available</p>
+              <p className="text-sm text-muted-foreground italic">Content preview not available</p>
             )}
 
             <div className="flex gap-2 mt-3">
@@ -353,7 +353,7 @@ function ModerationCaseSheet({
                 size="sm"
                 variant="outline"
                 onClick={() => onAction('view_content')}
-                className="border-slate-700 text-slate-400"
+                className="border-border text-muted-foreground"
               >
                 <ExternalLink className="w-3 h-3 mr-1" />
                 View Content
@@ -362,7 +362,7 @@ function ModerationCaseSheet({
                 size="sm"
                 variant="outline"
                 onClick={() => onAction('view_author_history')}
-                className="border-slate-700 text-slate-400"
+                className="border-border text-muted-foreground"
               >
                 <User className="w-3 h-3 mr-1" />
                 Author History
@@ -374,9 +374,9 @@ function ModerationCaseSheet({
           <AIAnalysisPanel analysis={report.toxicity_analysis} />
 
           {/* Description */}
-          <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+          <div className="p-4 rounded-lg bg-card border border-border">
             <h4 className="text-sm font-medium text-white mb-2">Report Description</h4>
-            <p className="text-sm text-slate-400">{report.description || 'No additional description provided'}</p>
+            <p className="text-sm text-muted-foreground">{report.description || 'No additional description provided'}</p>
           </div>
 
           {/* Prior Reports */}
@@ -386,7 +386,7 @@ function ModerationCaseSheet({
                 <AlertTriangle className="w-4 h-4 text-red-400" />
                 <h4 className="text-sm font-medium text-red-400">Prior Reports</h4>
               </div>
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 This {report.type} has <strong>{report.prior_reports_count}</strong> previous reports.
               </p>
             </div>
@@ -409,7 +409,7 @@ function ModerationCaseSheet({
                       "flex items-center gap-2 p-3 rounded-lg border text-left transition-all",
                       selectedAction === action.id
                         ? `${action.bg} ${action.color} border-current`
-                        : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                        : 'bg-card border-border text-muted-foreground hover:border-border'
                     )}
                   >
                     <action.icon className="w-4 h-4" />
@@ -420,12 +420,12 @@ function ModerationCaseSheet({
 
               {/* Moderator Note */}
               <div className="space-y-2">
-                <label className="text-sm text-slate-400">Moderator Note (Optional)</label>
+                <label className="text-sm text-muted-foreground">Moderator Note (Optional)</label>
                 <Textarea
                   value={moderatorNote}
                   onChange={(e) => setModeratorNote(e.target.value)}
                   placeholder="Add notes about your decision..."
-                  className="bg-slate-900 border-slate-800 min-h-[80px]"
+                  className="bg-card border-border min-h-[80px]"
                 />
               </div>
 
@@ -452,8 +452,8 @@ function ModerationCaseSheet({
                 <CheckCircle2 className="w-4 h-4" />
                 Resolution
               </h4>
-              <p className="text-sm text-slate-300">{report.resolution.reason}</p>
-              <p className="text-xs text-slate-400 mt-2">
+              <p className="text-sm text-foreground/85">{report.resolution.reason}</p>
+              <p className="text-xs text-muted-foreground mt-2">
                 Resolved by {report.resolution.moderator_name} • {' '}
                 {formatDistanceToNow(new Date(report.resolution.created_at), { addSuffix: true })}
               </p>
@@ -786,13 +786,13 @@ export function AdminModeration(): React.ReactElement {
       <div className="p-8 text-center">
         <ShieldAlert className="w-12 h-12 mx-auto mb-4 text-red-400" />
         <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-slate-400">You don't have permission to access moderation.</p>
+        <p className="text-muted-foreground">You don't have permission to access moderation.</p>
       </div>
     );
   }
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -804,7 +804,7 @@ export function AdminModeration(): React.ReactElement {
             <Shield className="w-6 h-6 text-red-400" />
             Moderation Center
           </h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             {stats.totalPending} pending • {stats.urgentCount} urgent • {stats.aiFlaggedCount} AI flagged
           </p>
         </div>
@@ -814,8 +814,8 @@ export function AdminModeration(): React.ReactElement {
             variant="outline"
             onClick={() => setShowFilters(!showFilters)}
             className={cn(
-              "border-slate-700 hover:bg-slate-800",
-              showFilters && "bg-slate-800"
+              "border-border hover:bg-muted",
+              showFilters && "bg-muted"
             )}
           >
             <Filter className="w-4 h-4 mr-1" />
@@ -826,7 +826,7 @@ export function AdminModeration(): React.ReactElement {
             variant="outline"
             onClick={fetchReports}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
           </Button>
@@ -844,12 +844,12 @@ export function AdminModeration(): React.ReactElement {
           { label: 'Avg Time', value: `${stats.avgResolutionTime}m`, icon: Clock, color: 'blue' },
           { label: 'Accuracy', value: `${stats.accuracy}%`, icon: TrendingUp, color: 'purple' },
         ].map(({ label, value, icon: Icon, color }) => (
-          <Card key={label} className="bg-slate-900/50 border-slate-800">
+          <Card key={label} className="bg-card border-border">
             <CardContent className="p-3 flex items-center gap-2">
               <Icon className={cn("w-4 h-4", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-slate-400">{label}</p>
+                <p className="text-[10px] text-muted-foreground">{label}</p>
               </div>
             </CardContent>
           </Card>
@@ -873,7 +873,7 @@ export function AdminModeration(): React.ReactElement {
               "px-3 py-1.5 rounded-lg text-sm font-medium border transition-all",
               filters.queue === queue.id
                 ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
-                : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                : 'bg-card border-border text-muted-foreground hover:border-border'
             )}
           >
             {queue.label}
@@ -884,29 +884,29 @@ export function AdminModeration(): React.ReactElement {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           placeholder="Search reports by reporter, content author, or description..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 bg-slate-900/50 border-slate-800"
+          className="pl-10 bg-card border-border"
         />
       </div>
 
       {/* Filters */}
       {showFilters && (
-        <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800 space-y-4">
+        <div className="p-4 rounded-lg bg-card border border-border space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-400 uppercase tracking-wider">Content Type</label>
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">Content Type</label>
               <Select
                 value={filters.contentType}
                 onValueChange={(v) => setFilters({ ...filters, contentType: v as ContentType | 'all' })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="post">Posts</SelectItem>
                   <SelectItem value="clip">Clips</SelectItem>
@@ -918,15 +918,15 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-400 uppercase tracking-wider">Reason</label>
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">Reason</label>
               <Select
                 value={filters.reason}
                 onValueChange={(v) => setFilters({ ...filters, reason: v as ReportReason | 'all' })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="all">All Reasons</SelectItem>
                   {Object.entries(REASON_LABELS).map(([key, { label }]) => (
                     <SelectItem key={key} value={key}>{label}</SelectItem>
@@ -936,15 +936,15 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-400 uppercase tracking-wider">Priority</label>
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">Priority</label>
               <Select
                 value={filters.priority}
                 onValueChange={(v) => setFilters({ ...filters, priority: v as ReportPriority | 'all' })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="all">All Priorities</SelectItem>
                   <SelectItem value="urgent">Urgent</SelectItem>
                   <SelectItem value="high">High</SelectItem>
@@ -955,7 +955,7 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-400 uppercase tracking-wider">AI Assisted</label>
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">AI Assisted</label>
               <Select
                 value={filters.aiAssisted === null ? 'all' : filters.aiAssisted ? 'yes' : 'no'}
                 onValueChange={(v) => setFilters({
@@ -963,10 +963,10 @@ export function AdminModeration(): React.ReactElement {
                   aiAssisted: v === 'all' ? null : v === 'yes'
                 })}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="yes">AI Flagged</SelectItem>
                   <SelectItem value="no">Manual Only</SelectItem>
@@ -988,7 +988,7 @@ export function AdminModeration(): React.ReactElement {
         <div className="text-center py-12">
           <ShieldCheck className="w-16 h-16 mx-auto mb-4 text-slate-700" />
           <h3 className="text-lg font-medium text-white mb-2">No reports found</h3>
-          <p className="text-slate-400">All caught up! Check back later.</p>
+          <p className="text-muted-foreground">All caught up! Check back later.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1007,7 +1007,7 @@ export function AdminModeration(): React.ReactElement {
                 >
                   <Card
                     className={cn(
-                      "bg-slate-900/50 border-slate-800 hover:border-slate-700 transition-colors cursor-pointer",
+                      "bg-card border-border hover:border-border transition-colors cursor-pointer",
                       isUrgent && "border-red-500/30 hover:border-red-500/50",
                       report.status === 'pending' && "bg-yellow-500/5"
                     )}
@@ -1021,11 +1021,11 @@ export function AdminModeration(): React.ReactElement {
                         {/* Content Icon */}
                         <div className={cn(
                           "w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0",
-                          isUrgent ? 'bg-red-500/15' : 'bg-slate-800'
+                          isUrgent ? 'bg-red-500/15' : 'bg-muted'
                         )}>
                           <ContentIcon className={cn(
                             "w-5 h-5",
-                            isUrgent ? 'text-red-400' : 'text-slate-400'
+                            isUrgent ? 'text-red-400' : 'text-muted-foreground'
                           )} />
                         </div>
 
@@ -1050,14 +1050,14 @@ export function AdminModeration(): React.ReactElement {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-slate-400 truncate">
+                          <p className="text-sm text-muted-foreground truncate">
                             {REASON_LABELS[report.reason]?.label || report.reason}
                             {' · '}
                             by @{report.reporter?.username || 'Unknown'}
                             {report.content_author && ` · Target: @${report.content_author.username}`}
                           </p>
                           {report.description && (
-                            <p className="text-xs text-slate-400 truncate mt-0.5">
+                            <p className="text-xs text-muted-foreground truncate mt-0.5">
                               {report.description}
                             </p>
                           )}
@@ -1068,12 +1068,12 @@ export function AdminModeration(): React.ReactElement {
                           <Badge className={cn("border text-[10px]", STATUS_COLORS[report.status])}>
                             {report.status.replace('_', ' ')}
                           </Badge>
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-muted-foreground">
                             {formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}
                           </span>
                         </div>
 
-                        <ChevronRight className="w-5 h-5 text-slate-400" />
+                        <ChevronRight className="w-5 h-5 text-muted-foreground" />
                       </div>
                     </CardContent>
                   </Card>

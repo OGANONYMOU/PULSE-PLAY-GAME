@@ -126,7 +126,7 @@ export function ClipUpload(): React.ReactElement {
             <input ref={clipInputRef} type="file" accept="video/mp4,video/webm,video/quicktime"
               className="hidden" onChange={handleClipChange} />
             {clipFile ? (
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-border">
                 <Film className="w-5 h-5 text-cyan-400 flex-shrink-0" />
                 <span className="text-sm truncate flex-1">{clipFile.name}</span>
                 <button onClick={() => setClipFile(null)} className="text-muted-foreground hover:text-white">
@@ -135,7 +135,7 @@ export function ClipUpload(): React.ReactElement {
               </div>
             ) : (
               <button onClick={() => clipInputRef.current?.click()}
-                className="w-full flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-white/20 hover:border-cyan-500/50 transition-colors text-muted-foreground hover:text-white">
+                className="w-full flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-border hover:border-cyan-500/50 transition-colors text-muted-foreground hover:text-white">
                 <Upload className="w-8 h-8" />
                 <div className="text-sm">Click to select video (MP4, WebM, MOV • max 100 MB)</div>
               </button>
@@ -148,7 +148,7 @@ export function ClipUpload(): React.ReactElement {
             <input ref={thumbInputRef} type="file" accept="image/jpeg,image/png,image/webp"
               className="hidden" onChange={handleThumbChange} />
             {thumbPreview ? (
-              <div className="relative w-32 h-20 rounded-xl overflow-hidden border border-white/10">
+              <div className="relative w-32 h-20 rounded-xl overflow-hidden border border-border">
                 <img src={thumbPreview} alt="thumbnail" className="w-full h-full object-cover" />
                 <button onClick={() => { setThumbFile(null); setThumbPrev(null); }}
                   className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-black/80">
@@ -157,7 +157,7 @@ export function ClipUpload(): React.ReactElement {
               </div>
             ) : (
               <button onClick={() => thumbInputRef.current?.click()}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/15 hover:border-white/30 text-sm text-muted-foreground hover:text-white transition-colors">
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:border-foreground/30 text-sm text-muted-foreground hover:text-white transition-colors">
                 <Image className="w-4 h-4" />Add thumbnail
               </button>
             )}

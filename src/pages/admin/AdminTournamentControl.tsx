@@ -194,7 +194,7 @@ export function AdminTournamentControl() {
   ] as const;
 
   return (
-    <div className="p-5 sm:p-7 max-w-6xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex items-start gap-4 mb-6">
         <div className="w-12 h-12 rounded-xl bg-yellow-500/15 flex items-center justify-center flex-shrink-0">
@@ -209,7 +209,7 @@ export function AdminTournamentControl() {
           <p className="text-sm text-white/60">{tournament.games?.icon} {tournament.games?.name} · {participants.length}/{tournament.max_players} players</p>
         </div>
         <Link to={`/tournaments/${id}`} target="_blank"
-          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/[0.12] text-white/50 text-xs hover:bg-white/5 transition-all">
+          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-white/50 text-xs hover:bg-white/5 transition-all">
           <Eye className="w-3.5 h-3.5" />View Page
         </Link>
       </div>
@@ -219,7 +219,7 @@ export function AdminTournamentControl() {
         {[
           { label: 'Checked In', val: `${checkedIn}/${participants.length}`, color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/15' },
           { label: 'Active Matches', val: pendingMatches, color: 'text-cyan-400', bg: 'bg-cyan-500/10 border-cyan-500/15' },
-          { label: 'Open Disputes', val: activeDisputes, color: activeDisputes > 0 ? 'text-red-400' : 'text-white/60', bg: activeDisputes > 0 ? 'bg-red-500/10 border-red-500/15' : 'bg-white/5 border-white/[0.08]' },
+          { label: 'Open Disputes', val: activeDisputes, color: activeDisputes > 0 ? 'text-red-400' : 'text-white/60', bg: activeDisputes > 0 ? 'bg-red-500/10 border-red-500/15' : 'bg-white/5 border-border' },
           { label: 'Round', val: tournament.bracket_generated ? `${tournament.current_round}/${tournament.total_rounds}` : 'Not started', color: 'text-purple-400', bg: 'bg-purple-500/10 border-purple-500/15' },
         ].map(s => (
           <div key={s.label} className={`p-3.5 rounded-xl border text-center ${s.bg}`}>
@@ -278,7 +278,7 @@ export function AdminTournamentControl() {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-white/[0.08] mb-5 overflow-x-auto">
+      <div className="flex border-b border-border mb-5 overflow-x-auto">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-all border-b-2 -mb-px ${
@@ -304,7 +304,7 @@ export function AdminTournamentControl() {
               ['Bracket', tournament.bracket_generated ? '✓ Generated' : 'Pending'],
               ['Format', tournament.easy_mode ? '⚡ Easy Mode' : 'Standard'],
             ].map(([k, v]) => (
-              <div key={k} className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+              <div key={k} className="p-3.5 rounded-xl bg-white/[0.04] border border-border">
                 <p className="text-[10px] text-white/60 uppercase tracking-wider">{k}</p>
                 <p className="font-semibold text-white mt-0.5">{v}</p>
               </div>
@@ -319,8 +319,8 @@ export function AdminTournamentControl() {
             <motion.div key={p.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
               className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all group ${
                 p.status === 'checked_in' ? 'bg-green-500/5 border-green-500/15' :
-                p.status === 'dropped' ? 'bg-white/[0.02] border-white/[0.06] opacity-60' :
-                'bg-white/[0.03] border-white/[0.08]'
+                p.status === 'dropped' ? 'bg-white/[0.02] border-border opacity-60' :
+                'bg-white/[0.03] border-border'
               }`}>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-orbitron font-black flex-shrink-0">
                 {p.profiles?.username?.[0]?.toUpperCase()}
@@ -354,7 +354,7 @@ export function AdminTournamentControl() {
         <div className="space-y-2">
           {matches.filter(m => !m.is_bye).map((m, i) => (
             <motion.div key={m.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
-              className="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] group">
+              className="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-border group">
               <div className="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center flex-shrink-0 text-xs font-mono text-white/60">
                 #{m.match_number}
               </div>
@@ -403,11 +403,11 @@ export function AdminTournamentControl() {
             const match = matches.find(m => m.id === d.match_id);
             return (
               <motion.div key={d.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-                className={`p-4 rounded-xl border ${d.state === 'open' ? 'bg-red-500/6 border-red-500/20' : 'bg-white/[0.03] border-white/[0.08]'}`}>
+                className={`p-4 rounded-xl border ${d.state === 'open' ? 'bg-red-500/6 border-red-500/20' : 'bg-white/[0.03] border-border'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${d.state === 'open' ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-white/[0.08] text-white/60 border-white/15'}`}>{d.state}</span>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${d.state === 'open' ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-white/[0.08] text-white/60 border-border'}`}>{d.state}</span>
                       {match && <span className="text-[10px] text-white/60">Match #{match.match_number}</span>}
                     </div>
                     <p className="text-sm text-white/70">{d.reason}</p>

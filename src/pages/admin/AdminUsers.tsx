@@ -184,7 +184,7 @@ function TrustScoreBadge({ score }: { score: number }) {
             key={star}
             className={cn(
               "w-3 h-3",
-              star <= Math.ceil(score / 20) ? getTrustScoreColor(score) : "text-slate-600"
+              star <= Math.ceil(score / 20) ? getTrustScoreColor(score) : "text-muted-foreground"
             )}
             fill={star <= Math.ceil(score / 20) ? "currentColor" : "none"}
           />
@@ -207,7 +207,7 @@ function UserAvatar({ user, size = 'md' }: { user: ExtendedUser; size?: 'sm' | '
   
   return (
     <div className="relative">
-      <Avatar className={cn(sizes[size], "border-2", user.verified ? "border-cyan-500" : "border-slate-700")}>
+      <Avatar className={cn(sizes[size], "border-2", user.verified ? "border-cyan-500" : "border-border")}>
         <AvatarImage src={user.avatarUrl || ''} alt="" />
         <AvatarFallback className="bg-primary text-white font-bold">
           {user.username[0]?.toUpperCase()}
@@ -242,17 +242,17 @@ function FilterPanel({
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          className="overflow-hidden border-b border-slate-800"
+          className="overflow-hidden border-b border-border"
         >
-          <div className="p-4 space-y-4 bg-slate-900/50">
+          <div className="p-4 space-y-4 bg-card">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Role</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Role</label>
                 <Select value={filters.role} onValueChange={(v) => onChange({ ...filters, role: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Roles</SelectItem>
                     <SelectItem value="USER">User</SelectItem>
                     <SelectItem value="MODERATOR">Moderator</SelectItem>
@@ -263,12 +263,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Status</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Status</label>
                 <Select value={filters.status} onValueChange={(v) => onChange({ ...filters, status: v as UserFilters['status'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="inactive">Inactive</SelectItem>
@@ -280,12 +280,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Risk Level</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Risk Level</label>
                 <Select value={filters.riskLevel} onValueChange={(v) => onChange({ ...filters, riskLevel: v as UserFilters['riskLevel'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="all">All Levels</SelectItem>
                     <SelectItem value="low">Low</SelectItem>
                     <SelectItem value="medium">Medium</SelectItem>
@@ -296,12 +296,12 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 uppercase tracking-wider">Sort By</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider">Sort By</label>
                 <Select value={filters.sortBy} onValueChange={(v) => onChange({ ...filters, sortBy: v as UserFilters['sortBy'] })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700">
+                  <SelectTrigger className="bg-muted border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="created_desc">Newest First</SelectItem>
                     <SelectItem value="created_asc">Oldest First</SelectItem>
                     <SelectItem value="last_active">Last Active</SelectItem>
@@ -314,7 +314,7 @@ function FilterPanel({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-400 uppercase tracking-wider">
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">
                 GamerCred Range: {filters.minGamerCred} - {filters.maxGamerCred}
               </label>
               <Slider
@@ -401,39 +401,39 @@ function ActionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="glass border-border/50 max-w-md bg-slate-950">
+      <DialogContent className="glass border-border/50 max-w-md bg-card">
         <DialogHeader>
           <DialogTitle className={cn("flex items-center gap-2 font-orbitron", config.color)}>
             <config.icon className="w-5 h-5" />
             {config.title}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             {config.description}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-            <p className="text-sm text-slate-400">Target User</p>
+          <div className="p-3 rounded-lg bg-card border border-border">
+            <p className="text-sm text-muted-foreground">Target User</p>
             <p className="font-medium text-white">{user.username}</p>
-            <p className="text-xs text-slate-400">{user.email}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
 
           {(action === 'mute' || action === 'suspend') && (
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Duration</label>
+              <label className="text-sm text-muted-foreground">Duration</label>
               <div className="flex gap-2">
                 <Input
                   type="number"
                   value={duration}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDuration(parseInt(e.target.value))}
-                  className="bg-slate-800 border-slate-700 w-24"
+                  className="bg-muted border-border w-24"
                 />
                 <Select value={durationUnit} onValueChange={(v) => setDurationUnit(v as typeof durationUnit)}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700 flex-1">
+                  <SelectTrigger className="bg-muted border-border flex-1">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectContent className="bg-card border-border">
                     <SelectItem value="hours">Hours</SelectItem>
                     <SelectItem value="days">Days</SelectItem>
                     <SelectItem value="weeks">Weeks</SelectItem>
@@ -444,14 +444,14 @@ function ActionModal({
           )}
 
           <div className="space-y-2">
-            <label className="text-sm text-slate-400">Reason {action !== 'unban' && action !== 'unmute' && action !== 'unsuspend' && <span className="text-red-400">*</span>}</label>
+            <label className="text-sm text-muted-foreground">Reason {action !== 'unban' && action !== 'unmute' && action !== 'unsuspend' && <span className="text-red-400">*</span>}</label>
             <Textarea
               value={reason}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setReason(e.target.value)}
               placeholder="Enter the reason for this action..."
-              className="bg-slate-800 border-slate-700 min-h-[100px]"
+              className="bg-muted border-border min-h-[100px]"
             />
-            <p className="text-xs text-slate-400">This will be logged in the audit trail and may be visible to the user.</p>
+            <p className="text-xs text-muted-foreground">This will be logged in the audit trail and may be visible to the user.</p>
           </div>
         </div>
 
@@ -805,7 +805,7 @@ export function AdminUsers(): React.ReactElement {
   };
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between">
@@ -829,39 +829,39 @@ export function AdminUsers(): React.ReactElement {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">Total</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Total</p>
               <p className="text-xl font-bold text-white">{stats.total.toLocaleString()}</p>
             </CardContent>
           </Card>
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">Online Now</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Online Now</p>
               <p className="text-xl font-bold text-green-400">{stats.online}</p>
             </CardContent>
           </Card>
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">New Today</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">New Today</p>
               <p className="text-xl font-bold text-cyan-400">+{stats.newToday}</p>
             </CardContent>
           </Card>
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">Banned</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Banned</p>
               <p className="text-xl font-bold text-red-400">{stats.banned}</p>
             </CardContent>
           </Card>
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">Muted</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Muted</p>
               <p className="text-xl font-bold text-yellow-400">{stats.muted}</p>
             </CardContent>
           </Card>
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wider">High Risk</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">High Risk</p>
               <p className="text-xl font-bold text-orange-400">{stats.highRisk}</p>
             </CardContent>
           </Card>
@@ -872,12 +872,12 @@ export function AdminUsers(): React.ReactElement {
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
               placeholder="Search by username, email, or name..."
-              className="pl-10 bg-white/5 border-white/10"
+              className="pl-10 bg-white/5 border-border"
             />
           </div>
           <Button
@@ -900,11 +900,11 @@ export function AdminUsers(): React.ReactElement {
       {/* Results Count & Bulk Actions */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted-foreground">
             Showing {filtered.length} of {users.length} users
           </p>
           {selectedUsers.size > 0 && (
-            <div className="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-700">
+            <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg border border-border">
               <span className="text-xs font-semibold text-white">{selectedUsers.size} selected</span>
               <Button size="sm" variant="ghost" className="h-6 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/20" onClick={() => handleBulkAction('ban')} disabled={isBulkLoading}>
                 Bulk Ban
@@ -915,7 +915,7 @@ export function AdminUsers(): React.ReactElement {
             </div>
           )}
         </div>
-        <Button size="sm" variant="ghost" className="text-slate-400" onClick={toggleAllSelection}>
+        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={toggleAllSelection}>
           {selectedUsers.size === filtered.length && filtered.length > 0 ? (
             <><CheckSquare className="w-4 h-4 mr-2" /> Deselect All</>
           ) : (
@@ -934,8 +934,8 @@ export function AdminUsers(): React.ReactElement {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
-          <Search className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400">No users found matching your criteria</p>
+          <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground">No users found matching your criteria</p>
           <Button variant="outline" className="mt-4" onClick={() => { setSearch(''); setFilters({ ...filters, role: 'all', status: 'all', riskLevel: 'all' }); }}>
             Clear Filters
           </Button>
@@ -955,7 +955,7 @@ export function AdminUsers(): React.ReactElement {
                 transition={{ delay: i * 0.02 }}
                 className={cn(
                   "rounded-2xl border overflow-hidden transition-all",
-                  user.isBanned ? 'bg-red-500/5 border-red-500/15' : 'bg-white/[0.04] border-white/[0.08] hover:border-white/[0.14]',
+                  user.isBanned ? 'bg-red-500/5 border-red-500/15' : 'bg-white/[0.04] border-border hover:border-foreground/30',
                   user.riskProfile.level === 'critical' && "border-orange-500/30"
                 )}
               >
@@ -964,7 +964,7 @@ export function AdminUsers(): React.ReactElement {
                     {selectedUsers.has(user.id) ? (
                       <CheckSquare className="w-5 h-5 text-cyan-400" />
                     ) : (
-                      <Square className="w-5 h-5 text-slate-600 hover:text-slate-400" />
+                      <Square className="w-5 h-5 text-muted-foreground hover:text-muted-foreground" />
                     )}
                   </div>
                   <UserAvatar user={user} size="md" />
@@ -997,7 +997,7 @@ export function AdminUsers(): React.ReactElement {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-white/[0.08] px-4 pb-4 pt-3">
+                  <div className="border-t border-border px-4 pb-4 pt-3">
                     {isPrimary ? (
                       <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 rounded-xl px-3 py-2">
                         <Shield className="w-3.5 h-3.5" />Protected primary admin — cannot be modified
@@ -1014,10 +1014,10 @@ export function AdminUsers(): React.ReactElement {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs text-white/60">Role:</span>
                             <Select value={user.role} onValueChange={(v) => changeRole(user, v as Role)}>
-                              <SelectTrigger className="w-36 h-8 text-xs bg-white/5 border-white/10 text-white">
+                              <SelectTrigger className="w-36 h-8 text-xs bg-white/5 border-border text-white">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-card border-white/10">
+                              <SelectContent className="bg-card border-border">
                                 <SelectItem value="USER" className="text-white text-xs">User</SelectItem>
                                 <SelectItem value="MODERATOR" className="text-white text-xs">Moderator</SelectItem>
                                 <SelectItem value="ADMIN" className="text-white text-xs">Admin</SelectItem>
@@ -1032,7 +1032,7 @@ export function AdminUsers(): React.ReactElement {
                             className={cn(
                               "h-8 text-xs gap-1.5",
                               user.isMuted
-                                ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                                ? 'border-border text-white bg-white/5 hover:bg-white/10'
                                 : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 hover:bg-yellow-500/30'
                             )}
                             variant="ghost"
@@ -1049,7 +1049,7 @@ export function AdminUsers(): React.ReactElement {
                             className={cn(
                               "h-8 text-xs gap-1.5",
                               user.isBanned
-                                ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                                ? 'border-border text-white bg-white/5 hover:bg-white/10'
                                 : 'bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30'
                             )}
                             variant="ghost"
@@ -1098,14 +1098,14 @@ export function AdminUsers(): React.ReactElement {
 
       {/* Delete Confirm */}
       <Dialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
-        <DialogContent className="glass border-border/50 max-w-sm bg-slate-950">
+        <DialogContent className="glass border-border/50 max-w-sm bg-card">
           <DialogHeader>
             <DialogTitle className="font-orbitron flex items-center gap-2 text-destructive">
               <AlertTriangle className="w-5 h-5" />Delete Account
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <p className="text-slate-400 text-sm">
+            <p className="text-muted-foreground text-sm">
               Permanently delete <strong className="text-white">{deleteTarget?.username}</strong>?
               This removes their profile and cannot be undone.
             </p>

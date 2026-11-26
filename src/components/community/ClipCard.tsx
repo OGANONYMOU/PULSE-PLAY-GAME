@@ -51,7 +51,7 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
   };
 
   return (
-    <div className="relative aspect-video bg-gradient-to-br from-[#0a0a18] to-[#0d0d20] overflow-hidden rounded-t-2xl cursor-pointer group" onClick={toggle}>
+    <div className="relative aspect-video bg-gradient-to-br from-[#0e0e10] to-[#121214] overflow-hidden rounded-t-2xl cursor-pointer group" onClick={toggle}>
       {isVideo ? (
         <video ref={videoRef} src={videoUrl} poster={thumbnailUrl ?? undefined} muted={muted}
           className="w-full h-full object-cover" playsInline preload="metadata"
@@ -66,7 +66,7 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
 
       {/* Play/pause overlay */}
       <div className={`absolute inset-0 flex items-center justify-center transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
-        <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+        <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm border border-border flex items-center justify-center">
           {loading ? <Loader2 className="w-6 h-6 text-white animate-spin" />
             : playing ? <Pause className="w-6 h-6 text-white" />
             : <Play className="w-6 h-6 text-white fill-white ml-1" />}
@@ -121,7 +121,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
   };
 
   return (
-    <div className="space-y-3 pt-3 border-t border-white/[0.06]">
+    <div className="space-y-3 pt-3 border-t border-border">
       {loading ? <div className="h-8 bg-white/5 rounded-lg animate-pulse" /> :
         comments.slice(0, 5).map(c => (
           <div key={c.id} className="flex gap-2.5">
@@ -130,7 +130,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
                 {c.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 bg-white/5 border border-white/[0.08] rounded-xl px-3 py-2">
+            <div className="flex-1 bg-white/5 border border-border rounded-xl px-3 py-2">
               <span className="text-[11px] font-semibold text-white/70">{c.profiles?.username}</span>
               <span className="text-[11px] text-white/55 ml-2">{c.content}</span>
             </div>
@@ -141,7 +141,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
           <input value={text} onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') submit(); }}
             placeholder="Add a comment…"
-            className="flex-1 bg-white/5 border border-white/10 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500/40 placeholder:text-white/50" />
+            className="flex-1 bg-white/5 border border-border text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500/40 placeholder:text-white/50" />
           <button onClick={submit} disabled={busy || !text.trim()}
             className="px-3 py-2 rounded-xl bg-pink-500/20 border border-pink-500/30 text-pink-400 hover:bg-pink-500/30 transition-all disabled:opacity-40">
             <Send className="w-3.5 h-3.5" />
@@ -190,7 +190,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
     <>
       <motion.article initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
         transition={{ delay: index * 0.04 }}
-        className="rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.14] overflow-hidden transition-all">
+        className="rounded-2xl bg-white/[0.03] border border-border hover:border-foreground/30 overflow-hidden transition-all">
 
         <VideoPlayer objectKey={clip.object_key} thumbnailKey={clip.thumbnail_key} title={clip.title} />
 
@@ -229,7 +229,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
               <AnimatePresence>
                 {menuOpen && (
                   <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 top-8 z-20 w-36 bg-[#0d0d1e] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+                    className="absolute right-0 top-8 z-20 w-36 bg-[#0d0d1e] border border-border rounded-xl shadow-2xl overflow-hidden">
                     <button onClick={() => { setShowReport(true); setMenuOpen(false); }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-white/60 hover:bg-white/5 hover:text-white transition-all">
                       <Flag className="w-3.5 h-3.5" />Report

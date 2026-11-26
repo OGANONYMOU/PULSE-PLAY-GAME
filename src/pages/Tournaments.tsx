@@ -5,7 +5,7 @@ import {
   Trophy, Calendar, Users, DollarSign, Clock,
   Flame, CheckCircle, Loader2, X, Info, UserCheck, Share2,
   Zap, Crown, Search,
-  Swords, Globe, ChevronDown,
+  Swords, Globe,
   BarChart2, Hash,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -219,7 +219,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           </div>
           {t.status === 'upcoming' && !isPast(new Date(t.date)) && (
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-              <div className="bg-black/60 backdrop-blur-sm rounded-2xl px-3 py-2 text-center border border-white/10">
+              <div className="bg-black/60 backdrop-blur-sm rounded-2xl px-3 py-2 text-center border border-border">
                 <p className="text-[9px] text-white/60 uppercase tracking-widest mb-1">Starts In</p>
                 <Countdown to={t.date} />
               </div>
@@ -262,7 +262,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           )}
 
           <div className="flex gap-2 mt-auto pt-1">
-            <Button size="sm" variant="outline" className="border-white/10 text-white/50 hover:bg-white/5 hover:text-white text-xs h-9 gap-1.5" onClick={onOpen}>
+            <Button size="sm" variant="outline" className="border-border text-white/50 hover:bg-white/5 hover:text-white text-xs h-9 gap-1.5" onClick={onOpen}>
               <Info className="w-3.5 h-3.5" />Details
             </Button>
             {t.status === 'upcoming' && !isReg && (
@@ -284,7 +284,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
               </Button>
             )}
             {t.status === 'completed' && (
-              <Button size="sm" variant="outline" className="flex-1 border-white/10 text-white/60 text-xs h-9 gap-1.5" onClick={onOpen}>
+              <Button size="sm" variant="outline" className="flex-1 border-border text-white/60 text-xs h-9 gap-1.5" onClick={onOpen}>
                 <BarChart2 className="w-3.5 h-3.5" />Results
               </Button>
             )}
@@ -453,7 +453,7 @@ export function Tournaments(): React.ReactElement {
       <TournamentsSEO />
 
       {/* ═══════════════════════ HERO SECTION ════════════════════════════════ */}
-      <section className="relative min-h-[88vh] sm:min-h-[80vh] flex items-end overflow-hidden">
+      <section className={`relative flex items-end overflow-hidden ${heroT ? 'min-h-[72vh]' : ''}`}>
         {/* Background */}
         <AnimatePresence mode="sync">
           {heroT ? (
@@ -465,34 +465,17 @@ export function Tournaments(): React.ReactElement {
               ) : (
                 <div className={`w-full h-full bg-gradient-to-br ${gameGradient(heroT.games?.name)}`} />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a14] via-[#0a0a14]/55 to-[#0a0a14]/10" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a14]/85 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e10] via-[#0e0e10]/55 to-[#0e0e10]/10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0e0e10]/85 via-transparent to-transparent" />
             </motion.div>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a14] via-purple-950/40 to-[#0a0a14]" />
+            <div className="absolute inset-0 bg-background" />
           )}
         </AnimatePresence>
 
-        {/* Grid overlay */}
-        <div className="absolute inset-0 opacity-[0.025]"
-          style={{ backgroundImage: 'linear-gradient(rgba(0,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,1) 1px,transparent 1px)', backgroundSize: '80px 80px' }} />
-
-        {/* Floating decorations */}
-        <motion.div animate={{ y: [0,-14,0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-28 right-10 sm:right-20 w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/20 hidden sm:flex items-center justify-center backdrop-blur-sm">
-          <Trophy className="w-7 h-7 text-cyan-400" />
-        </motion.div>
-        <motion.div animate={{ y: [0,10,0] }} transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
-          className="absolute top-48 right-36 w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 hidden lg:flex items-center justify-center backdrop-blur-sm">
-          <Zap className="w-5 h-5 text-purple-400" />
-        </motion.div>
-        <motion.div animate={{ y: [0,-8,0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-          className="absolute top-36 right-60 w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 hidden xl:flex items-center justify-center backdrop-blur-sm">
-          <Swords className="w-4 h-4 text-pink-400" />
-        </motion.div>
 
         {/* Hero content */}
-        <div className="relative z-10 w-full pt-24 sm:pt-28 pb-14 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+        <div className="relative z-10 w-full pt-28 sm:pt-32 pb-10 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
           <AnimatePresence mode="wait">
             {heroT ? (
               <motion.div key={heroT.id} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
@@ -538,7 +521,7 @@ export function Tournaments(): React.ReactElement {
                 </div>
 
                 {heroT.status === 'upcoming' && !isPast(new Date(heroT.date)) && (
-                  <div className="mb-7 inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm">
+                  <div className="mb-7 inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/40 border border-border backdrop-blur-sm">
                     <Clock className="w-4 h-4 text-white/60" />
                     <span className="text-xs text-white/60 uppercase tracking-wider">Starts In</span>
                     <Countdown to={heroT.date} />
@@ -564,11 +547,11 @@ export function Tournaments(): React.ReactElement {
                     </Button>
                   )}
                   <Button variant="outline" onClick={() => navigate(`/tournaments/${heroT.id}`)}
-                    className="h-12 px-6 border-white/15 text-white hover:bg-white/[0.08] rounded-2xl gap-2 font-bold">
+                    className="h-12 px-6 border-border text-white hover:bg-white/[0.08] rounded-2xl gap-2 font-bold">
                     <Info className="w-4 h-4" />Tournament Details
                   </Button>
                   <button onClick={() => handleShare(heroT)}
-                    className="h-12 w-12 flex items-center justify-center rounded-2xl border border-white/15 text-white/60 hover:text-white hover:bg-white/[0.08] transition-all">
+                    className="h-12 w-12 flex items-center justify-center rounded-2xl border border-border text-white/60 hover:text-white hover:bg-white/[0.08] transition-all">
                     <Share2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -600,33 +583,26 @@ export function Tournaments(): React.ReactElement {
             </div>
           )}
         </div>
-
-        {/* Scroll cue */}
-        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.2, repeat: Infinity }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-white/60 pointer-events-none">
-          <span className="text-[10px] uppercase tracking-widest">Scroll</span>
-          <ChevronDown className="w-4 h-4" />
-        </motion.div>
       </section>
 
       {/* ═══════════════════════ STATS BAR ═══════════════════════════════════ */}
       <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-        className="relative z-10 -mt-8 max-w-7xl mx-auto px-4 sm:px-6 mb-16">
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 mt-8 mb-14">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { icon: Trophy,     label: 'Tournaments',   val: counts.all,   suffix: '',  color: 'text-cyan-400',   border: 'border-cyan-500/20',   bg: 'from-cyan-500/15 to-cyan-600/5' },
-            { icon: Flame,      label: 'Live Now',      val: counts.ongoing, suffix: '', color: 'text-red-400',   border: 'border-red-500/20',    bg: 'from-red-500/15 to-red-600/5' },
-            { icon: Users,      label: 'Total Players', val: totalPlayers, suffix: '+', color: 'text-purple-400', border: 'border-purple-500/20', bg: 'from-purple-500/15 to-purple-600/5' },
-            { icon: DollarSign, label: 'Prize Pools',   val: 0, rawVal: totalPrize, color: 'text-yellow-400', border: 'border-yellow-500/20', bg: 'from-yellow-500/15 to-yellow-600/5' },
-          ].map(({ icon: Icon, label, val, suffix, rawVal, color, border, bg }) => (
-            <motion.div key={label} whileHover={{ y: -3 }} transition={{ duration: 0.2 }}
-              className={`gaming-card p-5 text-center bg-gradient-to-br ${bg} border ${border}`}>
-              <Icon className={`w-6 h-6 mx-auto mb-2 ${color}`} />
-              <div className={`font-orbitron font-black text-2xl ${color} mb-0.5`}>
+            { icon: Trophy,     label: 'Tournaments',   val: counts.all,     suffix: '' },
+            { icon: Flame,      label: 'Live now',      val: counts.ongoing, suffix: '' },
+            { icon: Users,      label: 'Total players', val: totalPlayers,   suffix: '+' },
+            { icon: DollarSign, label: 'Prize pools',   val: 0, rawVal: totalPrize },
+          ].map(({ icon: Icon, label, val, suffix, rawVal }) => (
+            <div key={label} className="gaming-card p-5">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Icon className="w-4 h-4" />{label}
+              </div>
+              <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
                 {rawVal ? rawVal : loading ? '—' : <AnimatedNumber value={val} suffix={suffix} />}
               </div>
-              <div className="text-xs text-muted-foreground uppercase tracking-wider">{label}</div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </motion.section>
@@ -653,7 +629,7 @@ export function Tournaments(): React.ReactElement {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                   activeFilter === value
                     ? 'bg-primary text-white border-0'
-                    : 'bg-white/5 border-white/10 text-white/50 hover:text-white hover:bg-white/[0.08]'
+                    : 'bg-white/5 border-border text-white/50 hover:text-white hover:bg-white/[0.08]'
                 }`}>
                 <Icon className="w-3.5 h-3.5" />{label}
                 <span className="ml-1 text-xs">({counts[value]})</span>
@@ -663,7 +639,7 @@ export function Tournaments(): React.ReactElement {
           <div className="relative sm:ml-auto w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)}
-              className="pl-10 bg-white/5 border-white/10 focus:border-cyan-500/40 h-9 text-sm" />
+              className="pl-10 bg-white/5 border-border focus:border-cyan-500/40 h-9 text-sm" />
             {search && (
               <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white">
                 <X className="w-3.5 h-3.5" />
@@ -740,7 +716,7 @@ export function Tournaments(): React.ReactElement {
                 </Link>
               )}
               <Link to="/community">
-                <Button variant="outline" className="h-12 px-6 border-white/15 text-white hover:bg-white/[0.08] rounded-2xl gap-2">
+                <Button variant="outline" className="h-12 px-6 border-border text-white hover:bg-white/[0.08] rounded-2xl gap-2">
                   <Globe className="w-4 h-4" />Join Community
                 </Button>
               </Link>

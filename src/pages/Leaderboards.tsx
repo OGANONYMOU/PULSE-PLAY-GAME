@@ -65,7 +65,7 @@ function GamerCredBoard({ data, loading }: { data: PlayerRow[]; loading: boolean
           <motion.div key={p.user_id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.03 }}
             className={'flex items-center gap-4 p-3.5 rounded-xl border transition-all ' +
-              (isTop3 ? 'bg-gradient-to-r from-white/5 to-white/2 border-white/[0.12]' : 'bg-white/[0.03] border-white/[0.07]')}>
+              (isTop3 ? 'bg-gradient-to-r from-white/5 to-white/2 border-border' : 'bg-white/[0.03] border-border')}>
             <div className="w-8 flex items-center justify-center flex-shrink-0"><RankBadge rank={i + 1} /></div>
             <PlayerAvatar username={p.profiles?.username ?? '?'} url={p.profiles?.avatar_url ?? null} />
             <div className="flex-1 min-w-0">
@@ -99,7 +99,7 @@ function PulsePointsBoard({ data, loading }: { data: PulseRow[]; loading: boolea
         <motion.div key={p.user_id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
           transition={{ delay: i * 0.03 }}
           className={'flex items-center gap-4 p-3.5 rounded-xl border ' +
-            (i < 3 ? 'bg-foreground/[0.03] border-purple-500/15' : 'bg-white/[0.03] border-white/[0.07]')}>
+            (i < 3 ? 'bg-foreground/[0.03] border-purple-500/15' : 'bg-white/[0.03] border-border')}>
           <div className="w-8 flex items-center justify-center flex-shrink-0"><RankBadge rank={i + 1} /></div>
           <PlayerAvatar username={p.profiles?.username ?? '?'} url={p.profiles?.avatar_url ?? null} />
           <div className="flex-1 min-w-0">
@@ -128,7 +128,7 @@ function ClubsBoard({ data, loading }: { data: ClubRow[]; loading: boolean }): R
         <motion.div key={c.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
           transition={{ delay: i * 0.03 }}
           className={'flex items-center gap-4 p-3.5 rounded-xl border ' +
-            (i < 3 ? 'bg-foreground/[0.03] border-yellow-500/15' : 'bg-white/[0.03] border-white/[0.07]')}>
+            (i < 3 ? 'bg-foreground/[0.03] border-yellow-500/15' : 'bg-white/[0.03] border-border')}>
           <div className="w-8 flex items-center justify-center flex-shrink-0"><RankBadge rank={i + 1} /></div>
           <div className="w-9 h-9 rounded-xl bg-white/[0.08] flex items-center justify-center text-base flex-shrink-0">
             {c.games?.icon ?? <Users className="w-4 h-4 text-white/60" />}
@@ -217,15 +217,15 @@ export function Leaderboards(): React.ReactElement {
               <button key={t.id} onClick={() => setTab(t.id)}
                 className={'flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ' +
                   (tab === t.id
-                    ? 'bg-white/[0.12] border-white/20 text-white'
-                    : 'border-white/[0.08] text-white/60 hover:border-white/15 hover:text-white/70')}>
+                    ? 'bg-white/[0.12] border-border text-white'
+                    : 'border-border text-white/60 hover:border-foreground/30 hover:text-white/70')}>
                 <t.icon className={'w-3.5 h-3.5 ' + (tab === t.id ? t.color : '')} />
                 {t.label}
               </button>
             ))}
           </div>
           <button onClick={() => setLastRefresh(Date.now())} disabled={loading}
-            className="self-center rounded-full border border-white/[0.08] p-2 text-white/60 transition-all hover:border-white/20 hover:text-white sm:self-auto">
+            className="self-center rounded-full border border-border p-2 text-white/60 transition-all hover:border-foreground/30 hover:text-white sm:self-auto">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </button>
         </div>

@@ -121,7 +121,7 @@ const INCIDENT_TYPE_CONFIG: Record<IncidentType, { label: string; icon: React.El
 };
 
 const SEVERITY_CONFIG: Record<IncidentSeverity, { label: string; color: string; pulse: boolean }> = {
-  low: { label: 'Low', color: 'text-slate-400 bg-slate-500/10 border-slate-500/30', pulse: false },
+  low: { label: 'Low', color: 'text-muted-foreground bg-slate-500/10 border-slate-500/30', pulse: false },
   medium: { label: 'Medium', color: 'text-blue-400 bg-blue-500/10 border-blue-500/30', pulse: false },
   high: { label: 'High', color: 'text-orange-400 bg-orange-500/10 border-orange-500/30', pulse: true },
   critical: { label: 'Critical', color: 'text-red-400 bg-red-500/20 border-red-500/40 animate-pulse', pulse: true },
@@ -155,7 +155,7 @@ function MetricCard({
   alert?: boolean;
 }) {
   return (
-    <Card className={cn("bg-slate-900/50 border-slate-800", alert && "border-red-500/30")}>
+    <Card className={cn("bg-card border-border", alert && "border-red-500/30")}>
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", color)}>
@@ -173,7 +173,7 @@ function MetricCard({
         </div>
         <div className="mt-3">
           <p className="text-2xl font-bold text-white">{value}</p>
-          <p className="text-xs text-slate-400">{label}</p>
+          <p className="text-xs text-muted-foreground">{label}</p>
         </div>
       </CardContent>
     </Card>
@@ -200,7 +200,7 @@ function IncidentCard({
       onClick={onSelect}
       className={cn(
         "group relative p-4 rounded-xl border cursor-pointer transition-all",
-        "hover:border-slate-600 hover:bg-slate-800/30",
+        "hover:border-border hover:bg-muted",
         incident.severity === 'critical' && "border-red-500/30 bg-red-500/5",
         incident.severity === 'high' && "border-orange-500/30 bg-orange-500/5",
         incident.status === 'resolved' && "opacity-60"
@@ -213,8 +213,8 @@ function IncidentCard({
             <TypeIcon className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-medium text-slate-200 line-clamp-1">{incident.title}</h4>
-            <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
+            <h4 className="font-medium text-foreground/85 line-clamp-1">{incident.title}</h4>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
               <Clock className="w-3 h-3" />
               {formatDistanceToNow(new Date(incident.createdAt), { addSuffix: true })}
               {incident.assignedTo && (
@@ -239,15 +239,15 @@ function IncidentCard({
       </div>
 
       {/* Description */}
-      <p className="text-sm text-slate-400 mt-3 line-clamp-2">{incident.description}</p>
+      <p className="text-sm text-muted-foreground mt-3 line-clamp-2">{incident.description}</p>
 
       {/* Metrics */}
       {incident.metrics.length > 0 && (
-        <div className="flex gap-4 mt-3 pt-3 border-t border-slate-800">
+        <div className="flex gap-4 mt-3 pt-3 border-t border-border">
           {incident.metrics.map((metric, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <span className="text-sm font-medium text-white">{metric.value}{metric.unit}</span>
-              <span className="text-xs text-slate-400">{metric.label}</span>
+              <span className="text-xs text-muted-foreground">{metric.label}</span>
               {metric.change !== undefined && metric.change !== 0 && (
                 <span className={cn(
                   "text-xs flex items-center",
@@ -265,12 +265,12 @@ function IncidentCard({
       {/* Affected Entities */}
       <div className="flex flex-wrap gap-2 mt-3">
         {incident.affectedEntities.slice(0, 3).map((entity, i) => (
-          <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-400">
+          <Badge key={i} variant="outline" className="text-[10px] border-border text-muted-foreground">
             {entity.type}: {entity.name}
           </Badge>
         ))}
         {incident.affectedEntities.length > 3 && (
-          <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-400">
+          <Badge variant="outline" className="text-[10px] border-border text-muted-foreground">
             +{incident.affectedEntities.length - 3} more
           </Badge>
         )}
@@ -279,7 +279,7 @@ function IncidentCard({
       {/* Notes indicator */}
       {incident.notes.length > 0 && (
         <div className="absolute bottom-4 right-4">
-          <div className="flex items-center gap-1 text-xs text-slate-400">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <MessageSquare className="w-3 h-3" />
             {incident.notes.length}
           </div>
@@ -324,15 +324,15 @@ function IncidentDetailSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-xl bg-slate-950 border-slate-800 overflow-y-auto">
-        <SheetHeader className="pb-4 border-b border-slate-800">
+      <SheetContent className="w-full sm:max-w-xl bg-card border-border overflow-y-auto">
+        <SheetHeader className="pb-4 border-b border-border">
           <div className="flex items-center gap-3">
             <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", typeConfig.color)}>
               <TypeIcon className="w-5 h-5" />
             </div>
             <div>
               <SheetTitle className="text-white text-lg">{incident.title}</SheetTitle>
-              <SheetDescription className="text-slate-400 flex items-center gap-2">
+              <SheetDescription className="text-muted-foreground flex items-center gap-2">
                 <span className={cn("inline-block w-2 h-2 rounded-full", incident.severity === 'critical' ? 'bg-red-500 animate-pulse' : 'bg-slate-500')} />
                 Incident #{incident.id}
               </SheetDescription>
@@ -359,20 +359,20 @@ function IncidentDetailSheet({
 
           {/* Timeline */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-slate-300">Timeline</h4>
+            <h4 className="text-sm font-medium text-foreground/85">Timeline</h4>
             <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-slate-400">
-                <Clock className="w-4 h-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Clock className="w-4 h-4 text-muted-foreground" />
                 <span>Created {format(new Date(incident.createdAt), 'MMM d, yyyy HH:mm')}</span>
               </div>
               {incident.acknowledgedAt && (
-                <div className="flex items-center gap-2 text-slate-400">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <Check className="w-4 h-4 text-yellow-500" />
                   <span>Acknowledged by {incident.acknowledgedBy} at {format(new Date(incident.acknowledgedAt), 'HH:mm')}</span>
                 </div>
               )}
               {incident.resolvedAt && (
-                <div className="flex items-center gap-2 text-slate-400">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
                   <span>Resolved by {incident.resolvedBy} at {format(new Date(incident.resolvedAt), 'HH:mm')}</span>
                 </div>
@@ -383,12 +383,12 @@ function IncidentDetailSheet({
           {/* Metrics */}
           {incident.metrics.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-sm font-medium text-slate-300">Metrics</h4>
+              <h4 className="text-sm font-medium text-foreground/85">Metrics</h4>
               <div className="grid grid-cols-2 gap-3">
                 {incident.metrics.map((metric, i) => (
-                  <div key={i} className="p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+                  <div key={i} className="p-3 rounded-lg bg-card border border-border">
                     <p className="text-lg font-semibold text-white">{metric.value}{metric.unit}</p>
-                    <p className="text-xs text-slate-400">{metric.label}</p>
+                    <p className="text-xs text-muted-foreground">{metric.label}</p>
                     {metric.change !== undefined && metric.change !== 0 && (
                       <p className={cn(
                         "text-xs mt-1 flex items-center gap-1",
@@ -406,15 +406,15 @@ function IncidentDetailSheet({
 
           {/* Affected Entities */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-slate-300">Affected Entities</h4>
+            <h4 className="text-sm font-medium text-foreground/85">Affected Entities</h4>
             <div className="space-y-2">
               {incident.affectedEntities.map((entity, i) => (
-                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-card border border-border">
                   <div className="flex items-center gap-3">
-                    <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-400 capitalize">
+                    <Badge variant="outline" className="text-[10px] border-border text-muted-foreground capitalize">
                       {entity.type}
                     </Badge>
-                    <span className="text-sm text-slate-300">{entity.name}</span>
+                    <span className="text-sm text-foreground/85">{entity.name}</span>
                   </div>
                   <Button variant="ghost" size="sm" className="h-7 text-xs">
                     <ExternalLink className="w-3 h-3 mr-1" />
@@ -427,30 +427,30 @@ function IncidentDetailSheet({
 
           {/* Notes */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-slate-300">Notes</h4>
+            <h4 className="text-sm font-medium text-foreground/85">Notes</h4>
             <div className="space-y-3 max-h-60 overflow-y-auto">
               {incident.notes.map((note) => (
                 <div key={note.id} className={cn(
                   "p-3 rounded-lg border",
                   note.isSystemGenerated
                     ? "bg-blue-500/5 border-blue-500/20"
-                    : "bg-slate-900/50 border-slate-800"
+                    : "bg-card border-border"
                 )}>
                   <div className="flex items-center gap-2 mb-2">
                     <Avatar className="w-6 h-6">
                       <AvatarFallback className={cn(
                         "text-[10px]",
-                        note.isSystemGenerated ? "bg-blue-500/20 text-blue-400" : "bg-slate-700 text-slate-300"
+                        note.isSystemGenerated ? "bg-blue-500/20 text-blue-400" : "bg-accent text-foreground/85"
                       )}>
                         {note.isSystemGenerated ? 'S' : note.authorName[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs font-medium text-slate-300">{note.authorName}</span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs font-medium text-foreground/85">{note.authorName}</span>
+                    <span className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(note.createdAt), { addSuffix: true })}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-400">{note.content}</p>
+                  <p className="text-sm text-muted-foreground">{note.content}</p>
                 </div>
               ))}
             </div>
@@ -461,7 +461,7 @@ function IncidentDetailSheet({
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 placeholder="Add a note..."
-                className="bg-slate-900/50 border-slate-800 text-slate-200 placeholder:text-slate-600"
+                className="bg-card border-border text-foreground/85 placeholder:text-muted-foreground"
               />
               <Button
                 onClick={() => handleAction('add_note')}
@@ -475,8 +475,8 @@ function IncidentDetailSheet({
           </div>
 
           {/* Actions */}
-          <div className="space-y-3 pt-4 border-t border-slate-800">
-            <h4 className="text-sm font-medium text-slate-300">Actions</h4>
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-medium text-foreground/85">Actions</h4>
             <div className="grid grid-cols-2 gap-2">
               {incident.status === 'new' && (
                 <Button
@@ -799,7 +799,7 @@ export function AdminIncidents(): React.ReactElement {
   }, [incidents, filter]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -808,11 +808,11 @@ export function AdminIncidents(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white">Incident Center</h1>
-            <p className="text-slate-400 mt-1">Real-time operations monitoring</p>
+            <p className="text-muted-foreground mt-1">Real-time operations monitoring</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
             <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
             Auto-refresh
           </label>
@@ -868,51 +868,51 @@ export function AdminIncidents(): React.ReactElement {
 
       {/* Incident Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.active ?? 0}</p>
-            <p className="text-xs text-slate-400">Active Incidents</p>
+            <p className="text-xs text-muted-foreground">Active Incidents</p>
           </CardContent>
         </Card>
-        <Card className="bg-slate-900/50 border-red-500/30">
+        <Card className="bg-card border-red-500/30">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-red-400">{stats?.critical ?? 0}</p>
             <p className="text-xs text-red-400/60">Critical</p>
           </CardContent>
         </Card>
-        <Card className="bg-slate-900/50 border-orange-500/30">
+        <Card className="bg-card border-orange-500/30">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-orange-400">{stats?.high ?? 0}</p>
             <p className="text-xs text-orange-400/60">High Priority</p>
           </CardContent>
         </Card>
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.acknowledged ?? 0}</p>
-            <p className="text-xs text-slate-400">Acknowledged</p>
+            <p className="text-xs text-muted-foreground">Acknowledged</p>
           </CardContent>
         </Card>
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.resolvedToday ?? 0}</p>
-            <p className="text-xs text-slate-400">Resolved Today</p>
+            <p className="text-xs text-muted-foreground">Resolved Today</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Filters */}
-      <Card className="bg-slate-900/50 border-slate-800">
+      <Card className="bg-card border-border">
         <CardContent className="p-4">
           <div className="flex flex-wrap gap-3">
             <Select
               value={filter.severity}
               onValueChange={(v) => setFilter(f => ({ ...f, severity: v as never }))}
             >
-              <SelectTrigger className="w-[140px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[140px] bg-muted border-border text-foreground/85">
                 <AlertTriangle className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Severity" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="all">All Severities</SelectItem>
                 <SelectItem value="critical">Critical</SelectItem>
                 <SelectItem value="high">High</SelectItem>
@@ -924,10 +924,10 @@ export function AdminIncidents(): React.ReactElement {
               value={filter.status}
               onValueChange={(v) => setFilter(f => ({ ...f, status: v as never }))}
             >
-              <SelectTrigger className="w-[140px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[140px] bg-muted border-border text-foreground/85">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="new">New</SelectItem>
                 <SelectItem value="acknowledged">Acknowledged</SelectItem>
@@ -940,11 +940,11 @@ export function AdminIncidents(): React.ReactElement {
               value={filter.type}
               onValueChange={(v) => setFilter(f => ({ ...f, type: v as never }))}
             >
-              <SelectTrigger className="w-[180px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[180px] bg-muted border-border text-foreground/85">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="all">All Types</SelectItem>
                 {Object.entries(INCIDENT_TYPE_CONFIG).map(([type, config]) => (
                   <SelectItem key={type} value={type}>{config.label}</SelectItem>
@@ -957,14 +957,14 @@ export function AdminIncidents(): React.ReactElement {
 
       {/* Incidents List */}
       <Tabs defaultValue="active" className="space-y-4">
-        <TabsList className="bg-slate-900/50 border border-slate-800">
+        <TabsList className="bg-card border border-border">
           <TabsTrigger value="active" className="data-[state=active]:bg-cyan-500/20 data-[state=active]:text-cyan-400">
             Active ({filteredIncidents.filter(i => i.status !== 'resolved').length})
           </TabsTrigger>
           <TabsTrigger value="resolved" className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400">
             Resolved ({filteredIncidents.filter(i => i.status === 'resolved').length})
           </TabsTrigger>
-          <TabsTrigger value="all" className="data-[state=active]:bg-slate-700 data-[state=active]:text-white">
+          <TabsTrigger value="all" className="data-[state=active]:bg-accent data-[state=active]:text-white">
             All ({filteredIncidents.length})
           </TabsTrigger>
         </TabsList>
@@ -973,15 +973,15 @@ export function AdminIncidents(): React.ReactElement {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-40 bg-slate-900/50" />
+                <Skeleton key={i} className="h-40 bg-card" />
               ))}
             </div>
           ) : filteredIncidents.filter(i => i.status !== 'resolved').length === 0 ? (
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardContent className="p-12 text-center">
                 <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-slate-300">All Clear</h3>
-                <p className="text-slate-400 mt-1">No active incidents matching your filters</p>
+                <h3 className="text-lg font-medium text-foreground/85">All Clear</h3>
+                <p className="text-muted-foreground mt-1">No active incidents matching your filters</p>
               </CardContent>
             </Card>
           ) : (

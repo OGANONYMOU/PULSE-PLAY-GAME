@@ -225,9 +225,9 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
   return (
     <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-[#0a0a16]/99 border-l border-white/10 backdrop-blur-2xl flex flex-col shadow-2xl">
+      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-[#0a0a16]/99 border-l border-border backdrop-blur-2xl flex flex-col shadow-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] flex-shrink-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-cyan-500/15 flex items-center justify-center">
             <Sword className="w-4 h-4 text-cyan-400" />
@@ -244,7 +244,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
 
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         {/* Players */}
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.04] border border-border">
           <div className="flex flex-col items-center gap-2 flex-1">
             <PlayerAvatar username={match.player1?.username ?? 'TBD'} url={match.player1?.avatar_url} size="md" />
             <span className="text-xs font-semibold text-white truncate max-w-[80px] text-center">{match.player1?.username ?? 'TBD'}</span>
@@ -286,9 +286,9 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
                 <div className="space-y-2">
                   <textarea value={disputeReason} onChange={e => setDisputeReason(e.target.value)}
                     placeholder="Explain why you disagree with this result…" rows={3}
-                    className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2 resize-none focus:outline-none focus:border-red-500/40 placeholder:text-white/50" />
+                    className="w-full bg-white/5 border border-border text-white text-sm rounded-xl px-3 py-2 resize-none focus:outline-none focus:border-red-500/40 placeholder:text-white/50" />
                   <div className="flex gap-2">
-                    <button onClick={() => setView('main')} className="flex-1 py-2 rounded-xl border border-white/[0.12] text-white/50 text-xs hover:bg-white/5 transition-all">Cancel</button>
+                    <button onClick={() => setView('main')} className="flex-1 py-2 rounded-xl border border-border text-white/50 text-xs hover:bg-white/5 transition-all">Cancel</button>
                     <button onClick={() => confirmResult('dispute')} disabled={uploading}
                       className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold hover:bg-red-500/30 transition-all flex items-center justify-center gap-1.5">
                       {uploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Flag className="w-3 h-3" />}Dispute
@@ -319,12 +319,12 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[10px] text-white/60 uppercase tracking-wider">{match.player1?.username ?? 'Player 1'} Score</label>
                   <input type="number" min="0" value={p1Score} onChange={e => setP1Score(e.target.value)}
-                    className="bg-white/5 border border-white/10 text-white text-center font-orbitron font-black text-2xl rounded-xl px-3 py-3 focus:outline-none focus:border-cyan-500/50 w-full" />
+                    className="bg-white/5 border border-border text-white text-center font-orbitron font-black text-2xl rounded-xl px-3 py-3 focus:outline-none focus:border-cyan-500/50 w-full" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[10px] text-white/60 uppercase tracking-wider">{match.player2?.username ?? 'Player 2'} Score</label>
                   <input type="number" min="0" value={p2Score} onChange={e => setP2Score(e.target.value)}
-                    className="bg-white/5 border border-white/10 text-white text-center font-orbitron font-black text-2xl rounded-xl px-3 py-3 focus:outline-none focus:border-cyan-500/50 w-full" />
+                    className="bg-white/5 border border-border text-white text-center font-orbitron font-black text-2xl rounded-xl px-3 py-3 focus:outline-none focus:border-cyan-500/50 w-full" />
                 </div>
               </div>
 
@@ -333,7 +333,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
                 <label className="text-[10px] text-white/60 uppercase tracking-wider">Screenshot Proof *</label>
                 <input ref={fileRef} type="file" accept="image/*,video/*" onChange={e => setProofFile(e.target.files?.[0] ?? null)} className="hidden" />
                 <button onClick={() => fileRef.current?.click()}
-                  className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-white/15 hover:border-cyan-500/40 text-white/60 hover:text-white/60 transition-all">
+                  className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-border hover:border-cyan-500/40 text-white/60 hover:text-white/60 transition-all">
                   <Upload className="w-6 h-6" />
                   {proofFile ? (
                     <span className="text-xs text-cyan-400 font-semibold">{proofFile.name}</span>
@@ -345,10 +345,10 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
 
               <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
                 placeholder="Optional notes (disconnects, lag, etc.)"
-                className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/40 placeholder:text-white/50" />
+                className="w-full bg-white/5 border border-border text-white text-sm rounded-xl px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/40 placeholder:text-white/50" />
 
               <div className="flex gap-2">
-                <button onClick={() => setView('main')} className="flex-1 py-2.5 rounded-xl border border-white/[0.12] text-white/50 text-xs hover:bg-white/5 transition-all">Cancel</button>
+                <button onClick={() => setView('main')} className="flex-1 py-2.5 rounded-xl border border-border text-white/50 text-xs hover:bg-white/5 transition-all">Cancel</button>
                 <button onClick={submitReport} disabled={uploading || !proofFile}
                   className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-bold transition-all disabled:opacity-60 flex items-center justify-center gap-2">
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}Submit Result
@@ -365,7 +365,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
 
         {/* Waiting for opponent */}
         {match.status === 'awaiting_proof' && !canConfirm && (
-          <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-center">
+          <div className="p-4 rounded-2xl bg-white/[0.04] border border-border text-center">
             <Loader2 className="w-8 h-8 mx-auto text-white/60 animate-spin mb-3" />
             <p className="text-sm text-white/50">Waiting for opponent to confirm your result…</p>
           </div>
@@ -373,7 +373,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
 
         {/* Tournament rules */}
         {tournament.rules && (
-          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+          <div className="p-4 rounded-2xl bg-white/[0.03] border border-border">
             <p className="text-[10px] text-white/60 uppercase tracking-wider font-mono mb-2">Tournament Rules</p>
             <p className="text-xs text-white/55 leading-relaxed whitespace-pre-line">{tournament.rules}</p>
           </div>
@@ -407,7 +407,7 @@ function ParticipantsList({ participants, checkedInCount }: {
       </div>
       {sorted.map((p, i) => (
         <motion.div key={p.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}
-          className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+          className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-border">
           <Link to={`/profile/${p.profiles?.username}`}>
             <PlayerAvatar username={p.profiles?.username ?? '?'} url={p.profiles?.avatar_url} />
           </Link>
@@ -421,7 +421,7 @@ function ParticipantsList({ participants, checkedInCount }: {
           <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${
             p.status === 'checked_in' ? 'bg-green-500/15 border-green-500/25 text-green-400' :
             p.status === 'dropped' ? 'bg-red-500/10 border-red-500/20 text-red-400/60' :
-            'bg-white/[0.06] border-white/[0.12] text-white/60'
+            'bg-white/[0.06] border-border text-white/60'
           }`}>
             {p.status === 'checked_in' ? '✓ Ready' : p.status === 'dropped' ? 'Eliminated' : 'Registered'}
           </span>
@@ -437,7 +437,7 @@ function LiveFeed({ posts }: { posts: TournPost[] }) {
     bracket: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-300',
     result: 'bg-green-500/10 border-green-500/20 text-green-300',
     system: 'bg-purple-500/10 border-purple-500/20 text-purple-300',
-    update: 'bg-white/5 border-white/10 text-white/60',
+    update: 'bg-white/5 border-border text-white/60',
     hype: 'bg-yellow-500/10 border-yellow-500/20 text-yellow-300',
   };
   return (
@@ -500,14 +500,14 @@ function FixtureView({ fixtures, onOpenFixture }: { fixtures: Fixture[]; onOpenF
                     f.is_walkover ? 'bg-orange-500/5 border-orange-500/20' :
                     f.status === 'completed' ? 'bg-green-500/5 border-green-500/20' :
                     f.status === 'in_progress' ? 'bg-cyan-500/5 border-cyan-500/30' :
-                    'bg-white/[0.03] border-white/[0.08]'
+                    'bg-white/[0.03] border-border'
                   } ${onOpenFixture ? 'cursor-pointer hover:bg-white/5' : ''} transition-all`}
                 >
                   <div className={`flex-1 flex items-center justify-end gap-2 ${f.status === 'completed' && !homeWon ? 'opacity-40' : ''}`}>
                     <span className={`text-sm font-semibold ${homeWon ? 'text-green-400' : 'text-white'}`}>{f.home_participant?.username ?? 'TBD'}</span>
                     <PlayerAvatar username={f.home_participant?.username ?? '?'} url={f.home_participant?.avatar_url} />
                   </div>
-                  <div className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 min-w-[80px] text-center">
+                  <div className="px-3 py-1.5 rounded-lg bg-white/5 border border-border min-w-[80px] text-center">
                     {f.is_walkover ? (
                       <span className="text-[10px] font-orbitron font-bold text-orange-400 tracking-wider">W/O</span>
                     ) : f.status === 'completed' ? (
@@ -552,7 +552,7 @@ function StandingsTable({ standings }: { standings: Standing[] }) {
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-white/10">
+          <tr className="border-b border-border">
             <th className="text-left py-3 px-2 text-[10px] font-bold text-white/60 uppercase tracking-wider">#</th>
             <th className="text-left py-3 px-2 text-[10px] font-bold text-white/60 uppercase tracking-wider">Player</th>
             <th className="text-center py-3 px-2 text-[10px] font-bold text-white/60 uppercase tracking-wider">P</th>
@@ -568,11 +568,11 @@ function StandingsTable({ standings }: { standings: Standing[] }) {
         </thead>
         <tbody>
           {sorted.map((s, i) => (
-            <tr key={s.participant_id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+            <tr key={s.participant_id} className="border-b border-border hover:bg-white/[0.03] transition-colors">
               <td className="py-3 px-2">
                 <span className={`inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold ${
                   i === 0 ? 'bg-yellow-500/20 text-yellow-400' :
-                  i === 1 ? 'bg-slate-400/20 text-slate-300' :
+                  i === 1 ? 'bg-slate-400/20 text-foreground/85' :
                   i === 2 ? 'bg-orange-600/20 text-orange-400' :
                   'bg-white/5 text-white/50'
                 }`}>
@@ -632,7 +632,7 @@ function BRStandingsTable({ standings }: { standings: BRStanding[] }) {
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-white/10">
+          <tr className="border-b border-border">
             {['#', 'Player', 'MP', 'Kills', 'Placement Pts', 'Total Pts', '#1 Wins', 'Avg Pos'].map(h => (
               <th key={h} className={`${h === 'Player' ? 'text-left' : 'text-center'} py-3 px-2 text-[10px] font-bold text-white/60 uppercase tracking-wider`}>{h}</th>
             ))}
@@ -640,11 +640,11 @@ function BRStandingsTable({ standings }: { standings: BRStanding[] }) {
         </thead>
         <tbody>
           {sorted.map((s, i) => (
-            <tr key={s.participant_id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+            <tr key={s.participant_id} className="border-b border-border hover:bg-white/[0.03] transition-colors">
               <td className="py-3 px-2">
                 <span className={`inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold ${
                   i === 0 ? 'bg-yellow-500/20 text-yellow-400' :
-                  i === 1 ? 'bg-slate-400/20 text-slate-300' :
+                  i === 1 ? 'bg-slate-400/20 text-foreground/85' :
                   i === 2 ? 'bg-orange-600/20 text-orange-400' :
                   'bg-white/5 text-white/50'
                 }`}>{i + 1}</span>
@@ -745,7 +745,7 @@ function WithdrawConfirmModal({
 
         <div className="flex gap-3">
           <button onClick={onClose} disabled={loading}
-            className="flex-1 py-2.5 rounded-xl border border-white/15 text-white/60 text-sm font-semibold hover:bg-white/5 transition-all">
+            className="flex-1 py-2.5 rounded-xl border border-border text-white/60 text-sm font-semibold hover:bg-white/5 transition-all">
             Cancel
           </button>
           <button onClick={onConfirm} disabled={loading}
@@ -1076,9 +1076,9 @@ export function TournamentDetail() {
   const STATUS_META = {
     upcoming : { label: 'Upcoming',   color: 'text-blue-400',   bg: 'bg-blue-500/15  border-blue-500/25'  },
     ongoing  : { label: 'Live',       color: 'text-green-400',  bg: 'bg-green-500/15 border-green-500/25' },
-    completed: { label: 'Completed',  color: 'text-white/60',   bg: 'bg-white/[0.08]      border-white/[0.12]'     },
+    completed: { label: 'Completed',  color: 'text-white/60',   bg: 'bg-white/[0.08]      border-border'     },
     cancelled: { label: 'Cancelled',  color: 'text-red-400',    bg: 'bg-red-500/12   border-red-500/25'   },
-  }[tournament.status] ?? { label: tournament.status, color: 'text-white/60', bg: 'bg-white/[0.08] border-white/[0.12]' };
+  }[tournament.status] ?? { label: tournament.status, color: 'text-white/60', bg: 'bg-white/[0.08] border-border' };
 
   // Game-type detection
   const gameName = tournament.games?.name?.toLowerCase() ?? '';
@@ -1121,7 +1121,7 @@ export function TournamentDetail() {
 
           <div className="flex flex-col sm:flex-row sm:items-start gap-5 mb-6">
             {/* Game logo */}
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-white/10 flex-shrink-0 bg-white/5">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-border flex-shrink-0 bg-white/5">
               {resolveGameImage(tournament.games?.name ?? '', tournament.games?.logo_url)
                 ? <img src={resolveGameImage(tournament.games?.name ?? '', tournament.games?.logo_url)!} alt={tournament.games?.name} className="w-full h-full object-cover" />
                 : <div className="w-full h-full flex items-center justify-center text-4xl">{tournament.games?.icon ?? '🎮'}</div>}
@@ -1209,7 +1209,7 @@ export function TournamentDetail() {
 
           {/* Progress bar */}
           {tournament.status === 'ongoing' && tournament.total_rounds && (
-            <div className="mb-4 p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-4">
+            <div className="mb-4 p-3 rounded-xl bg-white/[0.04] border border-border flex items-center gap-4">
               <div className="flex-1">
                 <div className="flex items-center justify-between text-xs text-white/60 mb-1.5">
                   <span>Round {tournament.current_round} of {tournament.total_rounds}</span>
@@ -1224,7 +1224,7 @@ export function TournamentDetail() {
           )}
 
           {/* Tab bar */}
-          <div className="flex border-b border-white/[0.08] -mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
+          <div className="flex border-b border-border -mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
             {TABS.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
                 className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold whitespace-nowrap transition-all border-b-2 -mb-px ${
@@ -1251,7 +1251,7 @@ export function TournamentDetail() {
                   { label: 'Checked In', val: `${checkedIn}`, icon: UserCheck, color: 'text-green-400' },
                   { label: 'Prize', val: tournament.prize_amount > 0 ? `${tournament.prize_amount} PP` : tournament.prize_pool, icon: Zap, color: 'text-yellow-400' },
                 ].map(s => (
-                  <div key={s.label} className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-center">
+                  <div key={s.label} className="p-4 rounded-2xl bg-white/[0.04] border border-border text-center">
                     <s.icon className={`w-5 h-5 mx-auto mb-2 ${s.color}`} />
                     <p className={`font-orbitron font-black text-base ${s.color}`}>{s.val}</p>
                     <p className="text-[10px] text-white/60 mt-0.5">{s.label}</p>
@@ -1260,7 +1260,7 @@ export function TournamentDetail() {
               </div>
 
               {/* Timeline */}
-              <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-border space-y-3">
                 <h3 className="font-orbitron font-bold text-sm text-white mb-4">Tournament Timeline</h3>
                 {[
                   { label: 'Registration Closes', time: tournament.registration_closes, icon: Lock },
@@ -1300,7 +1300,7 @@ export function TournamentDetail() {
 
               {/* Rules */}
               {tournament.rules && (
-                <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-border">
                   <h3 className="font-orbitron font-bold text-sm text-white mb-3">Rules</h3>
                   <p className="text-sm text-white/55 leading-relaxed whitespace-pre-line">{tournament.rules}</p>
                 </div>
@@ -1310,13 +1310,13 @@ export function TournamentDetail() {
             {/* Sidebar */}
             <div className="space-y-4">
               {/* Recent activity */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-border">
                 <h3 className="font-orbitron font-bold text-xs text-white mb-3 flex items-center gap-2">
                   <Bell className="w-3.5 h-3.5 text-cyan-400" />Latest Updates
                 </h3>
                 <div className="space-y-2">
                   {posts.slice(0, 4).map(p => (
-                    <div key={p.id} className="p-2.5 rounded-lg bg-white/[0.04] border border-white/[0.06]">
+                    <div key={p.id} className="p-2.5 rounded-lg bg-white/[0.04] border border-border">
                       <p className="text-xs text-white/60 line-clamp-2">{p.content}</p>
                       <p className="text-[9px] text-white/60 mt-1">{formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}</p>
                     </div>
@@ -1391,7 +1391,7 @@ export function TournamentDetail() {
 
             {/* Room Codes section */}
             {(isBRTournament || isBRGame) && (
-              <div className="pt-4 border-t border-white/[0.08]">
+              <div className="pt-4 border-t border-border">
                 <RoomCodePanel
                   tournamentId={tournament.id}
                   canManage={false}
@@ -1434,7 +1434,7 @@ export function TournamentDetail() {
         {showIGNModal && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
-              className="w-full max-w-md bg-[#0d0d1e] border border-white/10 rounded-3xl p-6 shadow-2xl">
+              className="w-full max-w-md bg-[#0d0d1e] border border-border rounded-3xl p-6 shadow-2xl">
               <h3 className="font-orbitron font-bold text-base text-white mb-2">Register for Tournament</h3>
               {tournament.entry_fee > 0 && (
                 <p className="text-sm text-yellow-400 mb-4">Entry fee: {tournament.entry_fee} PulsePoints will be deducted.</p>
@@ -1442,9 +1442,9 @@ export function TournamentDetail() {
               <label className="text-xs text-white/60 uppercase tracking-wider mb-1.5 block">In-Game Username (optional)</label>
               <input value={inGameUsername} onChange={e => setInGameUsername(e.target.value)}
                 placeholder={`Your ${tournament.games?.name ?? 'game'} username`}
-                className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 placeholder:text-white/50 mb-4" />
+                className="w-full bg-white/5 border border-border text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 placeholder:text-white/50 mb-4" />
               <div className="flex gap-3">
-                <button onClick={() => setShowIGNModal(false)} className="flex-1 py-3 rounded-xl border border-white/[0.12] text-white/50 text-sm hover:bg-white/5 transition-all">Cancel</button>
+                <button onClick={() => setShowIGNModal(false)} className="flex-1 py-3 rounded-xl border border-border text-white/50 text-sm hover:bg-white/5 transition-all">Cancel</button>
                 <button onClick={handleJoin} disabled={joining}
                   className="flex-1 py-3 rounded-xl bg-primary text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60">
                   {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}Confirm Join

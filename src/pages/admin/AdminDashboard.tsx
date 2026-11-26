@@ -11,7 +11,7 @@ import { useAdmin } from '@/contexts/AdminContext';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Users, Trophy, ShieldAlert, Activity,
-  TrendingUp, TrendingDown, Zap, Clock, AlertTriangle,
+  Zap, Clock, AlertTriangle,
   Ban, Gamepad2, RefreshCw,
   ChevronRight, Flame, Terminal,
   BarChart3, PieChart,
@@ -34,11 +34,9 @@ import {
 interface MetricCardProps {
   title: string;
   value: number | string;
-  change?: number;
   changeLabel?: string;
   icon: React.ReactNode;
-  color: string;
-  trend?: 'up' | 'down' | 'neutral';
+  tone?: 'alert';
   loading?: boolean;
   onClick?: () => void;
 }
@@ -46,90 +44,36 @@ interface MetricCardProps {
 function MetricCard({
   title,
   value,
-  change,
-  changeLabel = 'vs last week',
+  changeLabel,
   icon,
-  color,
-  trend = 'neutral',
   loading,
   onClick,
+  tone,
 }: MetricCardProps) {
+  // Flat surface; colour is reserved for the one thing that needs attention (tone="alert")
+  const Comp = onClick ? 'button' : 'div';
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
-      className={cn(
-        "relative overflow-hidden rounded-xl border bg-slate-900/50 backdrop-blur-sm",
-        "transition-all duration-300",
-        onClick && "cursor-pointer hover:border-slate-600",
-        color === 'cyan' && "border-cyan-500/20",
-        color === 'purple' && "border-purple-500/20",
-        color === 'yellow' && "border-yellow-500/20",
-        color === 'red' && "border-red-500/20",
-        color === 'green' && "border-green-500/20",
-        color === 'blue' && "border-blue-500/20",
-      )}
+    <Comp
+      type={onClick ? 'button' : undefined}
       onClick={onClick}
+      className={cn(
+        'rounded-2xl border bg-card p-5 text-left transition-colors',
+        onClick && 'hover:border-foreground/25',
+      )}
     >
-      {/* Glow effect */}
-      <div className={cn(
-        "absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-10",
-        color === 'cyan' && "bg-cyan-500",
-        color === 'purple' && "bg-purple-500",
-        color === 'yellow' && "bg-yellow-500",
-        color === 'red' && "bg-red-500",
-        color === 'green' && "bg-green-500",
-        color === 'blue' && "bg-blue-500",
-      )} />
-
-      <div className="relative p-5">
-        <div className="flex items-start justify-between mb-4">
-          <div className={cn(
-            "w-10 h-10 rounded-lg flex items-center justify-center",
-            color === 'cyan' && "bg-cyan-500/10 text-cyan-400",
-            color === 'purple' && "bg-purple-500/10 text-purple-400",
-            color === 'yellow' && "bg-yellow-500/10 text-yellow-400",
-            color === 'red' && "bg-red-500/10 text-red-400",
-            color === 'green' && "bg-green-500/10 text-green-400",
-            color === 'blue' && "bg-blue-500/10 text-blue-400",
-          )}>
-            {icon}
-          </div>
-          
-          {change !== undefined && (
-            <div className={cn(
-              "flex items-center gap-1 text-xs font-medium",
-              trend === 'up' && "text-green-400",
-              trend === 'down' && "text-red-400",
-              trend === 'neutral' && "text-slate-400",
-            )}>
-              {trend === 'up' ? <TrendingUp className="w-3 h-3" /> : 
-               trend === 'down' ? <TrendingDown className="w-3 h-3" /> : null}
-              {change > 0 ? '+' : ''}{change}%
-            </div>
-          )}
-        </div>
-
-        {loading ? (
-          <div className="space-y-2">
-            <div className="h-8 w-24 bg-slate-800 rounded animate-pulse" />
-            <div className="h-4 w-32 bg-slate-800 rounded animate-pulse" />
-          </div>
-        ) : (
-          <>
-            <div className="text-2xl font-bold text-white tracking-tight">
-              {typeof value === 'number' ? value.toLocaleString() : value}
-            </div>
-            <div className="text-sm text-slate-400 mt-1">{title}</div>
-            
-            {changeLabel && (
-              <div className="text-xs text-slate-400 mt-2">{changeLabel}</div>
-            )}
-          </>
-        )}
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span className={cn('[&>svg]:size-4', tone === 'alert' && 'text-destructive')}>{icon}</span>
+        {title}
       </div>
-    </motion.div>
+      {loading ? (
+        <div className="mt-3 h-9 w-20 rounded-md bg-muted animate-pulse" />
+      ) : (
+        <div className={cn('mt-2 text-3xl font-semibold tracking-tight tabular-nums', tone === 'alert' && 'text-destructive')}>
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </div>
+      )}
+      {changeLabel && <div className="mt-1 text-xs text-muted-foreground">{changeLabel}</div>}
+    </Comp>
   );
 }
 
@@ -168,7 +112,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
           <div className="flex flex-col items-center">
             <div className={cn(
               "w-8 h-8 rounded-full flex items-center justify-center",
-              "bg-slate-800 border border-slate-700",
+              "bg-muted border border-border",
               getActivityColor(activity.severity).split(' ')[1]
             )}>
               <span className={getActivityColor(activity.severity).split(' ')[1]}>
@@ -176,7 +120,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
               </span>
             </div>
             {index < activities.length - 1 && (
-              <div className="w-px flex-1 bg-slate-800 my-1" />
+              <div className="w-px flex-1 bg-muted my-1" />
             )}
           </div>
 
@@ -184,26 +128,26 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
           <div className="flex-1 pb-4">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-200">
+                <p className="text-sm font-medium text-foreground/85">
                   {activity.title}
                 </p>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {activity.description}
                 </p>
                 {activity.actor && (
                   <div className="flex items-center gap-2 mt-2">
                     <Avatar className="w-5 h-5">
-                      <AvatarFallback className="text-[8px] bg-slate-700">
+                      <AvatarFallback className="text-[8px] bg-accent">
                         {activity.actor.username[0]}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-muted-foreground">
                       {activity.actor.username}
                     </span>
                   </div>
                 )}
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-muted-foreground">
                 {formatDistanceToNowShort(activity.created_at)}
               </span>
             </div>
@@ -212,7 +156,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
       ))}
 
       {activities.length === 0 && (
-        <div className="text-center py-8 text-slate-400">
+        <div className="text-center py-8 text-muted-foreground">
           <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No recent activity</p>
         </div>
@@ -254,7 +198,7 @@ function QuickActionsPanel() {
             }
           }}
           className={cn(
-            "p-4 rounded-xl border bg-slate-900/50 text-left transition-all",
+            "p-4 rounded-xl border bg-card text-left transition-all",
             action.color === 'red' && "border-red-500/20 hover:border-red-500/40 hover:bg-red-500/5",
             action.color === 'cyan' && "border-cyan-500/20 hover:border-cyan-500/40 hover:bg-cyan-500/5",
             action.color === 'yellow' && "border-yellow-500/20 hover:border-yellow-500/40 hover:bg-yellow-500/5",
@@ -270,8 +214,8 @@ function QuickActionsPanel() {
           )}>
             <action.icon className="w-5 h-5" />
           </div>
-          <p className="text-sm font-medium text-slate-200">{action.label}</p>
-          <p className="text-xs text-slate-400 mt-0.5">Quick action</p>
+          <p className="text-sm font-medium text-foreground/85">{action.label}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Quick action</p>
         </motion.button>
       ))}
     </div>
@@ -296,7 +240,7 @@ function SystemHealthMonitor() {
     return () => clearInterval(t);
   }, [check]);
 
-  if (!state) return <p className="text-xs text-slate-400">Checking…</p>;
+  if (!state) return <p className="text-xs text-muted-foreground">Checking…</p>;
   const slow = state.ms !== null && state.ms > 800;
   const label = !state.ok ? 'Database unreachable' : slow ? 'Database responding slowly' : 'Database reachable';
   const tone = !state.ok ? 'red' : slow ? 'yellow' : 'green';
@@ -304,19 +248,19 @@ function SystemHealthMonitor() {
   return (
     <div className="space-y-4" role="status">
       <div className="flex items-center justify-between text-sm">
-        <span className="text-slate-400">Database round-trip</span>
+        <span className="text-muted-foreground">Database round-trip</span>
         <span className={cn('font-medium', tone === 'green' ? 'text-green-400' : tone === 'yellow' ? 'text-yellow-400' : 'text-red-400')}>
           {state.ms !== null ? `${state.ms} ms` : '—'}
         </span>
       </div>
-      <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+      <div className="pt-4 border-t border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className={cn('w-2 h-2 rounded-full', tone === 'green' ? 'bg-green-500' : tone === 'yellow' ? 'bg-yellow-500' : 'bg-red-500')} />
-          <span className="text-sm text-slate-300">{label}</span>
+          <span className="text-sm text-foreground/85">{label}</span>
         </div>
         <button onClick={check} className="text-[11px] text-cyan-400 hover:text-cyan-300">Re-check</button>
       </div>
-      <p className="text-[11px] text-slate-400">Checked {state.checkedAt.toLocaleTimeString()}. Uptime and error-rate monitoring need an external service (see docs/SECURITY.md).</p>
+      <p className="text-[11px] text-muted-foreground">Checked {state.checkedAt.toLocaleTimeString()}. Uptime and error-rate monitoring need an external service (see docs/SECURITY.md).</p>
     </div>
   );
 }
@@ -381,9 +325,9 @@ function UserGrowthChart() {
     return () => { alive = false; };
   }, []);
 
-  if (!data) return <div className="h-[200px] flex items-center justify-center text-xs text-slate-400">Loading…</div>;
+  if (!data) return <div className="h-[200px] flex items-center justify-center text-xs text-muted-foreground">Loading…</div>;
   const total = data.reduce((n, d) => n + d.new, 0);
-  if (total === 0) return <div className="h-[200px] flex items-center justify-center text-xs text-slate-400">No signups in the last 7 days.</div>;
+  if (total === 0) return <div className="h-[200px] flex items-center justify-center text-xs text-muted-foreground">No signups in the last 7 days.</div>;
 
   return (
     <>
@@ -432,8 +376,8 @@ function TournamentStatusChart() {
     return () => { alive = false; };
   }, []);
 
-  if (!data) return <div className="h-[180px] flex items-center justify-center text-xs text-slate-400">Loading…</div>;
-  if (data.every((d) => d.value === 0)) return <div className="h-[180px] flex items-center justify-center text-xs text-slate-400">No tournaments yet.</div>;
+  if (!data) return <div className="h-[180px] flex items-center justify-center text-xs text-muted-foreground">Loading…</div>;
+  if (data.every((d) => d.value === 0)) return <div className="h-[180px] flex items-center justify-center text-xs text-muted-foreground">No tournaments yet.</div>;
 
   return (
     <>
@@ -487,7 +431,7 @@ export function AdminDashboard() {
   const criticalAlerts = alerts.filter(a => a.severity === 'critical' || a.severity === 'high');
 
   return (
-    <div className="space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -502,7 +446,7 @@ export function AdminDashboard() {
               </Badge>
             )}
           </div>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-muted-foreground text-sm mt-1">
             Welcome back, {profile?.username}. Here's your operations overview.
           </p>
         </div>
@@ -513,7 +457,7 @@ export function AdminDashboard() {
             size="sm"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="border-slate-700 text-slate-300 hover:bg-slate-800"
+            className="border-border text-foreground/85 hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4 mr-2", isRefreshing && "animate-spin")} />
             Refresh
@@ -542,44 +486,33 @@ export function AdminDashboard() {
         <MetricCard
           title="Total Users"
           value={metrics?.users.total || 0}
-          change={12.5}
-          changeLabel="+120 this week"
+          changeLabel={`+${(metrics?.users.new_today ?? 0).toLocaleString()} today`}
           icon={<Users className="w-5 h-5" />}
-          color="cyan"
-          trend="up"
           loading={isLoading}
           onClick={() => navigate('/admin/users')}
         />
         <MetricCard
           title="Live Tournaments"
           value={metrics?.tournaments.live_now || 0}
-          change={8.2}
           changeLabel="Active now"
           icon={<Trophy className="w-5 h-5" />}
-          color="yellow"
-          trend="up"
           loading={isLoading}
           onClick={() => navigate('/admin/tournaments')}
         />
         <MetricCard
           title="Pending Reports"
           value={metrics?.moderation.pending_reports || 0}
-          change={metrics?.moderation.pending_reports ? -5 : 0}
           changeLabel="Needs attention"
+          tone={metrics?.moderation.pending_reports ? 'alert' : undefined}
           icon={<ShieldAlert className="w-5 h-5" />}
-          color="red"
-          trend={metrics?.moderation.pending_reports ? 'down' : 'neutral'}
           loading={isLoading}
           onClick={() => navigate('/admin/moderation')}
         />
         <MetricCard
           title="Active Today"
           value={metrics?.users.active_today || 0}
-          change={15.3}
           changeLabel="Daily active users"
           icon={<Activity className="w-5 h-5" />}
-          color="green"
-          trend="up"
           loading={isLoading}
         />
       </div>
@@ -590,9 +523,9 @@ export function AdminDashboard() {
         <div className="lg:col-span-2 space-y-6">
           {/* Charts Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-cyan-400" />
                   User Growth
                 </CardTitle>
@@ -602,9 +535,9 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                   <PieChart className="w-4 h-4 text-yellow-400" />
                   Tournament Status
                 </CardTitle>
@@ -612,13 +545,13 @@ export function AdminDashboard() {
               <CardContent>
                 <TournamentStatusChart />
                 <div className="flex justify-center gap-4 mt-2 text-xs">
-                  <span className="flex items-center gap-1 text-slate-400">
+                  <span className="flex items-center gap-1 text-muted-foreground">
                     <span className="w-2 h-2 rounded-full bg-green-500" /> Live
                   </span>
-                  <span className="flex items-center gap-1 text-slate-400">
+                  <span className="flex items-center gap-1 text-muted-foreground">
                     <span className="w-2 h-2 rounded-full bg-cyan-500" /> Upcoming
                   </span>
-                  <span className="flex items-center gap-1 text-slate-400">
+                  <span className="flex items-center gap-1 text-muted-foreground">
                     <span className="w-2 h-2 rounded-full bg-yellow-500" /> Pending
                   </span>
                 </div>
@@ -627,13 +560,13 @@ export function AdminDashboard() {
           </div>
 
           {/* Activity Timeline */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-cyan-400" />
                 Recent Activity
               </CardTitle>
-              <Button variant="ghost" size="sm" className="text-xs text-slate-400">
+              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground">
                 View All <ChevronRight className="w-3 h-3 ml-1" />
               </Button>
             </CardHeader>
@@ -646,9 +579,9 @@ export function AdminDashboard() {
         {/* Right Column - 1/3 */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
-              <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                 <Zap className="w-4 h-4 text-yellow-400" />
                 Quick Actions
               </CardTitle>
@@ -659,9 +592,9 @@ export function AdminDashboard() {
           </Card>
 
           {/* System Health */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
-              <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-green-400" />
                 System Health
               </CardTitle>
@@ -672,28 +605,20 @@ export function AdminDashboard() {
           </Card>
 
           {/* Live Stats */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
-              <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-foreground/85 flex items-center gap-2">
                 <Flame className="w-4 h-4 text-orange-400" />
                 Live Activity
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-400">Active Sessions</span>
-                <span className="text-sm font-medium text-white">247</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-400">Matches Today</span>
-                <span className="text-sm font-medium text-white">18</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-400">Posts Today</span>
+                <span className="text-sm text-muted-foreground">Posts Today</span>
                 <span className="text-sm font-medium text-white">{metrics?.community.posts_today || 0}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-400">New Signups</span>
+                <span className="text-sm text-muted-foreground">New Signups</span>
                 <span className="text-sm font-medium text-green-400">+{metrics?.users.new_today || 0}</span>
               </div>
             </CardContent>
