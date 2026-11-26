@@ -98,7 +98,7 @@ export function Clips(): React.ReactElement {
               </div>
             ) : clips.length === 0 ? (
               <div className="gaming-card p-12 text-center">
-                <Play className="w-12 h-12 mx-auto text-white/20 mb-4" />
+                <Play className="w-12 h-12 mx-auto text-white/60 mb-4" />
                 <h3 className="font-orbitron font-bold text-lg mb-2">No clips yet</h3>
                 <p className="text-muted-foreground text-sm mb-4">
                   {activeTab === 'this-week'

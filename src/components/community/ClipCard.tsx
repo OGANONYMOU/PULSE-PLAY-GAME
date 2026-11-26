@@ -203,27 +203,27 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
                 🏆 {clip.tournaments.name}
               </Link>
             )}
-            {fmt(clip.duration_secs) && <span className="ml-auto text-[10px] font-mono text-white/30">{fmt(clip.duration_secs)}</span>}
+            {fmt(clip.duration_secs) && <span className="ml-auto text-[10px] font-mono text-white/60">{fmt(clip.duration_secs)}</span>}
           </div>
 
           {/* Author + title */}
           <div className="flex items-start gap-2.5 mb-3">
             <Avatar className="h-7 w-7 flex-shrink-0">
-              <AvatarImage src={clip.profiles?.avatar_url ?? undefined} />
+              <AvatarImage src={clip.profiles?.avatar_url ?? undefined} alt="" />
               <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-[9px] font-bold">
                 {clip.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm text-white truncate leading-tight">{clip.title}</p>
-              <p className="text-[11px] text-white/35 mt-0.5">
+              <p className="text-[11px] text-white/60 mt-0.5">
                 <a href={`/profile/${clip.profiles?.username}`} className="hover:text-cyan-400 transition-colors">@{clip.profiles?.username ?? '—'}</a>
                 {' · '}{formatDistanceToNow(new Date(clip.created_at), { addSuffix: true })}
               </p>
             </div>
             <div className="relative flex-shrink-0">
               <button onClick={() => setMenuOpen(v => !v)}
-                className="w-7 h-7 rounded-full hover:bg-white/8 flex items-center justify-center text-white/25 hover:text-white/60 transition-all">
+                className="w-7 h-7 rounded-full hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white/60 transition-all">
                 <MoreHorizontal className="w-4 h-4" />
               </button>
               <AnimatePresence>
@@ -250,21 +250,21 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
           <div className="flex items-center gap-1">
             <button onClick={handleLike}
               className={'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs transition-all ' +
-                (liked ? 'text-red-400 bg-red-500/10' : 'text-white/40 hover:text-red-400 hover:bg-white/5')}>
+                (liked ? 'text-red-400 bg-red-500/10' : 'text-white/60 hover:text-red-400 hover:bg-white/5')}>
               <Heart className={'w-3.5 h-3.5 ' + (liked ? 'fill-red-400' : '')} /><span>{likes > 0 ? likes : ''}</span>
             </button>
             <button onClick={() => setShowComments(v => !v)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/40 hover:text-white/70 hover:bg-white/5 transition-all">
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-white/70 hover:bg-white/5 transition-all">
               <MessageSquare className="w-3.5 h-3.5" /><span>{clip.comments_count > 0 ? clip.comments_count : 'Comment'}</span>
             </button>
-            <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/40 hover:text-cyan-400 hover:bg-white/5 transition-all">
+            <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-cyan-400 hover:bg-white/5 transition-all">
               <Repeat2 className="w-3.5 h-3.5" /><span>{clip.reposts_count > 0 ? clip.reposts_count : ''}</span>
             </button>
             <button onClick={() => setShowShare(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/40 hover:text-purple-400 hover:bg-white/5 transition-all">
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-purple-400 hover:bg-white/5 transition-all">
               <Share2 className="w-3.5 h-3.5" /><span>Share</span>
             </button>
-            <div className="ml-auto flex items-center gap-1 text-[10px] text-white/25">
+            <div className="ml-auto flex items-center gap-1 text-[10px] text-white/60">
               <Eye className="w-3 h-3" />{clip.views_count}
             </div>
           </div>

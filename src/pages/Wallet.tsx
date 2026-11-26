@@ -45,11 +45,11 @@ export function Wallet(): React.ReactElement {
             </div>
             <h1 className="font-orbitron text-xl sm:text-2xl font-bold text-white">Wallet</h1>
           </div>
-          <p className="text-white/40 text-xs uppercase tracking-wider mb-1">PulsePoints Balance</p>
+          <p className="text-white/60 text-xs uppercase tracking-wider mb-1">PulsePoints Balance</p>
           <p className="font-orbitron text-4xl sm:text-5xl font-black gradient-text mb-1">
             {loading ? '—' : balance.toLocaleString()} <span className="text-lg font-bold text-white/50">PP</span>
           </p>
-          <p className="text-white/40 text-sm">Use PulsePoints to enter tournaments.</p>
+          <p className="text-white/60 text-sm">Use PulsePoints to enter tournaments.</p>
         </div>
 
         {/* Cash-out is not live yet — say so plainly rather than imply it is. */}
@@ -80,7 +80,7 @@ export function Wallet(): React.ReactElement {
             ) : transactions.length === 0 ? (
               <div className="text-center py-10">
                 <WalletIcon className="w-10 h-10 mx-auto text-white/15 mb-3" />
-                <p className="text-white/40 text-sm">No transactions yet — your entry fees and prize payouts will show up here.</p>
+                <p className="text-white/60 text-sm">No transactions yet — your entry fees and prize payouts will show up here.</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -95,7 +95,7 @@ export function Wallet(): React.ReactElement {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-white capitalize truncate">{txn.type.replace(/_/g, ' ')}</p>
-                        <p className="text-[11px] text-white/40">{formatDistanceToNow(new Date(txn.created_at), { addSuffix: true })} · {txn.status}</p>
+                        <p className="text-[11px] text-white/60">{formatDistanceToNow(new Date(txn.created_at), { addSuffix: true })} · {txn.status}</p>
                       </div>
                       <span className={`text-sm font-bold flex-shrink-0 ${isCredit ? 'text-green-400' : 'text-red-400'}`}>
                         {isCredit ? '+' : ''}{txn.amount.toLocaleString()} PP

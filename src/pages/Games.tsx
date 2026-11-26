@@ -161,9 +161,9 @@ const GameCard = memo(function GameCard(p: { game: Game; index: number }): React
 function EmptyGames(p: { isFiltered: boolean; onClear: () => void }): React.ReactElement {
   return (
     <div className="text-center py-20 col-span-3">
-      <Gamepad2 className="w-16 h-16 mx-auto text-white/20 mb-4" />
+      <Gamepad2 className="w-16 h-16 mx-auto text-white/60 mb-4" />
       <h3 className="font-orbitron text-xl font-bold text-white mb-2">No games found</h3>
-      <p className="text-white/40 text-sm mb-6">
+      <p className="text-white/60 text-sm mb-6">
         {p.isFiltered ? 'Try a different category or search term.' : 'No games have been added yet.'}
       </p>
       {p.isFiltered ? (
@@ -230,7 +230,7 @@ export function Games(): React.ReactElement {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="max-w-4xl mx-auto mb-10">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
             <Input
               placeholder="Search games..."
               value={search}
@@ -287,7 +287,7 @@ export function Games(): React.ReactElement {
               }
             </div>
             {!loading && allGames.length > 0 ? (
-              <p className="text-center text-white/30 text-xs mt-8">
+              <p className="text-center text-white/60 text-xs mt-8">
                 {filtered.length} game{filtered.length !== 1 ? 's' : ''} shown
               </p>
             ) : null}

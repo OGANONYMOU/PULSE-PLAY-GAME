@@ -116,7 +116,7 @@ function OrganizerFormDialog({
           <div>
             <label className="text-xs text-white/50 uppercase tracking-wider block mb-1.5">Slug *</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-sm font-mono">@</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm font-mono">@</span>
               <Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
                 placeholder="lagos-esports" className="pl-7 bg-white/5 border-white/10 font-mono text-sm" required />
             </div>
@@ -256,7 +256,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
             <div className="p-3 rounded-xl bg-cyan-500/8 border border-cyan-500/20 space-y-3">
               <div className="flex items-center gap-2">
                 <Avatar className="w-8 h-8">
-                  <AvatarImage src={foundUser.avatar_url ?? undefined} />
+                  <AvatarImage src={foundUser.avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">{foundUser.username[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span className="font-bold text-sm">{foundUser.username}</span>
@@ -264,7 +264,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Role</label>
+                  <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Role</label>
                   <select value={addRole} onChange={e => setAddRole(e.target.value as typeof addRole)}
                     className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white">
                     {['member','moderator','manager','co_host'].map(r => (
@@ -273,7 +273,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] text-white/40 uppercase tracking-wider block">Permissions</label>
+                  <label className="text-[10px] text-white/60 uppercase tracking-wider block">Permissions</label>
                   {[
                     { key: 'can_host' as const, label: 'Host tournaments' },
                     { key: 'can_manage_staff' as const, label: 'Manage staff' },
@@ -312,15 +312,15 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
             return (
               <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/3 border border-white/8">
                 <Avatar className="w-8 h-8 flex-shrink-0">
-                  <AvatarImage src={m.profile?.avatar_url ?? undefined} />
+                  <AvatarImage src={m.profile?.avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">{uname[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold truncate">{uname}</span>
                     {isOrgOwner && <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 font-bold">Owner</span>}
-                    {isMe && <span className="text-[10px] text-white/30">you</span>}
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[m.role] ?? 'bg-white/5 text-white/40'}`}>
+                    {isMe && <span className="text-[10px] text-white/60">you</span>}
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[m.role] ?? 'bg-white/5 text-white/60'}`}>
                       {m.role.replace('_', ' ')}
                     </span>
                   </div>
@@ -335,7 +335,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                     <button
                       onClick={() => handleTogglePermission(m.id, 'can_host_tournaments', m.can_host_tournaments)}
                       title="Toggle host permission"
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all ${m.can_host_tournaments ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/5 text-white/25 hover:bg-white/10'}`}>
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all ${m.can_host_tournaments ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/5 text-white/60 hover:bg-white/10'}`}>
                       H
                     </button>
                     <button
@@ -369,7 +369,7 @@ function OrganizerCard({
     <div className="gaming-card p-5 group hover:border-cyan-500/20 transition-all">
       <div className="flex items-start gap-4">
         <Avatar className="w-14 h-14 rounded-2xl border-2 border-white/10 flex-shrink-0">
-          <AvatarImage src={organizer.avatar_url ?? undefined} />
+          <AvatarImage src={organizer.avatar_url ?? undefined} alt="" />
           <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl">
             <Building2 className="w-6 h-6 text-white" />
           </AvatarFallback>
@@ -379,7 +379,7 @@ function OrganizerCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="font-orbitron font-bold text-base text-white truncate">{organizer.name}</h3>
-              <p className="text-xs text-white/40 font-mono">@{organizer.slug}</p>
+              <p className="text-xs text-white/60 font-mono">@{organizer.slug}</p>
             </div>
             <Badge variant="outline" className={`text-[10px] shrink-0 ${VERIFIED_CLS[organizer.verified_status]}`}>
               {organizer.verified_status}
@@ -390,7 +390,7 @@ function OrganizerCard({
             <p className="text-xs text-white/50 mt-1.5 line-clamp-2">{organizer.description}</p>
           )}
 
-          <div className="flex items-center gap-3 mt-3 text-xs text-white/40 flex-wrap">
+          <div className="flex items-center gap-3 mt-3 text-xs text-white/60 flex-wrap">
             <span className="flex items-center gap-1"><VisIcon className="w-3 h-3" />{organizer.visibility}</span>
             <span className="flex items-center gap-1"><Trophy className="w-3 h-3 text-yellow-500/70" />{organizer.tournament_count} tournaments</span>
             <span className="flex items-center gap-1"><Users className="w-3 h-3" />{organizer.follower_count} followers</span>
@@ -399,10 +399,10 @@ function OrganizerCard({
           {organizer.owner && (
             <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-white/5">
               <Avatar className="w-4 h-4">
-                <AvatarImage src={organizer.owner.avatar_url ?? undefined} />
+                <AvatarImage src={organizer.owner.avatar_url ?? undefined} alt="" />
                 <AvatarFallback className="bg-white/10 text-[8px]">{organizer.owner.username[0]}</AvatarFallback>
               </Avatar>
-              <span className="text-[10px] text-white/35">Owner: <span className="text-white/55">{organizer.owner.username}</span></span>
+              <span className="text-[10px] text-white/60">Owner: <span className="text-white/55">{organizer.owner.username}</span></span>
               {organizer.my_role && (
                 <span className={`ml-auto text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[organizer.my_role] ?? ''}`}>
                   {organizer.my_role.replace('_', ' ')}
@@ -509,7 +509,7 @@ export function AdminOrganizers() {
             <div className={`p-2 rounded-xl bg-white/5 ${s.color}`}><s.icon className="w-4 h-4" /></div>
             <div>
               <p className="text-xl font-orbitron font-bold text-white">{s.value}</p>
-              <p className="text-xs text-white/40">{s.label}</p>
+              <p className="text-xs text-white/60">{s.label}</p>
             </div>
           </div>
         ))}
@@ -517,7 +517,7 @@ export function AdminOrganizers() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
         <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
           placeholder="Search organizers…" className="pl-10 bg-white/5 border-white/10" />
       </div>

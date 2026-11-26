@@ -29,8 +29,8 @@ function NotifRow({ notif, onRead }: { notif: Notification; onRead: (id: string)
       </div>
       <div className="flex-1 min-w-0">
         <p className={`text-xs font-semibold leading-tight ${notif.is_read ? 'text-white/50' : 'text-white'}`}>{notif.title}</p>
-        {notif.body && <p className="text-[11px] text-white/35 mt-0.5 line-clamp-2">{notif.body}</p>}
-        <p className="text-[10px] text-white/25 mt-1">{formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}</p>
+        {notif.body && <p className="text-[11px] text-white/60 mt-0.5 line-clamp-2">{notif.body}</p>}
+        <p className="text-[10px] text-white/60 mt-1">{formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}</p>
       </div>
       {!notif.is_read && <span className="w-2 h-2 rounded-full bg-cyan-400 flex-shrink-0 mt-2" />}
     </motion.div>
@@ -43,7 +43,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
 
   if (!isAuthenticated) return (
-    <button className="hidden sm:flex relative w-8 h-8 rounded-xl items-center justify-center text-white/35 hover:text-white hover:bg-white/8 transition-all" aria-label="Notifications">
+    <button className="hidden sm:flex relative w-8 h-8 rounded-xl items-center justify-center text-white/60 hover:text-white hover:bg-white/8 transition-all" aria-label="Notifications">
       <Bell className="w-3.5 h-3.5" />
     </button>
   );
@@ -51,7 +51,7 @@ export function NotificationBell() {
   return (
     <div className="relative hidden sm:block">
       <button onClick={() => { setOpen(v => !v); if (!open && unreadCount > 0) markRead(); }}
-        className="relative w-8 h-8 rounded-xl flex items-center justify-center text-white/35 hover:text-white hover:bg-white/8 transition-all"
+        className="relative w-8 h-8 rounded-xl flex items-center justify-center text-white/60 hover:text-white hover:bg-white/8 transition-all"
         aria-label="Notifications">
         <Bell className="w-3.5 h-3.5" />
         {unreadCount > 0 && (
@@ -77,7 +77,7 @@ export function NotificationBell() {
                       <CheckCheck className="w-3 h-3" />Mark all read
                     </button>
                   )}
-                  <button onClick={() => setOpen(false)} className="text-white/30 hover:text-white/60 transition-colors">
+                  <button onClick={() => setOpen(false)} className="text-white/60 hover:text-white/60 transition-colors">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -86,8 +86,8 @@ export function NotificationBell() {
                 {notifications.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center px-4">
                     <Bell className="w-8 h-8 text-white/15 mb-3" />
-                    <p className="text-white/35 text-xs">No notifications yet</p>
-                    <p className="text-white/20 text-[10px] mt-1">Activity will appear here</p>
+                    <p className="text-white/60 text-xs">No notifications yet</p>
+                    <p className="text-white/60 text-[10px] mt-1">Activity will appear here</p>
                   </div>
                 ) : (
                   notifications.map(n => <NotifRow key={n.id} notif={n} onRead={markRead} />)

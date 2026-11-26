@@ -64,7 +64,7 @@ function AdminBadge(p: { show: boolean }): React.ReactElement {
 function PrivateInfo(p: { show: boolean; label: string; value: string | null }): React.ReactElement {
   return p.show && p.value ? (
     <div className="flex items-center gap-2 text-xs text-white/50">
-      <span className="text-white/30">{p.label}:</span><span>{p.value}</span>
+      <span className="text-white/60">{p.label}:</span><span>{p.value}</span>
     </div>
   ) : <span />;
 }
@@ -113,7 +113,7 @@ function BannerUploadBtn(p: { show: boolean; uploading: boolean; onClick: () => 
 }
 function AvatarUploadBtn(p: { show: boolean; uploading: boolean; onClick: () => void }): React.ReactElement {
   return p.show ? (
-    <button onClick={p.onClick} disabled={p.uploading} className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-cyan-500 hover:bg-cyan-400 flex items-center justify-center border-2 border-background transition-all">
+    <button onClick={p.onClick} disabled={p.uploading} aria-label="Change profile photo" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-cyan-500 hover:bg-cyan-400 flex items-center justify-center border-2 border-background transition-all">
       <Camera className="w-3.5 h-3.5 text-white" />
     </button>
   ) : <span />;
@@ -123,7 +123,7 @@ function EditPanel(p: { show: boolean; form: EditForm; saving: boolean; onChange
     <div className="mt-6 p-5 rounded-xl bg-white/5 border border-white/10 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-orbitron font-bold text-sm text-white">Edit Profile</h3>
-        <button onClick={p.onCancel} className="text-white/40 hover:text-white/80"><X className="w-4 h-4" /></button>
+        <button onClick={p.onCancel} className="text-white/60 hover:text-white/80"><X className="w-4 h-4" /></button>
       </div>
       <Separator className="bg-white/10" />
       <div className="grid grid-cols-2 gap-3">
@@ -133,11 +133,11 @@ function EditPanel(p: { show: boolean; form: EditForm; saving: boolean; onChange
       <div>
         <label className="text-xs text-white/50 block mb-1.5">Bio</label>
         <Textarea value={p.form.bio} onChange={(e) => p.onChange({ ...p.form, bio: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm resize-none" rows={3} placeholder="Tell the community about yourself..." maxLength={300} />
-        <span className="text-xs text-white/30 mt-1 block">{p.form.bio.length}/300</span>
+        <span className="text-xs text-white/60 mt-1 block">{p.form.bio.length}/300</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div><label className="text-xs text-white/50 block mb-1.5">Twitter</label>
-          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="username" /></div>
+          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="username" /></div>
         </div>
         <div><label className="text-xs text-white/50 block mb-1.5">Discord</label><Input value={p.form.discord_username} onChange={(e) => p.onChange({ ...p.form, discord_username: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="user#0000" /></div>
       </div>
@@ -154,8 +154,8 @@ function TabPosts(p: { active: boolean; posts: PostItem[]; isOwn: boolean }): Re
   return p.active ? (
     p.posts.length === 0 ? (
       <div className="text-center py-14">
-        <MessageSquare className="w-12 h-12 mx-auto text-white/20 mb-3" />
-        <p className="text-white/40 text-sm">No posts yet.</p>
+        <MessageSquare className="w-12 h-12 mx-auto text-white/60 mb-3" />
+        <p className="text-white/60 text-sm">No posts yet.</p>
         {p.isOwn ? (
           <Button asChild size="sm" className="mt-4 bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
             <Link to="/community">Write your first post</Link>
@@ -171,7 +171,7 @@ function TabPosts(p: { active: boolean; posts: PostItem[]; isOwn: boolean }): Re
               <span className={'text-xs px-2 py-0.5 rounded-full flex-shrink-0 ' + tagClass(post.tag)}>{post.tag}</span>
             </div>
             <p className="text-white/50 text-sm mb-3 line-clamp-2">{post.content}</p>
-            <div className="flex items-center gap-4 text-xs text-white/40">
+            <div className="flex items-center gap-4 text-xs text-white/60">
               <span className="flex items-center gap-1"><Flame className="w-3 h-3 text-orange-400" />{post.likes}</span>
               <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" />{post.comments}</span>
               <span className="ml-auto">{formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}</span>
@@ -210,8 +210,8 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
   );
   if (entries.length === 0) return (
     <div className="text-center py-14">
-      <Trophy className="w-12 h-12 mx-auto text-white/20 mb-3" />
-      <p className="text-white/40 text-sm">No tournament history yet.</p>
+      <Trophy className="w-12 h-12 mx-auto text-white/60 mb-3" />
+      <p className="text-white/60 text-sm">No tournament history yet.</p>
     </div>
   );
   return (
@@ -229,7 +229,7 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
             <span className="text-xl flex-shrink-0">{t.games?.icon ?? '🎮'}</span>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">{t.name}</div>
-              <div className="text-xs text-white/35 flex items-center gap-2">
+              <div className="text-xs text-white/60 flex items-center gap-2">
                 <span>{t.games?.name}</span>
                 <span>·</span>
                 <span>{t.prize_pool}</span>
@@ -237,7 +237,7 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
             </div>
             <div className="text-right flex-shrink-0">
               <div className={`text-xs font-bold capitalize ${statusCls}`}>{e.status.replace('_', ' ')}</div>
-              <div className="text-[10px] text-white/30">{format(new Date(t.date), 'MMM d, yyyy')}</div>
+              <div className="text-[10px] text-white/60">{format(new Date(t.date), 'MMM d, yyyy')}</div>
             </div>
           </Link>
         );
@@ -260,10 +260,10 @@ function TabAchievements(p: { active: boolean; joinedAt: string | null; postCoun
       {items.map((a) => (
         <div key={a.label} className={'p-4 rounded-xl border text-center transition-all ' + (a.unlocked ? 'bg-white/5 border-white/15' : 'bg-white/2 border-white/5 opacity-35')}>
           <div className={'w-10 h-10 rounded-xl bg-gradient-to-br ' + (a.unlocked ? a.color : 'from-white/10 to-white/5') + ' flex items-center justify-center mx-auto mb-2.5'}>
-            <a.icon className={`w-5 h-5 ${a.unlocked ? 'text-white' : 'text-white/20'}`} />
+            <a.icon className={`w-5 h-5 ${a.unlocked ? 'text-white' : 'text-white/60'}`} />
           </div>
           <div className="font-orbitron text-xs font-bold text-white mb-0.5">{a.label}</div>
-          <div className="text-[10px] text-white/40">{a.desc}</div>
+          <div className="text-[10px] text-white/60">{a.desc}</div>
           {a.unlocked && <div className="text-[9px] text-green-400 font-bold mt-1">UNLOCKED</div>}
         </div>
       ))}
@@ -411,7 +411,7 @@ export function Profile(): React.ReactElement {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6">
         <div className="text-center p-10 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
-          <User className="w-16 h-16 mx-auto text-white/40 mb-4" />
+          <User className="w-16 h-16 mx-auto text-white/60 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Player Not Found</h2>
           <p className="text-white/50 text-sm mb-6">This profile does not exist.</p>
           <Button asChild variant="outline" className="border-white/20 text-white hover:bg-white/10"><Link to="/">Back to Home</Link></Button>
@@ -466,7 +466,7 @@ export function Profile(): React.ReactElement {
               {fullName ? <p className="text-white/60 text-sm mb-1">{fullName}</p> : null}
               <PrivateInfo show={isOwnProfile} label="Email" value={profile.email} />
               <PrivateInfo show={isOwnProfile} label="Phone" value={profile.phone} />
-              <div className="flex items-center gap-1.5 text-xs text-white/40 mt-1">
+              <div className="flex items-center gap-1.5 text-xs text-white/60 mt-1">
                 <Calendar className="w-3 h-3" /><span>Joined {joinedDate}</span>
               </div>
               <BioText show={!isEditing} bio={profile.bio} isOwn={isOwnProfile} />
@@ -542,7 +542,7 @@ export function Profile(): React.ReactElement {
             <div key={s.label} className="p-4 rounded-xl bg-white/5 border border-white/10 text-center hover:border-white/20 transition-all">
               <s.icon className={'w-5 h-5 mx-auto mb-1.5 ' + s.color} />
               <div className="font-orbitron text-xl font-bold text-white">{s.value}</div>
-              <div className="text-xs text-white/40 mt-0.5">{s.label}</div>
+              <div className="text-xs text-white/60 mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -550,7 +550,7 @@ export function Profile(): React.ReactElement {
         <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
           <div className="flex border-b border-white/10">
             {tabs.map((tab) => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all flex-1 justify-center min-h-[44px] ' + (activeTab === tab.id ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5' : 'text-white/40 hover:text-white/70 hover:bg-white/5')}>
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all flex-1 justify-center min-h-[44px] ' + (activeTab === tab.id ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5' : 'text-white/60 hover:text-white/70 hover:bg-white/5')}>
                 <tab.icon className="w-4 h-4" /><span className="hidden sm:inline">{tab.label}</span>
               </button>
             ))}

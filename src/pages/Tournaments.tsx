@@ -86,12 +86,12 @@ function Countdown({ to }: { to: string }) {
   const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <div className="flex items-center gap-1 font-orbitron text-sm">
-      {d > 0 && <><span className="text-white font-black">{d}</span><span className="text-white/40 text-xs">d</span><span className="text-white/20 mx-0.5">:</span></>}
-      <span className="text-cyan-400 font-black">{pad(h)}</span><span className="text-white/40 text-xs">h</span>
-      <span className="text-white/20 mx-0.5">:</span>
-      <span className="text-cyan-400 font-black">{pad(m)}</span><span className="text-white/40 text-xs">m</span>
-      <span className="text-white/20 mx-0.5">:</span>
-      <span className="text-purple-400 font-black">{pad(s)}</span><span className="text-white/40 text-xs">s</span>
+      {d > 0 && <><span className="text-white font-black">{d}</span><span className="text-white/60 text-xs">d</span><span className="text-white/60 mx-0.5">:</span></>}
+      <span className="text-cyan-400 font-black">{pad(h)}</span><span className="text-white/60 text-xs">h</span>
+      <span className="text-white/60 mx-0.5">:</span>
+      <span className="text-cyan-400 font-black">{pad(m)}</span><span className="text-white/60 text-xs">m</span>
+      <span className="text-white/60 mx-0.5">:</span>
+      <span className="text-purple-400 font-black">{pad(s)}</span><span className="text-white/60 text-xs">s</span>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function HallOfFame({ completed }: { completed: Tournament[] }) {
                 <span className="text-2xl">{t.games?.icon ?? '🎮'}</span>
                 <div>
                   <p className="text-[10px] text-muted-foreground">{t.games?.name}</p>
-                  <p className="text-xs text-white/30">{format(new Date(t.created_at), 'yyyy')}</p>
+                  <p className="text-xs text-white/60">{format(new Date(t.created_at), 'yyyy')}</p>
                 </div>
               </div>
               <h3 className="font-orbitron font-bold text-sm mb-2 line-clamp-2">{t.name}</h3>
@@ -220,7 +220,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           {t.status === 'upcoming' && !isPast(new Date(t.date)) && (
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className="bg-black/60 backdrop-blur-sm rounded-2xl px-3 py-2 text-center border border-white/10">
-                <p className="text-[9px] text-white/40 uppercase tracking-widest mb-1">Starts In</p>
+                <p className="text-[9px] text-white/60 uppercase tracking-widest mb-1">Starts In</p>
                 <Countdown to={t.date} />
               </div>
             </div>
@@ -284,7 +284,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
               </Button>
             )}
             {t.status === 'completed' && (
-              <Button size="sm" variant="outline" className="flex-1 border-white/10 text-white/40 text-xs h-9 gap-1.5" onClick={onOpen}>
+              <Button size="sm" variant="outline" className="flex-1 border-white/10 text-white/60 text-xs h-9 gap-1.5" onClick={onOpen}>
                 <BarChart2 className="w-3.5 h-3.5" />Results
               </Button>
             )}
@@ -513,13 +513,13 @@ export function Tournaments(): React.ReactElement {
                   <div className="flex items-center gap-2 text-yellow-400">
                     <Trophy className="w-4 h-4" />
                     <span className="font-bold">{heroT.prize_pool}</span>
-                    <span className="text-white/40">prize pool</span>
+                    <span className="text-white/60">prize pool</span>
                   </div>
                   <div className="w-px h-4 bg-white/20 hidden sm:block" />
                   <div className="flex items-center gap-2 text-cyan-400">
                     <Users className="w-4 h-4" />
                     <span className="font-bold">{heroT.current_players}/{heroT.max_players}</span>
-                    <span className="text-white/40">players</span>
+                    <span className="text-white/60">players</span>
                   </div>
                   <div className="w-px h-4 bg-white/20 hidden sm:block" />
                   <div className="flex items-center gap-2 text-purple-300">
@@ -539,8 +539,8 @@ export function Tournaments(): React.ReactElement {
 
                 {heroT.status === 'upcoming' && !isPast(new Date(heroT.date)) && (
                   <div className="mb-7 inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm">
-                    <Clock className="w-4 h-4 text-white/40" />
-                    <span className="text-xs text-white/40 uppercase tracking-wider">Starts In</span>
+                    <Clock className="w-4 h-4 text-white/60" />
+                    <span className="text-xs text-white/60 uppercase tracking-wider">Starts In</span>
                     <Countdown to={heroT.date} />
                   </div>
                 )}
@@ -603,7 +603,7 @@ export function Tournaments(): React.ReactElement {
 
         {/* Scroll cue */}
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.2, repeat: Infinity }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-white/25 pointer-events-none">
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-white/60 pointer-events-none">
           <span className="text-[10px] uppercase tracking-widest">Scroll</span>
           <ChevronDown className="w-4 h-4" />
         </motion.div>
@@ -687,7 +687,7 @@ export function Tournaments(): React.ReactElement {
             ) : filtered.length === 0 ? (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
                 <Trophy className="w-16 h-16 mx-auto text-white/10 mb-4" />
-                <h3 className="font-orbitron text-xl text-white/40 mb-2">No tournaments found</h3>
+                <h3 className="font-orbitron text-xl text-white/60 mb-2">No tournaments found</h3>
                 <p className="text-muted-foreground text-sm mb-6">{search ? `No results for "${search}"` : 'Try a different filter'}</p>
                 <Button onClick={() => { setActiveFilter('all'); setSearch(''); }} variant="outline" size="sm">Clear Filters</Button>
               </motion.div>

@@ -64,8 +64,8 @@ function NotificationPanel({
         {notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center px-4">
             <Bell className="w-8 h-8 text-white/10 mb-3" />
-            <p className="text-sm text-white/40">No notifications yet</p>
-            <p className="text-xs text-white/20 mt-1">You're all caught up!</p>
+            <p className="text-sm text-white/60">No notifications yet</p>
+            <p className="text-xs text-white/60 mt-1">You're all caught up!</p>
           </div>
         ) : (
           notifications.map(n => (
@@ -81,8 +81,8 @@ function NotificationPanel({
                 <p className={`text-xs font-semibold leading-tight ${!n.is_read ? 'text-white' : 'text-white/60'}`}>
                   {n.title}
                 </p>
-                <p className="text-[11px] text-white/40 mt-0.5 leading-snug line-clamp-2">{n.body}</p>
-                <p className="text-[10px] text-white/25 mt-1">
+                <p className="text-[11px] text-white/60 mt-0.5 leading-snug line-clamp-2">{n.body}</p>
+                <p className="text-[10px] text-white/60 mt-1">
                   {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                 </p>
               </div>
@@ -225,9 +225,9 @@ export function Navbar(): React.ReactElement {
                   {/* Avatar dropdown */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 border-cyan-500/50 overflow-hidden hover:border-cyan-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex-shrink-0">
+                      <button aria-label="Account menu" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 border-cyan-500/50 overflow-hidden hover:border-cyan-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex-shrink-0">
                         <Avatar className="h-full w-full">
-                          <AvatarImage src={avatarSrc} alt={profile?.username} />
+                          <AvatarImage src={avatarSrc} alt={profile?.username ?? "Your avatar"} />
                           <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
                             {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                           </AvatarFallback>
@@ -237,14 +237,14 @@ export function Navbar(): React.ReactElement {
                     <DropdownMenuContent className="w-52 sm:w-56 glass border-white/10" align="end" forceMount>
                       <div className="flex items-center gap-3 p-3">
                         <Avatar className="h-9 w-9 flex-shrink-0">
-                          <AvatarImage src={avatarSrc} />
+                          <AvatarImage src={avatarSrc} alt="" />
                           <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs">
                             {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col min-w-0">
                           <p className="text-sm font-bold text-white truncate">{profile?.username}</p>
-                          <p className="text-xs text-white/40 truncate">{profile?.email}</p>
+                          <p className="text-xs text-white/60 truncate">{profile?.email}</p>
                         </div>
                       </div>
                       <DropdownMenuSeparator className="bg-white/10" />
@@ -359,14 +359,14 @@ export function Navbar(): React.ReactElement {
                         {/* User info strip */}
                         <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/4">
                           <Avatar className="h-8 w-8 flex-shrink-0">
-                            <AvatarImage src={avatarSrc} />
+                            <AvatarImage src={avatarSrc} alt="" />
                             <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
                               {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-white truncate">{profile?.username}</p>
-                            <p className="text-[10px] text-white/40 truncate">{profile?.email}</p>
+                            <p className="text-[10px] text-white/60 truncate">{profile?.email}</p>
                           </div>
                         </div>
                         {isAdmin && (

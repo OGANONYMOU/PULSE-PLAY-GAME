@@ -89,10 +89,10 @@ export function SignIn(): React.ReactElement {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Email</label>
+            <label htmlFor="signin-email" className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
+              <Input id="signin-email"
                 type="email" value={email} placeholder="you@example.com"
                 onChange={e => setEmail(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSubmit()}
@@ -101,10 +101,10 @@ export function SignIn(): React.ReactElement {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Password</label>
+            <label htmlFor="signin-password" className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
+              <Input id="signin-password"
                 type={showPw ? 'text' : 'password'} value={password} placeholder="••••••••"
                 onChange={e => setPassword(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSubmit()}

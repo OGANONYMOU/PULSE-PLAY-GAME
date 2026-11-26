@@ -196,7 +196,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
         {/* Flagged Words */}
         {analysis.flagged_words && analysis.flagged_words.length > 0 && (
           <div className="pt-2 border-t border-slate-800">
-            <p className="text-xs text-slate-500 mb-1">Flagged Terms</p>
+            <p className="text-xs text-slate-400 mb-1">Flagged Terms</p>
             <div className="flex flex-wrap gap-1">
               {analysis.flagged_words.map((word, i) => (
                 <Badge key={i} className="text-[10px] bg-red-500/20 text-red-400">
@@ -207,7 +207,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
           </div>
         )}
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           This is an automated assessment. Always review content manually before taking action.
         </p>
       </div>
@@ -304,14 +304,14 @@ function ModerationCaseSheet({
             <h4 className="text-sm font-medium text-white mb-3">Reporter</h4>
             <div className="flex items-center gap-3">
               <Avatar className="w-10 h-10">
-                <AvatarImage src={report.reporter?.avatar_url || ''} />
+                <AvatarImage src={report.reporter?.avatar_url || ''} alt="" />
                 <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
                   {report.reporter?.username?.[0]?.toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>
               <div>
                 <p className="text-sm font-medium text-white">@{report.reporter?.username || 'Unknown'}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   Risk Level: <span className={cn(
                     report.reporter?.risk_level === 'critical' ? 'text-red-400' :
                     report.reporter?.risk_level === 'high' ? 'text-orange-400' :
@@ -330,7 +330,7 @@ function ModerationCaseSheet({
               {report.content_author && (
                 <div className="flex items-center gap-2">
                   <Avatar className="w-6 h-6">
-                    <AvatarImage src={report.content_author.avatar_url || ''} />
+                    <AvatarImage src={report.content_author.avatar_url || ''} alt="" />
                     <AvatarFallback className="text-[10px] bg-slate-700">
                       {report.content_author.username[0]?.toUpperCase()}
                     </AvatarFallback>
@@ -345,7 +345,7 @@ function ModerationCaseSheet({
                 <p className="text-sm text-slate-300 whitespace-pre-wrap">{report.content_preview}</p>
               </div>
             ) : (
-              <p className="text-sm text-slate-500 italic">Content preview not available</p>
+              <p className="text-sm text-slate-400 italic">Content preview not available</p>
             )}
 
             <div className="flex gap-2 mt-3">
@@ -453,7 +453,7 @@ function ModerationCaseSheet({
                 Resolution
               </h4>
               <p className="text-sm text-slate-300">{report.resolution.reason}</p>
-              <p className="text-xs text-slate-500 mt-2">
+              <p className="text-xs text-slate-400 mt-2">
                 Resolved by {report.resolution.moderator_name} • {' '}
                 {formatDistanceToNow(new Date(report.resolution.created_at), { addSuffix: true })}
               </p>
@@ -849,7 +849,7 @@ export function AdminModeration(): React.ReactElement {
               <Icon className={cn("w-4 h-4", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-slate-500">{label}</p>
+                <p className="text-[10px] text-slate-400">{label}</p>
               </div>
             </CardContent>
           </Card>
@@ -884,7 +884,7 @@ export function AdminModeration(): React.ReactElement {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input
           placeholder="Search reports by reporter, content author, or description..."
           value={searchQuery}
@@ -898,7 +898,7 @@ export function AdminModeration(): React.ReactElement {
         <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500 uppercase tracking-wider">Content Type</label>
+              <label className="text-xs text-slate-400 uppercase tracking-wider">Content Type</label>
               <Select
                 value={filters.contentType}
                 onValueChange={(v) => setFilters({ ...filters, contentType: v as ContentType | 'all' })}
@@ -918,7 +918,7 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-500 uppercase tracking-wider">Reason</label>
+              <label className="text-xs text-slate-400 uppercase tracking-wider">Reason</label>
               <Select
                 value={filters.reason}
                 onValueChange={(v) => setFilters({ ...filters, reason: v as ReportReason | 'all' })}
@@ -936,7 +936,7 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-500 uppercase tracking-wider">Priority</label>
+              <label className="text-xs text-slate-400 uppercase tracking-wider">Priority</label>
               <Select
                 value={filters.priority}
                 onValueChange={(v) => setFilters({ ...filters, priority: v as ReportPriority | 'all' })}
@@ -955,7 +955,7 @@ export function AdminModeration(): React.ReactElement {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-500 uppercase tracking-wider">AI Assisted</label>
+              <label className="text-xs text-slate-400 uppercase tracking-wider">AI Assisted</label>
               <Select
                 value={filters.aiAssisted === null ? 'all' : filters.aiAssisted ? 'yes' : 'no'}
                 onValueChange={(v) => setFilters({
@@ -988,7 +988,7 @@ export function AdminModeration(): React.ReactElement {
         <div className="text-center py-12">
           <ShieldCheck className="w-16 h-16 mx-auto mb-4 text-slate-700" />
           <h3 className="text-lg font-medium text-white mb-2">No reports found</h3>
-          <p className="text-slate-500">All caught up! Check back later.</p>
+          <p className="text-slate-400">All caught up! Check back later.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1057,7 +1057,7 @@ export function AdminModeration(): React.ReactElement {
                             {report.content_author && ` · Target: @${report.content_author.username}`}
                           </p>
                           {report.description && (
-                            <p className="text-xs text-slate-500 truncate mt-0.5">
+                            <p className="text-xs text-slate-400 truncate mt-0.5">
                               {report.description}
                             </p>
                           )}
@@ -1068,12 +1068,12 @@ export function AdminModeration(): React.ReactElement {
                           <Badge className={cn("border text-[10px]", STATUS_COLORS[report.status])}>
                             {report.status.replace('_', ' ')}
                           </Badge>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-slate-400">
                             {formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}
                           </span>
                         </div>
 
-                        <ChevronRight className="w-5 h-5 text-slate-500" />
+                        <ChevronRight className="w-5 h-5 text-slate-400" />
                       </div>
                     </CardContent>
                   </Card>

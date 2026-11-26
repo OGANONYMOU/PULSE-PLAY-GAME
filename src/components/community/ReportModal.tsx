@@ -52,10 +52,10 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
             <AlertTriangle className="w-4 h-4 text-red-400" />
             <h2 className="font-orbitron font-bold text-sm text-white">Report {contentType}</h2>
           </div>
-          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5 space-y-4">
-          <p className="text-xs text-white/40">Why are you reporting this {contentType}?</p>
+          <p className="text-xs text-white/60">Why are you reporting this {contentType}?</p>
           <div className="space-y-1.5">
             {REASONS.map(r => (
               <button key={r.value} onClick={() => setReason(r.value)}

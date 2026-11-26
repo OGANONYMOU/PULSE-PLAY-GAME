@@ -407,7 +407,7 @@ export function AdminPermissions(): React.ReactElement {
                 <Icon className={cn("w-5 h-5", config.color)} />
                 <div>
                   <p className="text-lg font-bold text-white">{count}</p>
-                  <p className="text-[10px] text-slate-500">{config.label}</p>
+                  <p className="text-[10px] text-slate-400">{config.label}</p>
                 </div>
               </CardContent>
             </Card>
@@ -434,7 +434,7 @@ export function AdminPermissions(): React.ReactElement {
 
         <TabsContent value="users" className="space-y-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               placeholder="Search users by username or email..."
               value={searchQuery}
@@ -477,7 +477,7 @@ export function AdminPermissions(): React.ReactElement {
                             aria-label={`Select ${u.username}`}
                           />
                           <Avatar className="w-10 h-10">
-                            <AvatarImage src={u.avatar_url || ''} />
+                            <AvatarImage src={u.avatar_url || ''} alt="" />
                             <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
                               {u.username[0]?.toUpperCase()}
                             </AvatarFallback>
@@ -487,7 +487,7 @@ export function AdminPermissions(): React.ReactElement {
                               <h3 className="font-medium text-white">@{u.username}</h3>
                               <RoleBadge role={u.role} />
                             </div>
-                            <p className="text-xs text-slate-500">{u.email}</p>
+                            <p className="text-xs text-slate-400">{u.email}</p>
                           </div>
                           <Button
                             size="sm"
@@ -632,7 +632,7 @@ export function AdminPermissions(): React.ReactElement {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 {ROLE_CONFIG[tempRole].description}
               </p>
             </div>
@@ -694,7 +694,7 @@ export function AdminPermissions(): React.ReactElement {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-500">{ROLE_CONFIG[bulkRole].description}</p>
+              <p className="text-xs text-slate-400">{ROLE_CONFIG[bulkRole].description}</p>
             </div>
           </div>
           <DialogFooter>

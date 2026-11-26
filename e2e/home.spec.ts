@@ -20,5 +20,5 @@ test('can navigate to games page', async ({ page }) => {
   await expect(page).toHaveURL(/.*\/games/);
   
   // Verify the page title/header
-  await expect(page.locator('h1')).toContainText(/Trending Mobile Games/i);
+  await expect(page.getByRole('heading', { name: /Trending Mobile Games/i })).toBeVisible();
 });

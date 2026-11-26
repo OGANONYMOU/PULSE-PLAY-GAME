@@ -135,25 +135,25 @@ export function Register(): React.ReactElement {
           {/* Name row */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">First Name *</label>
+              <label htmlFor="reg-first" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">First Name *</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <Input value={form.first_name} onChange={set('first_name')} placeholder="John" className="pl-9 h-9" />
+                <Input id="reg-first" value={form.first_name} onChange={set('first_name')} placeholder="John" className="pl-9 h-9" />
               </div>
               {err('first_name')}
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Last Name</label>
-              <Input value={form.last_name} onChange={set('last_name')} placeholder="Doe" className="h-9" />
+              <label htmlFor="reg-last" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Last Name</label>
+              <Input id="reg-last" value={form.last_name} onChange={set('last_name')} placeholder="Doe" className="h-9" />
             </div>
           </div>
 
           {/* Username */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Gaming Username *</label>
+            <label htmlFor="reg-username" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Gaming Username *</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
-              <Input value={form.username} onChange={set('username')} placeholder="xX_Legend_Xx"
+              <Input id="reg-username" value={form.username} onChange={set('username')} placeholder="xX_Legend_Xx"
                 className="pl-8 h-9" autoComplete="username" />
             </div>
             {err('username')}
@@ -161,10 +161,10 @@ export function Register(): React.ReactElement {
 
           {/* Email */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Email *</label>
+            <label htmlFor="reg-email" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Email *</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input type="email" value={form.email} onChange={set('email')} placeholder="you@example.com"
+              <Input id="reg-email" type="email" value={form.email} onChange={set('email')} placeholder="you@example.com"
                 className="pl-9 h-9" autoComplete="email" />
             </div>
             {err('email')}
@@ -172,20 +172,20 @@ export function Register(): React.ReactElement {
 
           {/* Phone */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Phone (optional)</label>
+            <label htmlFor="reg-phone" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Phone (optional)</label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input type="tel" value={form.phone} onChange={set('phone')} placeholder="+234 8012345678"
+              <Input id="reg-phone" type="tel" value={form.phone} onChange={set('phone')} placeholder="+234 8012345678"
                 className="pl-9 h-9" autoComplete="tel" />
             </div>
           </div>
 
           {/* Password */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Password *</label>
+            <label htmlFor="reg-password" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Password *</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input type={showPw ? 'text' : 'password'} value={form.password} onChange={set('password')}
+              <Input id="reg-password" type={showPw ? 'text' : 'password'} value={form.password} onChange={set('password')}
                 placeholder="Min. 8 characters" className="pl-9 pr-9 h-9" autoComplete="new-password" />
               <button type="button" onClick={() => setShowPw(p => !p)}
                 aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}
@@ -209,10 +209,10 @@ export function Register(): React.ReactElement {
 
           {/* Confirm Password */}
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Confirm Password *</label>
+            <label htmlFor="reg-confirm" className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Confirm Password *</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input type={showPw ? 'text' : 'password'} value={form.confirm_password} onChange={set('confirm_password')}
+              <Input id="reg-confirm" type={showPw ? 'text' : 'password'} value={form.confirm_password} onChange={set('confirm_password')}
                 placeholder="Re-enter password" className="pl-9 h-9" autoComplete="new-password" />
             </div>
             {err('confirm_password')}

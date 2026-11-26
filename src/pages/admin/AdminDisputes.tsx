@@ -44,17 +44,17 @@ const STATE_META: Record<DisputeState, { label: string; icon: React.ElementType;
   open            : { label: 'Open',             icon: AlertTriangle, color: 'text-red-400',    bg: 'bg-red-500/12 border-red-500/25'    },
   needs_more_info : { label: 'Needs More Info',  icon: Info,          color: 'text-yellow-400', bg: 'bg-yellow-500/12 border-yellow-500/25' },
   resolved        : { label: 'Resolved',         icon: CheckCircle,   color: 'text-green-400',  bg: 'bg-green-500/12 border-green-500/25' },
-  canceled        : { label: 'Canceled',         icon: XCircle,       color: 'text-white/30',   bg: 'bg-white/5 border-white/10'         },
+  canceled        : { label: 'Canceled',         icon: XCircle,       color: 'text-white/60',   bg: 'bg-white/5 border-white/10'         },
 };
 
 // ── SLA helper ─────────────────────────────────────────────────────────────
 function slaColor(due: string | null): string {
-  if (!due) return 'text-white/30';
+  if (!due) return 'text-white/60';
   const hrs = (new Date(due).getTime() - Date.now()) / 3_600_000;
   if (hrs < 0)  return 'text-red-500';
   if (hrs < 4)  return 'text-red-400';
   if (hrs < 24) return 'text-yellow-400';
-  return 'text-white/40';
+  return 'text-white/60';
 }
 
 // ── Resolve / update modal ─────────────────────────────────────────────────
@@ -105,7 +105,7 @@ function ResolveModal(p: {
           <h2 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
             <Shield className="w-4 h-4 text-red-400" />Adjudicate Dispute
           </h2>
-          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4">
           {/* Match info */}
@@ -113,7 +113,7 @@ function ResolveModal(p: {
             <p className="text-white/60 mb-1">
               {p.dispute.match?.tournaments?.games?.icon} {p.dispute.match?.tournaments?.name ?? '—'} — Round {p.dispute.match?.round}
             </p>
-            <p className="text-white/35 text-xs">{p.dispute.reason}</p>
+            <p className="text-white/60 text-xs">{p.dispute.reason}</p>
           </div>
 
           {/* New state */}
@@ -123,7 +123,7 @@ function ResolveModal(p: {
               {(['needs_more_info','resolved','canceled','open'] as DisputeState[]).map(s => (
                 <button key={s} onClick={() => setNewState(s)}
                   className={'px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all ' +
-                    (newState === s ? STATE_META[s].bg + ' ' + STATE_META[s].color : 'border-white/10 text-white/35 hover:border-white/20')}>
+                    (newState === s ? STATE_META[s].bg + ' ' + STATE_META[s].color : 'border-white/10 text-white/60 hover:border-white/20')}>
                   {STATE_META[s].label}
                 </button>
               ))}
@@ -197,10 +197,10 @@ function DisputeDrawer(p: {
           </div>
           <div>
             <p className={'font-orbitron font-bold text-sm ' + meta.color}>{meta.label}</p>
-            <p className="text-[10px] text-white/35">{p.dispute.match?.tournaments?.name ?? '—'}</p>
+            <p className="text-[10px] text-white/60">{p.dispute.match?.tournaments?.name ?? '—'}</p>
           </div>
         </div>
-        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/35 hover:text-white">
+        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -208,7 +208,7 @@ function DisputeDrawer(p: {
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         {/* Reason */}
         <div>
-          <p className="text-[11px] text-white/30 uppercase tracking-wider font-mono mb-2">Dispute Reason</p>
+          <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">Dispute Reason</p>
           <div className="p-3.5 rounded-xl bg-white/4 border border-white/8">
             <p className="text-sm text-white/80">{p.dispute.reason}</p>
           </div>
@@ -221,7 +221,7 @@ function DisputeDrawer(p: {
           </div>
           <div>
             <p className="text-white/70 text-xs font-semibold">{p.dispute.opened_by_profile?.username ?? 'Unknown'}</p>
-            <p className="text-white/30 text-[10px]">Opened dispute</p>
+            <p className="text-white/60 text-[10px]">Opened dispute</p>
           </div>
           {p.dispute.due_by && (
             <div className="ml-auto text-right">
@@ -235,11 +235,11 @@ function DisputeDrawer(p: {
         {/* Resolution */}
         {p.dispute.resolution && (
           <div>
-            <p className="text-[11px] text-white/30 uppercase tracking-wider font-mono mb-2">Resolution</p>
+            <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">Resolution</p>
             <div className="p-3.5 rounded-xl bg-green-500/8 border border-green-500/20">
               <p className="text-sm text-green-300/80">{p.dispute.resolution}</p>
               {p.dispute.resolved_by_profile && (
-                <p className="text-[10px] text-white/30 mt-2">
+                <p className="text-[10px] text-white/60 mt-2">
                   by {p.dispute.resolved_by_profile.username} · {p.dispute.resolved_at ? new Date(p.dispute.resolved_at).toLocaleString() : ''}
                 </p>
               )}
@@ -250,7 +250,7 @@ function DisputeDrawer(p: {
         {/* Notes */}
         {p.dispute.notes && (
           <div>
-            <p className="text-[11px] text-white/30 uppercase tracking-wider font-mono mb-2">Admin Notes</p>
+            <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">Admin Notes</p>
             <div className="p-3 rounded-xl bg-white/4 border border-white/8">
               <p className="text-xs text-white/50">{p.dispute.notes}</p>
             </div>
@@ -259,7 +259,7 @@ function DisputeDrawer(p: {
 
         {/* Evidence */}
         <div>
-          <p className="text-[11px] text-white/30 uppercase tracking-wider font-mono mb-2">
+          <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">
             Evidence ({evidence.length})
           </p>
           {loadingEv ? (
@@ -267,7 +267,7 @@ function DisputeDrawer(p: {
           ) : evidence.length === 0 ? (
             <div className="p-4 rounded-xl border border-white/8 text-center">
               <FileText className="w-6 h-6 mx-auto text-white/15 mb-2" />
-              <p className="text-xs text-white/30">No evidence submitted yet</p>
+              <p className="text-xs text-white/60">No evidence submitted yet</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -275,10 +275,10 @@ function DisputeDrawer(p: {
                 <div key={ev.id} className="p-3 rounded-xl bg-white/4 border border-white/8">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-semibold text-white/70 capitalize">{ev.kind}</span>
-                    <span className="text-[10px] text-white/30">{ev.user?.username ?? '—'}</span>
+                    <span className="text-[10px] text-white/60">{ev.user?.username ?? '—'}</span>
                   </div>
-                  <p className="text-[10px] font-mono text-white/30 truncate">SHA256: {ev.sha256}</p>
-                  {ev.phash && <p className="text-[10px] font-mono text-white/25 truncate">pHash: {ev.phash}</p>}
+                  <p className="text-[10px] font-mono text-white/60 truncate">SHA256: {ev.sha256}</p>
+                  {ev.phash && <p className="text-[10px] font-mono text-white/60 truncate">pHash: {ev.phash}</p>}
                 </div>
               ))}
             </div>
@@ -347,17 +347,17 @@ export function AdminDisputes(): React.ReactElement {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Disputes</h1>
-          <p className="text-white/35 text-sm">
+          <p className="text-white/60 text-sm">
             {counts['open'] ?? 0} open · {counts['needs_more_info'] ?? 0} pending info · {counts['resolved'] ?? 0} resolved
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
               className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/25 text-sm w-44" />
           </div>
-          <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/40 hover:text-white h-9 w-9 p-0">
+          <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/60 hover:text-white h-9 w-9 p-0">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </Button>
         </div>
@@ -370,7 +370,7 @@ export function AdminDisputes(): React.ReactElement {
             className={'px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ' +
               (stateFilter === s
                 ? (s === 'all' ? 'bg-white/15 border-white/20 text-white' : STATE_META[s as DisputeState].bg + ' ' + STATE_META[s as DisputeState].color)
-                : 'border-white/8 text-white/35 hover:border-white/15 hover:text-white/60')}>
+                : 'border-white/8 text-white/60 hover:border-white/15 hover:text-white/60')}>
             {s === 'all' ? `All (${counts.all})` : `${STATE_META[s as DisputeState].label} (${counts[s] ?? 0})`}
           </button>
         ))}
@@ -382,7 +382,7 @@ export function AdminDisputes(): React.ReactElement {
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
           <MessageSquare className="w-12 h-12 mx-auto text-white/15 mb-4" />
-          <p className="text-white/35 text-sm">{search ? 'No disputes match your search.' : 'No disputes yet — great sign!'}</p>
+          <p className="text-white/60 text-sm">{search ? 'No disputes match your search.' : 'No disputes yet — great sign!'}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -403,12 +403,12 @@ export function AdminDisputes(): React.ReactElement {
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="font-semibold text-sm text-white truncate">
                       {d.match?.tournaments?.games?.icon} {d.match?.tournaments?.name ?? '—'}
-                      <span className="text-white/35 ml-1.5 font-normal text-xs">Round {d.match?.round}</span>
+                      <span className="text-white/60 ml-1.5 font-normal text-xs">Round {d.match?.round}</span>
                     </span>
                     {isUrgent && <span className="text-[10px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded-full font-bold">URGENT</span>}
                   </div>
-                  <p className="text-xs text-white/45 truncate mb-1">{d.reason}</p>
-                  <div className="flex items-center gap-3 text-[11px] text-white/30">
+                  <p className="text-xs text-white/60 truncate mb-1">{d.reason}</p>
+                  <div className="flex items-center gap-3 text-[11px] text-white/60">
                     <span className={'font-medium ' + meta.color}>{meta.label}</span>
                     <span>by {d.opened_by_profile?.username ?? '—'}</span>
                     {d.due_by && <span className={slaColor(d.due_by)}>Due {new Date(d.due_by).toLocaleDateString()}</span>}
@@ -421,7 +421,7 @@ export function AdminDisputes(): React.ReactElement {
                       Adjudicate
                     </button>
                   )}
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-white/60 group-hover:text-white/50 transition-colors" />
                 </div>
               </motion.div>
             );

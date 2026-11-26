@@ -29,6 +29,8 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   isLoading: boolean;
+  /** True while a signed-in user's profile (role, ban state) has not been resolved yet. */
+  isProfileLoading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -55,6 +57,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileResolved, setProfileResolved] = useState(false);
   // isLoading only tracks whether we know the *auth state* yet — NOT profile loading.
   const [isLoading, setIsLoading] = useState(true);
   // Guard against double-fetch: init() and onAuthStateChange both fire on mount.
@@ -84,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return null;
     } finally {
       fetchingProfile.current = false;
+      setProfileResolved(true);
     }
   }, []);
 
@@ -141,6 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setUser(null);
         setProfile(null);
+        setProfileResolved(false);
       }
       if (mounted) setIsLoading(false);
     });
@@ -226,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       profile,
       isLoading,
+      isProfileLoading: !!user && !profileResolved,
       isAuthenticated: !!user,
       isAdmin: profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN' || profile?.role === 'MODERATOR',
   isBanned: profile?.is_banned ?? false,

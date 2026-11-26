@@ -85,7 +85,7 @@ function PlayerSlot({
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/3">
         <div className="w-6 h-6 rounded-full bg-white/8 flex-shrink-0" />
-        <span className="text-[11px] text-white/25 italic font-medium">BYE</span>
+        <span className="text-[11px] text-white/60 italic font-medium">BYE</span>
       </div>
     );
   }
@@ -94,7 +94,7 @@ function PlayerSlot({
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/3">
         <div className="w-6 h-6 rounded-full border border-dashed border-white/15 flex-shrink-0" />
-        <span className="text-[11px] text-white/30 italic">TBD</span>
+        <span className="text-[11px] text-white/60 italic">TBD</span>
       </div>
     );
   }
@@ -106,7 +106,7 @@ function PlayerSlot({
         : 'bg-white/3 border border-transparent'
     } ${isMyPlayer ? 'ring-1 ring-cyan-500/40' : ''}`}>
       <Avatar className="w-6 h-6 flex-shrink-0">
-        <AvatarImage src={player.avatar_url ?? undefined} />
+        <AvatarImage src={player.avatar_url ?? undefined} alt="" />
         <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white font-bold text-[9px]">
           {player.username[0]?.toUpperCase()}
         </AvatarFallback>
@@ -166,7 +166,7 @@ function CopaBracketMatchCard({
     >
       {/* Match number tag */}
       {match.match_number !== null && (
-        <span className="absolute top-1.5 left-2 text-[9px] font-mono text-white/20">
+        <span className="absolute top-1.5 left-2 text-[9px] font-mono text-white/60">
           #{match.match_number}
         </span>
       )}
@@ -182,7 +182,7 @@ function CopaBracketMatchCard({
       {/* Divider with VS */}
       <div className="flex items-center gap-1.5 px-3">
         <div className="flex-1 h-px bg-white/8" />
-        <span className="text-[8px] font-mono text-white/20">VS</span>
+        <span className="text-[8px] font-mono text-white/60">VS</span>
         <div className="flex-1 h-px bg-white/8" />
       </div>
 
@@ -286,7 +286,7 @@ function RoundHeader({
       }`}>
         {name}
       </p>
-      <p className="text-[10px] text-white/30 mt-0.5">
+      <p className="text-[10px] text-white/60 mt-0.5">
         {round.completed_matches}/{round.total_matches} matches
         {isActive && <span className="ml-1.5 text-cyan-400 animate-pulse">● Live</span>}
         {isDone && <span className="ml-1.5 text-green-400">✓</span>}
@@ -307,8 +307,8 @@ function BracketEmpty() {
         </div>
       </div>
       <div className="text-center">
-        <p className="text-white/35 text-sm font-semibold">Bracket not generated yet</p>
-        <p className="text-white/20 text-xs mt-1">Waiting for check-in phase to complete</p>
+        <p className="text-white/60 text-sm font-semibold">Bracket not generated yet</p>
+        <p className="text-white/60 text-xs mt-1">Waiting for check-in phase to complete</p>
       </div>
     </div>
   );
@@ -346,15 +346,15 @@ export function FootballBracket({ rounds, matches, myId, onOpenMatch }: Football
       <div className="flex items-center gap-4 mb-6 flex-wrap">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-green-500/20 border border-green-500/30" />
-          <span className="text-[10px] text-white/40">Winner / Advancing</span>
+          <span className="text-[10px] text-white/60">Winner / Advancing</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-cyan-500/20 border border-cyan-500/50" />
-          <span className="text-[10px] text-white/40">Live match</span>
+          <span className="text-[10px] text-white/60">Live match</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Shield className="w-3 h-3 text-white/20" />
-          <span className="text-[10px] text-white/40">Your match highlighted with ring</span>
+          <Shield className="w-3 h-3 text-white/60" />
+          <span className="text-[10px] text-white/60">Your match highlighted with ring</span>
         </div>
       </div>
 

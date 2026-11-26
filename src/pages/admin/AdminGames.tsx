@@ -115,7 +115,7 @@ function StatCard({ title, value, change, icon: Icon, color }: {
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-500 mb-1">{title}</p>
+            <p className="text-xs text-slate-400 mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -172,7 +172,7 @@ function GameCard({ game, onEdit, onDelete, index }: {
             </Badge>
           </div>
 
-          <p className="text-xs text-slate-500 truncate">{game.description || 'No description'}</p>
+          <p className="text-xs text-slate-400 truncate">{game.description || 'No description'}</p>
 
           <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
             <span className="flex items-center gap-1">
@@ -209,7 +209,7 @@ function GameCard({ game, onEdit, onDelete, index }: {
       {/* Progress bar for popularity */}
       {game.popularity_score > 0 && (
         <div className="px-4 pb-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
             <span>Popularity</span>
             <span>{game.popularity_score}%</span>
           </div>
@@ -295,7 +295,7 @@ function GameModal({ game, onClose, onSaved }: {
         <div className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Game Name</label>
+              <label className="text-xs text-slate-400">Game Name</label>
               <Input
                 value={form.name}
                 onChange={(e) => updateField('name', e.target.value)}
@@ -304,7 +304,7 @@ function GameModal({ game, onClose, onSaved }: {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Icon</label>
+              <label className="text-xs text-slate-400">Icon</label>
               <Input
                 value={form.icon}
                 onChange={(e) => updateField('icon', e.target.value)}
@@ -316,7 +316,7 @@ function GameModal({ game, onClose, onSaved }: {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-slate-500">Logo URL</label>
+            <label className="text-xs text-slate-400">Logo URL</label>
             <Input
               value={form.image_url || ''}
               onChange={(e) => updateField('image_url', e.target.value || null)}
@@ -329,7 +329,7 @@ function GameModal({ game, onClose, onSaved }: {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-slate-500">Description</label>
+            <label className="text-xs text-slate-400">Description</label>
             <textarea
               value={form.description}
               onChange={(e) => updateField('description', e.target.value)}
@@ -341,7 +341,7 @@ function GameModal({ game, onClose, onSaved }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Category</label>
+              <label className="text-xs text-slate-400">Category</label>
               <Select value={form.category} onValueChange={(v) => updateField('category', v as GameCategory)}>
                 <SelectTrigger className="bg-slate-900 border-slate-800">
                   <SelectValue />
@@ -357,7 +357,7 @@ function GameModal({ game, onClose, onSaved }: {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Status</label>
+              <label className="text-xs text-slate-400">Status</label>
               <Select value={form.status} onValueChange={(v) => updateField('status', v as Game['status'])}>
                 <SelectTrigger className="bg-slate-900 border-slate-800">
                   <SelectValue />
@@ -373,7 +373,7 @@ function GameModal({ game, onClose, onSaved }: {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Players</label>
+              <label className="text-xs text-slate-400">Players</label>
               <Input
                 type="number"
                 value={form.player_count}
@@ -383,7 +383,7 @@ function GameModal({ game, onClose, onSaved }: {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Tournaments</label>
+              <label className="text-xs text-slate-400">Tournaments</label>
               <Input
                 type="number"
                 value={form.tournament_count}
@@ -393,7 +393,7 @@ function GameModal({ game, onClose, onSaved }: {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Popularity %</label>
+              <label className="text-xs text-slate-400">Popularity %</label>
               <Input
                 type="number"
                 value={form.popularity_score}
@@ -407,7 +407,7 @@ function GameModal({ game, onClose, onSaved }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Badge</label>
+              <label className="text-xs text-slate-400">Badge</label>
               <Input
                 value={form.badge || ''}
                 onChange={(e) => updateField('badge', e.target.value || null)}
@@ -422,7 +422,7 @@ function GameModal({ game, onClose, onSaved }: {
               />
               <div>
                 <p className="text-sm font-medium text-white">Featured</p>
-                <p className="text-xs text-slate-500">Show in featured banner</p>
+                <p className="text-xs text-slate-400">Show in featured banner</p>
               </div>
             </div>
           </div>
@@ -698,7 +698,7 @@ export function AdminGames(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             placeholder="Search games by name or description..."
             value={searchQuery}
@@ -754,7 +754,7 @@ export function AdminGames(): React.ReactElement {
             <div className="text-center py-12">
               <Gamepad2 className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No games found</h3>
-              <p className="text-slate-500">Try adjusting your filters</p>
+              <p className="text-slate-400">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -795,7 +795,7 @@ export function AdminGames(): React.ReactElement {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{game.name}</p>
-                    <p className="text-xs text-slate-500">{game.player_count.toLocaleString()} players</p>
+                    <p className="text-xs text-slate-400">{game.player_count.toLocaleString()} players</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-cyan-400">{game.popularity_score}%</p>

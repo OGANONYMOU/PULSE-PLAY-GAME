@@ -81,7 +81,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
             <p className="text-xs font-bold text-white">
               Session {code.session_number} · Game {code.game_number}
             </p>
-            {code.note && <p className="text-[10px] text-white/35">{code.note}</p>}
+            {code.note && <p className="text-[10px] text-white/60">{code.note}</p>}
           </div>
         </div>
         {code.opens_at
@@ -94,7 +94,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
         <div className="grid grid-cols-2 gap-2">
           <div className="p-2.5 rounded-xl bg-black/30 border border-white/8 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[9px] text-white/35 uppercase tracking-wider mb-0.5">Room ID</p>
+              <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Room ID</p>
               <p className="font-mono text-sm text-white font-bold truncate">{code.room_id}</p>
             </div>
             <button onClick={() => copy(code.room_id, 'Room ID')}
@@ -104,7 +104,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
           </div>
           <div className="p-2.5 rounded-xl bg-black/30 border border-white/8 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[9px] text-white/35 uppercase tracking-wider mb-0.5">Password</p>
+              <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Password</p>
               <p className="font-mono text-sm text-white font-bold truncate">
                 {showPass ? code.room_password : '••••••'}
               </p>
@@ -199,7 +199,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-orbitron font-bold text-sm text-white">Room Codes</h3>
-          <p className="text-[10px] text-white/35 mt-0.5">
+          <p className="text-[10px] text-white/60 mt-0.5">
             {canManage ? 'Publish room ID + password per game. Participants see them automatically.' : 'Room IDs and passwords for each game session.'}
           </p>
         </div>
@@ -221,37 +221,37 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Session #</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Session #</label>
                 <div className="relative">
                   <select value={form.session} onChange={e => setForm(p => ({ ...p, session: parseInt(e.target.value) }))} className={selectCls}>
                     {Array.from({ length: maxSessions }, (_, i) => i + 1).map(n => (
                       <option key={n} value={n}>Session {n}</option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-white/60 pointer-events-none" />
                 </div>
               </div>
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Game #</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Game #</label>
                 <div className="relative">
                   <select value={form.game} onChange={e => setForm(p => ({ ...p, game: parseInt(e.target.value) }))} className={selectCls}>
                     {Array.from({ length: gamesPerSession }, (_, i) => i + 1).map(n => (
                       <option key={n} value={n}>Game {n}</option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-white/60 pointer-events-none" />
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Room ID *</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Room ID *</label>
                 <input value={form.room_id} onChange={e => setForm(p => ({ ...p, room_id: e.target.value }))}
                   placeholder="e.g. PULSE2024" className={inputCls} />
               </div>
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Password *</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Password *</label>
                 <input value={form.room_password} onChange={e => setForm(p => ({ ...p, room_password: e.target.value }))}
                   placeholder="e.g. abc123" className={inputCls} />
               </div>
@@ -259,12 +259,12 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Opens At (optional)</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Opens At (optional)</label>
                 <input type="datetime-local" value={form.opens_at} onChange={e => setForm(p => ({ ...p, opens_at: e.target.value }))}
                   className={inputCls + ' text-white/70'} />
               </div>
               <div>
-                <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Note (optional)</label>
+                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Note (optional)</label>
                 <input value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
                   placeholder="e.g. TPP Lobby" className={inputCls} />
               </div>
@@ -285,7 +285,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
           {[1, 2].map(i => <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />)}
         </div>
       ) : codes.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-12 text-white/20">
+        <div className="flex flex-col items-center gap-3 py-12 text-white/60">
           <Key className="w-10 h-10" />
           <p className="text-xs text-center">
             {canManage

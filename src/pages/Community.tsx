@@ -53,7 +53,7 @@ function AvatarBlock({
   const txt = size === 'sm' ? 'text-[10px]' : 'text-xs';
   return (
     <Avatar className={`${sz} flex-shrink-0`}>
-      {url && <AvatarImage src={url} />}
+      {url && <AvatarImage src={url} alt="" />}
       <AvatarFallback className={`bg-gradient-to-br from-cyan-500 to-purple-600 text-white ${txt} font-bold`}>
         {username[0]?.toUpperCase()}
       </AvatarFallback>

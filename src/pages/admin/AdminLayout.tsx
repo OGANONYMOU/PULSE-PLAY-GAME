@@ -78,7 +78,7 @@ export function AdminLayout(): React.ReactElement {
           </div>
           <div className="absolute inset-0 rounded-2xl border-2 border-cyan-500/40 animate-ping" />
         </div>
-        <p className="text-white/30 text-sm font-mono">Verifying access…</p>
+        <p className="text-white/60 text-sm font-mono">Verifying access…</p>
       </div>
     );
   }
@@ -118,13 +118,13 @@ export function AdminLayout(): React.ReactElement {
           )}
         </Link>
         {!mobile && (
-          <button onClick={() => setCollapsed(p => !p)}
-            className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/25 hover:text-white/60 transition-all flex-shrink-0">
+          <button onClick={() => setCollapsed(p => !p)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/60 hover:text-white/60 transition-all flex-shrink-0">
             {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
           </button>
         )}
         {mobile && (
-          <button onClick={() => setMobileOpen(false)} className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/40 hover:text-white/70 transition-all">
+          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/60 hover:text-white/70 transition-all">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -134,7 +134,7 @@ export function AdminLayout(): React.ReactElement {
       {(!collapsed || mobile) && (
         <div className="px-3 pt-3 pb-1 relative">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
             <Input placeholder="Quick search…" value={searchQ} onChange={e => setSearchQ(e.target.value)}
               className="pl-8 h-8 text-xs bg-white/5 border-white/8 text-white placeholder:text-white/20 focus:border-cyan-500/40" />
           </div>
@@ -207,18 +207,18 @@ export function AdminLayout(): React.ReactElement {
               </div>
             </div>
             <div className="flex gap-1.5">
-              <Link to="/" className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs text-white/35 hover:text-white/60 hover:bg-white/5 transition-all">
+              <Link to="/" className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs text-white/60 hover:text-white/60 hover:bg-white/5 transition-all">
                 <Zap className="w-3 h-3" />App
               </Link>
               <Button variant="ghost" size="sm" onClick={handleSignOut}
-                className="flex-1 text-white/35 hover:text-red-400 hover:bg-red-500/8 h-7 text-xs">
+                className="flex-1 text-white/60 hover:text-red-400 hover:bg-red-500/8 h-7 text-xs">
                 <LogOut className="w-3 h-3 mr-1" />Sign Out
               </Button>
             </div>
           </>
         ) : (
           <button onClick={handleSignOut} title="Sign Out"
-            className="w-full flex justify-center p-2 rounded-xl hover:bg-red-500/10 text-white/25 hover:text-red-400 transition-all">
+            className="w-full flex justify-center p-2 rounded-xl hover:bg-red-500/10 text-white/60 hover:text-red-400 transition-all">
             <LogOut className="w-4 h-4" />
           </button>
         )}

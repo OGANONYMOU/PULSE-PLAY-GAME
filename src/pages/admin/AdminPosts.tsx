@@ -115,7 +115,7 @@ function StatCard({ title, value, change, icon: Icon, color }: {
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-500 mb-1">{title}</p>
+            <p className="text-xs text-slate-400 mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -187,7 +187,7 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
             )}
 
             {/* Stats Row */}
-            <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+            <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
               <span className="flex items-center gap-1">
                 <ThumbsUp className="w-3 h-3" />
                 {item.likes}
@@ -311,15 +311,15 @@ function ContentDetailModal({ item, onClose, onStatusChange, onDelete }: {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-500 mb-1">Likes</p>
+              <p className="text-xs text-slate-400 mb-1">Likes</p>
               <p className="text-xl font-bold text-white">{item.likes}</p>
             </div>
             <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-500 mb-1">Comments</p>
+              <p className="text-xs text-slate-400 mb-1">Comments</p>
               <p className="text-xl font-bold text-white">{item.comments}</p>
             </div>
             <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800 text-center">
-              <p className="text-xs text-slate-500 mb-1">Views</p>
+              <p className="text-xs text-slate-400 mb-1">Views</p>
               <p className="text-xl font-bold text-white">{item.views}</p>
             </div>
           </div>
@@ -651,7 +651,7 @@ export function AdminPosts(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             placeholder="Search content by title, content, or author..."
             value={searchQuery}
@@ -717,7 +717,7 @@ export function AdminPosts(): React.ReactElement {
             <div className="text-center py-12">
               <MessageSquare className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No content found</h3>
-              <p className="text-slate-500">Try adjusting your filters</p>
+              <p className="text-slate-400">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-3">

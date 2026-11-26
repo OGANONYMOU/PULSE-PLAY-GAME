@@ -166,7 +166,7 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
             <span className="text-sm font-semibold text-slate-200">{entry.action}</span>
             <SeverityBadge severity={entry.severity} />
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
             <span className="font-mono">{entry.actor_username ?? 'system'}</span>
             <span>•</span>
             <span>{formatRelative(entry.ts)}</span>
@@ -179,7 +179,7 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-slate-400">
           <span className="hidden sm:block">{formatTimestamp(entry.ts)}</span>
           {hasDetails && (
             <ChevronDown className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-180')} />
@@ -199,27 +199,27 @@ function AuditLogRow({ entry, index, onExpand, isExpanded }: {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 {entry.actor_id && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-1">Actor</p>
+                    <p className="text-xs text-slate-400 mb-1">Actor</p>
                     <p className="text-sm text-slate-300">{entry.actor_email}</p>
                     <p className="text-xs text-slate-600 font-mono">{entry.actor_id}</p>
                   </div>
                 )}
                 {entry.target_id && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-1">Target</p>
+                    <p className="text-xs text-slate-400 mb-1">Target</p>
                     <p className="text-sm text-slate-300">{entry.target_type}:{entry.target_name}</p>
                     <p className="text-xs text-slate-600 font-mono">{entry.target_id}</p>
                   </div>
                 )}
                 {entry.ip_address && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-1">IP Address</p>
+                    <p className="text-xs text-slate-400 mb-1">IP Address</p>
                     <p className="text-sm text-slate-300 font-mono">{entry.ip_address}</p>
                   </div>
                 )}
               </div>
               <div>
-                <p className="text-xs text-slate-500 mb-2">Details</p>
+                <p className="text-xs text-slate-400 mb-2">Details</p>
                 <pre className="text-xs text-slate-400 font-mono bg-black/30 rounded-lg p-3 overflow-x-auto max-h-40 overflow-y-auto">
                   {JSON.stringify(entry.details, null, 2)}
                 </pre>
@@ -244,7 +244,7 @@ function StatCard({ title, value, change, icon: Icon, color }: {
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-500 mb-1">{title}</p>
+            <p className="text-xs text-slate-400 mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -559,7 +559,7 @@ export function AdminAuditLog(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             placeholder="Search by action, actor, or target..."
             value={searchQuery}
@@ -636,7 +636,7 @@ export function AdminAuditLog(): React.ReactElement {
               >
                 <Icon className="w-3 h-3 mr-1" />
                 {cat.label}
-                {count > 0 && <span className="ml-1 text-slate-500">({count})</span>}
+                {count > 0 && <span className="ml-1 text-slate-400">({count})</span>}
               </TabsTrigger>
             );
           })}
@@ -653,7 +653,7 @@ export function AdminAuditLog(): React.ReactElement {
             <div className="text-center py-12">
               <Activity className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No audit entries found</h3>
-              <p className="text-slate-500">Try adjusting your filters</p>
+              <p className="text-slate-400">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -674,7 +674,7 @@ export function AdminAuditLog(): React.ReactElement {
           {/* Pagination */}
           {!isLoading && paginatedLogs.length > 0 && (
             <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Showing {currentPage * pageSize + 1} - {Math.min((currentPage + 1) * pageSize, filteredLogs.length)} of {filteredLogs.length}
               </p>
               <div className="flex items-center gap-2">
@@ -687,7 +687,7 @@ export function AdminAuditLog(): React.ReactElement {
                 >
                   Previous
                 </Button>
-                <span className="text-xs text-slate-500 px-2">
+                <span className="text-xs text-slate-400 px-2">
                   Page {currentPage + 1} of {totalPages}
                 </span>
                 <Button
@@ -721,7 +721,7 @@ export function AdminAuditLog(): React.ReactElement {
             >
               <FileJson className="w-8 h-8 mx-auto mb-2 text-cyan-400" />
               <p className="text-sm font-medium text-white">JSON</p>
-              <p className="text-xs text-slate-500">Full structured data</p>
+              <p className="text-xs text-slate-400">Full structured data</p>
             </button>
             <button
               onClick={() => handleExport('csv')}
@@ -729,7 +729,7 @@ export function AdminAuditLog(): React.ReactElement {
             >
               <FileSpreadsheet className="w-8 h-8 mx-auto mb-2 text-green-400" />
               <p className="text-sm font-medium text-white">CSV</p>
-              <p className="text-xs text-slate-500">Spreadsheet format</p>
+              <p className="text-xs text-slate-400">Spreadsheet format</p>
             </button>
           </div>
         </DialogContent>

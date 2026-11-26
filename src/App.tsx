@@ -149,7 +149,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
           <div className="text-5xl">⚠️</div>
           <h1 className="text-2xl font-bold text-cyan-400">Something went wrong</h1>
           <p className="text-white/60 max-w-md">An unexpected error occurred. Try refreshing the page.</p>
-          {this.state.errorId && <p className="text-xs text-white/30">Error reference: {this.state.errorId}</p>}
+          {this.state.errorId && <p className="text-xs text-white/60">Error reference: {this.state.errorId}</p>}
           <div className="mt-2 flex gap-3">
             <button
               className="px-6 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-semibold transition-colors"
@@ -183,8 +183,9 @@ function RequireAuth({ children }: { children: React.ReactNode }): React.ReactEl
 
 // ── Admin route guard ─────────────────────────────────────────────────────────
 function RequireAdmin({ children }: { children: React.ReactNode }): React.ReactElement {
-  const { isAdmin, isLoading } = useAuth();
-  if (isLoading) return <AppLoader />;
+  const { isAdmin, isLoading, isProfileLoading } = useAuth();
+  // The profile (and so the role) loads after the session; don't bounce admins while it is in flight.
+  if (isLoading || isProfileLoading) return <AppLoader />;
   if (!isAdmin) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

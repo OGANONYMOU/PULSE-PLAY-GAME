@@ -208,7 +208,7 @@ function UserAvatar({ user, size = 'md' }: { user: ExtendedUser; size?: 'sm' | '
   return (
     <div className="relative">
       <Avatar className={cn(sizes[size], "border-2", user.verified ? "border-cyan-500" : "border-slate-700")}>
-        <AvatarImage src={user.avatarUrl || ''} />
+        <AvatarImage src={user.avatarUrl || ''} alt="" />
         <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white font-bold">
           {user.username[0]?.toUpperCase()}
         </AvatarFallback>
@@ -247,7 +247,7 @@ function FilterPanel({
           <div className="p-4 space-y-4 bg-slate-900/50">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Role</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Role</label>
                 <Select value={filters.role} onValueChange={(v) => onChange({ ...filters, role: v })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -263,7 +263,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Status</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Status</label>
                 <Select value={filters.status} onValueChange={(v) => onChange({ ...filters, status: v as UserFilters['status'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -280,7 +280,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Risk Level</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Risk Level</label>
                 <Select value={filters.riskLevel} onValueChange={(v) => onChange({ ...filters, riskLevel: v as UserFilters['riskLevel'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -296,7 +296,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Sort By</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Sort By</label>
                 <Select value={filters.sortBy} onValueChange={(v) => onChange({ ...filters, sortBy: v as UserFilters['sortBy'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -314,7 +314,7 @@ function FilterPanel({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs text-slate-500 uppercase tracking-wider">
+              <label className="text-xs text-slate-400 uppercase tracking-wider">
                 GamerCred Range: {filters.minGamerCred} - {filters.maxGamerCred}
               </label>
               <Slider
@@ -414,7 +414,7 @@ function ActionModal({
 
         <div className="space-y-4 py-4">
           <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-            <p className="text-sm text-slate-500">Target User</p>
+            <p className="text-sm text-slate-400">Target User</p>
             <p className="font-medium text-white">{user.username}</p>
             <p className="text-xs text-slate-400">{user.email}</p>
           </div>
@@ -451,7 +451,7 @@ function ActionModal({
               placeholder="Enter the reason for this action..."
               className="bg-slate-800 border-slate-700 min-h-[100px]"
             />
-            <p className="text-xs text-slate-500">This will be logged in the audit trail and may be visible to the user.</p>
+            <p className="text-xs text-slate-400">This will be logged in the audit trail and may be visible to the user.</p>
           </div>
         </div>
 
@@ -811,7 +811,7 @@ export function AdminUsers(): React.ReactElement {
         <div className="flex items-start justify-between">
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-orbitron text-2xl font-black text-white mb-1">User Management</h1>
-            <p className="text-white/35 text-sm">
+            <p className="text-white/60 text-sm">
               {stats.total} total · {stats.online} online · {stats.banned} banned · {stats.highRisk} high risk
             </p>
           </motion.div>
@@ -831,37 +831,37 @@ export function AdminUsers(): React.ReactElement {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Total</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">Total</p>
               <p className="text-xl font-bold text-white">{stats.total.toLocaleString()}</p>
             </CardContent>
           </Card>
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Online Now</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">Online Now</p>
               <p className="text-xl font-bold text-green-400">{stats.online}</p>
             </CardContent>
           </Card>
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">New Today</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">New Today</p>
               <p className="text-xl font-bold text-cyan-400">+{stats.newToday}</p>
             </CardContent>
           </Card>
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Banned</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">Banned</p>
               <p className="text-xl font-bold text-red-400">{stats.banned}</p>
             </CardContent>
           </Card>
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Muted</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">Muted</p>
               <p className="text-xl font-bold text-yellow-400">{stats.muted}</p>
             </CardContent>
           </Card>
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="p-3">
-              <p className="text-xs text-slate-500 uppercase tracking-wider">High Risk</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">High Risk</p>
               <p className="text-xl font-bold text-orange-400">{stats.highRisk}</p>
             </CardContent>
           </Card>
@@ -872,7 +872,7 @@ export function AdminUsers(): React.ReactElement {
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               value={search}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
@@ -972,23 +972,25 @@ export function AdminUsers(): React.ReactElement {
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <span className="font-orbitron font-bold text-sm text-white truncate">{user.username}</span>
                       {isPrimary && <Crown className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />}
-                      {isSelf && <span className="text-[10px] text-white/25">(you)</span>}
+                      {isSelf && <span className="text-[10px] text-white/60">(you)</span>}
                       <RolePill role={user.role} />
                       {user.isBanned && <Badge className="text-[10px] bg-rose-500/20 text-rose-400 border-rose-500/30 h-4">BANNED</Badge>}
                       {user.isMuted && <Badge className="text-[10px] bg-yellow-500/20 text-yellow-400 border-yellow-500/30 h-4">MUTED</Badge>}
                     </div>
-                    <p className="text-[10px] text-white/25 truncate font-mono">{user.email}</p>
+                    <p className="text-[10px] text-white/60 truncate font-mono">{user.email}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <RiskBadge score={user.riskProfile.score} level={user.riskProfile.level} />
                       <TrustScoreBadge score={user.trustScore} />
                     </div>
                   </div>
-                  <div className="text-[10px] text-white/20 hidden sm:block font-mono flex-shrink-0">
+                  <div className="text-[10px] text-white/60 hidden sm:block font-mono flex-shrink-0">
                     {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true })}
                   </div>
                   <button
                     onClick={() => setExpandedId(isExpanded ? null : user.id)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/35 hover:text-white transition-all flex-shrink-0"
+                    aria-label={isExpanded ? 'Collapse user details' : 'Expand user details'}
+                    aria-expanded={isExpanded}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-all flex-shrink-0"
                   >
                     <ChevronDown className={cn("w-4 h-4 transition-transform", isExpanded && "rotate-180")} />
                   </button>
@@ -1002,7 +1004,7 @@ export function AdminUsers(): React.ReactElement {
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-3">
-                        <div className="flex flex-wrap gap-3 text-[10px] text-white/30 font-mono w-full mb-2">
+                        <div className="flex flex-wrap gap-3 text-[10px] text-white/60 font-mono w-full mb-2">
                           <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{user.email}</span>
                           {user.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{user.phone}</span>}
                           <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Joined {format(new Date(user.createdAt), 'MMM d, yyyy')}</span>
@@ -1010,7 +1012,7 @@ export function AdminUsers(): React.ReactElement {
 
                         {isSuper && !isSelf && (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-white/40">Role:</span>
+                            <span className="text-xs text-white/60">Role:</span>
                             <Select value={user.role} onValueChange={(v) => changeRole(user, v as Role)}>
                               <SelectTrigger className="w-36 h-8 text-xs bg-white/5 border-white/10 text-white">
                                 <SelectValue />
@@ -1062,7 +1064,7 @@ export function AdminUsers(): React.ReactElement {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-8 text-xs gap-1.5 text-white/30 hover:text-red-400 hover:bg-red-500/10 ml-auto"
+                            className="h-8 text-xs gap-1.5 text-white/60 hover:text-red-400 hover:bg-red-500/10 ml-auto"
                             onClick={() => setDeleteTarget(user)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />Delete Account

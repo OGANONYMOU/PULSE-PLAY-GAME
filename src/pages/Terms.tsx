@@ -72,7 +72,7 @@ export function Terms() {
           </Section>
         </div>
 
-        <div className="mt-12 text-center text-slate-500 text-sm">
+        <div className="mt-12 text-center text-slate-400 text-sm">
           {SUPPORT_EMAIL
             ? <>If you have any questions about these Terms, please contact <a className="text-cyan-400 hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</>
             : <>If you have any questions about these Terms, please contact the PulsePlay team through the support channel listed on our website.</>}

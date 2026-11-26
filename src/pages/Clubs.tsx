@@ -87,7 +87,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
             </div>
             <h2 className="font-orbitron font-bold text-sm text-white">Create Club</h2>
           </div>
-          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -110,7 +110,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
             <label className="text-xs text-white/50 uppercase tracking-wider">Primary Game</label>
             <select value={form.game_id} onChange={e => set('game_id', e.target.value)}
               className="bg-white/5 border border-white/10 text-white rounded-lg px-3 h-9 text-sm focus:outline-none focus:border-cyan-500/50">
-              <option value="" className="bg-card text-white/40">Any game</option>
+              <option value="" className="bg-card text-white/60">Any game</option>
               {p.games.map(g => <option key={g.id} value={g.id} className="bg-card">{g.icon} {g.name}</option>)}
             </select>
           </div>
@@ -121,7 +121,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
             </button>
             <div>
               <p className="text-sm font-semibold text-white">{form.is_public ? 'Public Club' : 'Private Club'}</p>
-              <p className="text-xs text-white/35">{form.is_public ? 'Anyone can join' : 'Invite only'}</p>
+              <p className="text-xs text-white/60">{form.is_public ? 'Anyone can join' : 'Invite only'}</p>
             </div>
           </div>
         </div>
@@ -140,7 +140,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
 
 // ── Club card ──────────────────────────────────────────────────────────────
 const ROLE_ICON: Record<string, React.ElementType> = { owner: Crown, admin: Shield, member: User };
-const ROLE_COLOR: Record<string, string> = { owner: 'text-yellow-400', admin: 'text-cyan-400', member: 'text-white/40' };
+const ROLE_COLOR: Record<string, string> = { owner: 'text-yellow-400', admin: 'text-cyan-400', member: 'text-white/60' };
 
 function ClubCard({ club, index, onJoin, joining }: {
   club: Club; index: number;
@@ -182,20 +182,20 @@ function ClubCard({ club, index, onJoin, joining }: {
       {/* Top row */}
       <div className="flex items-start gap-4 mb-4">
         {/* Club logo / placeholder */}
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-white/10 flex items-center justify-center flex-shrink-0 text-2xl font-black font-orbitron text-white/30 overflow-hidden">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-white/10 flex items-center justify-center flex-shrink-0 text-2xl font-black font-orbitron text-white/60 overflow-hidden">
           {club.logo_url
             ? <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" />
-            : club.games?.icon ?? <Users className="w-6 h-6 text-white/20" />}
+            : club.games?.icon ?? <Users className="w-6 h-6 text-white/60" />}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <span className="font-orbitron font-black text-base text-white truncate">{club.name}</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/8 text-white/40 font-mono font-bold flex-shrink-0">[{club.tag}]</span>
-            {!club.is_public && <Lock className="w-3 h-3 text-white/30 flex-shrink-0" />}
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/8 text-white/60 font-mono font-bold flex-shrink-0">[{club.tag}]</span>
+            {!club.is_public && <Lock className="w-3 h-3 text-white/60 flex-shrink-0" />}
             {isMember && club.my_membership?.role === 'owner' && <Crown className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />}
           </div>
-          <p className="text-xs text-white/40 truncate mb-1">{club.description || 'No description'}</p>
-          {club.games && <span className="text-[10px] text-white/30">{club.games.icon} {club.games.name}</span>}
+          <p className="text-xs text-white/60 truncate mb-1">{club.description || 'No description'}</p>
+          {club.games && <span className="text-[10px] text-white/60">{club.games.icon} {club.games.name}</span>}
         </div>
       </div>
 
@@ -210,7 +210,7 @@ function ClubCard({ club, index, onJoin, joining }: {
           <div key={s.label} className="flex flex-col items-center p-2 rounded-xl bg-white/4">
             <s.icon className={'w-3 h-3 mb-1 ' + s.color} />
             <span className="font-orbitron font-black text-sm text-white">{s.val}</span>
-            <span className="text-[9px] text-white/30">{s.label}</span>
+            <span className="text-[9px] text-white/60">{s.label}</span>
           </div>
         ))}
       </div>
@@ -239,7 +239,7 @@ function ClubCard({ club, index, onJoin, joining }: {
 
       {/* Member roster toggle */}
       <button onClick={toggleMembers}
-        className="mt-3 w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/4 border border-white/8 hover:border-white/15 text-white/40 hover:text-white/70 text-xs font-semibold transition-all">
+        className="mt-3 w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/4 border border-white/8 hover:border-white/15 text-white/60 hover:text-white/70 text-xs font-semibold transition-all">
         <span><Users className="w-3 h-3 inline mr-1.5" />Members ({club.member_count})</span>
         <ChevronDown className={'w-3.5 h-3.5 transition-transform duration-200 ' + (showMembers ? 'rotate-180' : '')} />
       </button>
@@ -250,14 +250,14 @@ function ClubCard({ club, index, onJoin, joining }: {
             exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }}
             className="overflow-hidden mt-2">
             {members.length === 0 ? (
-              <p className="text-center text-xs text-white/25 py-3">No members found</p>
+              <p className="text-center text-xs text-white/60 py-3">No members found</p>
             ) : (
               <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                 {members.map(m => {
                   const RoleIcon = ROLE_ICON[m.role] ?? User;
                   return (
                     <div key={m.user_id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/3">
-                      <RoleIcon className={'w-3 h-3 flex-shrink-0 ' + (ROLE_COLOR[m.role] ?? 'text-white/40')} />
+                      <RoleIcon className={'w-3 h-3 flex-shrink-0 ' + (ROLE_COLOR[m.role] ?? 'text-white/60')} />
                       <span className="text-xs text-white/70 truncate flex-1">{m.profiles?.username ?? 'Unknown'}</span>
                       <span className="text-[10px] text-cyan-400/70 flex-shrink-0 font-mono">
                         {(m.profiles?.gamercred_score ?? 0).toLocaleString()} GC
@@ -284,29 +284,29 @@ function ClubLeaderboard({ clubs }: { clubs: Club[] }): React.ReactElement {
           transition={{ delay: i * 0.04 }}
           className="flex items-center gap-3 p-3 rounded-xl bg-white/4 border border-white/8 hover:border-white/15 transition-all">
           <div className={'w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 font-orbitron font-black text-xs ' +
-            (i === 0 ? 'bg-yellow-500/20 text-yellow-400' : i === 1 ? 'bg-white/15 text-white/60' : i === 2 ? 'bg-orange-500/20 text-orange-400' : 'bg-white/5 text-white/30')}>
+            (i === 0 ? 'bg-yellow-500/20 text-yellow-400' : i === 1 ? 'bg-white/15 text-white/60' : i === 2 ? 'bg-orange-500/20 text-orange-400' : 'bg-white/5 text-white/60')}>
             {i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}
           </div>
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/15 to-purple-500/15 flex items-center justify-center text-sm flex-shrink-0">
-            {c.games?.icon ?? <Users className="w-3.5 h-3.5 text-white/30" />}
+            {c.games?.icon ?? <Users className="w-3.5 h-3.5 text-white/60" />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-sm text-white truncate">{c.name}</span>
-              <span className="text-[10px] text-white/30 font-mono">[{c.tag}]</span>
+              <span className="text-[10px] text-white/60 font-mono">[{c.tag}]</span>
             </div>
-            <p className="text-[11px] text-white/30">{c.member_count} members · {c.wins}W {c.losses}L</p>
+            <p className="text-[11px] text-white/60">{c.member_count} members · {c.wins}W {c.losses}L</p>
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-sm text-purple-400">{c.points.toLocaleString()}</p>
-            <p className="text-[9px] text-white/25">pts</p>
+            <p className="text-[9px] text-white/60">pts</p>
           </div>
         </motion.div>
       ))}
       {sorted.length === 0 && (
         <div className="text-center py-12">
           <Trophy className="w-10 h-10 mx-auto text-white/15 mb-3" />
-          <p className="text-white/30 text-sm">No clubs yet — be the first!</p>
+          <p className="text-white/60 text-sm">No clubs yet — be the first!</p>
         </div>
       )}
     </div>
@@ -389,7 +389,7 @@ export function Clubs(): React.ReactElement {
           <h1 className="font-orbitron text-3xl sm:text-4xl font-black text-white mb-3">
             <span className="gradient-text">Clubs</span> & Squads
           </h1>
-          <p className="text-white/45 text-sm max-w-xl mx-auto">
+          <p className="text-white/60 text-sm max-w-xl mx-auto">
             Form a crew, dominate the leaderboards, and challenge rivals together.
           </p>
         </motion.div>
@@ -401,7 +401,7 @@ export function Clubs(): React.ReactElement {
             {TABS.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
                 className={'flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ' +
-                  (tab === t.id ? 'bg-white/12 text-white' : 'text-white/40 hover:text-white/70')}>
+                  (tab === t.id ? 'bg-white/12 text-white' : 'text-white/60 hover:text-white/70')}>
                 <t.icon className="w-3.5 h-3.5" />{t.label}
                 {t.id === 'mine' && clubs.filter(c => c.my_membership).length > 0 && (
                   <span className="ml-1 text-[9px] px-1.5 rounded-full bg-cyan-500/25 text-cyan-400 font-bold">
@@ -415,7 +415,7 @@ export function Clubs(): React.ReactElement {
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             {tab !== 'leaderboard' && (
               <div className="relative flex-1 sm:flex-none">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
                 <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search clubs…"
                   className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/25 text-sm w-full sm:w-48" />
               </div>
@@ -444,7 +444,7 @@ export function Clubs(): React.ReactElement {
         ) : filtered.length === 0 ? (
           <div className="text-center py-24">
             <Users className="w-14 h-14 mx-auto text-white/15 mb-4" />
-            <p className="text-white/35 text-sm mb-4">
+            <p className="text-white/60 text-sm mb-4">
               {tab === 'mine' ? 'You haven\'t joined any clubs yet.' : 'No clubs found.'}
             </p>
             {isAuthenticated && (

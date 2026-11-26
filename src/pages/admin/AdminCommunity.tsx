@@ -161,7 +161,7 @@ function ContentCard({
       {/* Header */}
       <div className="flex items-start gap-3 mb-3">
         <Avatar className="w-10 h-10 border-2 border-slate-700">
-          <AvatarImage src={item.author.avatar_url || ''} />
+          <AvatarImage src={item.author.avatar_url || ''} alt="" />
           <AvatarFallback className="bg-slate-700 text-slate-300">
             {item.author.username[0]?.toUpperCase()}
           </AvatarFallback>
@@ -179,7 +179,7 @@ function ContentCard({
               {StatusConfig.label}
             </Badge>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
             <Clock className="w-3 h-3" />
             {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
             {item.status === 'featured' && item.featured_until && (
@@ -232,7 +232,7 @@ function ContentCard({
       {item.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-3">
           {item.tags.map((tag, i) => (
-            <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-500">
+            <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-400">
               #{tag}
             </Badge>
           ))}
@@ -241,19 +241,19 @@ function ContentCard({
 
       {/* Engagement Stats */}
       <div className="flex items-center gap-4 mt-4 pt-3 border-t border-slate-800">
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-slate-400">
           <Eye className="w-3.5 h-3.5" />
           {item.engagement.views.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-slate-400">
           <ThumbsUp className="w-3.5 h-3.5" />
           {item.engagement.likes.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-slate-400">
           <MessageCircle className="w-3.5 h-3.5" />
           {item.engagement.comments.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-slate-400">
           <Share2 className="w-3.5 h-3.5" />
           {item.engagement.shares.toLocaleString()}
         </div>
@@ -319,14 +319,14 @@ function ContentDetailSheet({
           {/* Author Info */}
           <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-900/50 border border-slate-800">
             <Avatar className="w-12 h-12">
-              <AvatarImage src={item.author.avatar_url || ''} />
+              <AvatarImage src={item.author.avatar_url || ''} alt="" />
               <AvatarFallback className="bg-slate-700 text-slate-300">
                 {item.author.username[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
               <p className="font-medium text-slate-200">{item.author.username}</p>
-              <p className="text-sm text-slate-500 capitalize">{item.author.role}</p>
+              <p className="text-sm text-slate-400 capitalize">{item.author.role}</p>
             </div>
             <Badge className={cn("border", StatusConfig.color)}>
               {StatusConfig.label}
@@ -361,19 +361,19 @@ function ContentDetailSheet({
               <div className="space-y-2 text-sm">
                 {item.moderation.report_count > 0 && (
                   <p className="text-slate-300">
-                    <span className="text-slate-500">Reports:</span>{' '}
+                    <span className="text-slate-400">Reports:</span>{' '}
                     <span className="text-red-400 font-medium">{item.moderation.report_count}</span>
                   </p>
                 )}
                 {item.moderation.flag_reason && (
                   <p className="text-slate-300">
-                    <span className="text-slate-500">Flag Reason:</span>{' '}
+                    <span className="text-slate-400">Flag Reason:</span>{' '}
                     {item.moderation.flag_reason}
                   </p>
                 )}
                 {item.moderation.toxicity_score !== undefined && (
                   <p className="text-slate-300">
-                    <span className="text-slate-500">Toxicity Score:</span>{' '}
+                    <span className="text-slate-400">Toxicity Score:</span>{' '}
                     <span className={getToxicityColor(item.moderation.toxicity_score)}>
                       {item.moderation.toxicity_score}%
                     </span>
@@ -381,7 +381,7 @@ function ContentDetailSheet({
                 )}
                 {item.moderation.moderated_by && (
                   <p className="text-slate-300">
-                    <span className="text-slate-500">Last Action By:</span>{' '}
+                    <span className="text-slate-400">Last Action By:</span>{' '}
                     {item.moderation.moderated_by}
                   </p>
                 )}
@@ -394,22 +394,22 @@ function ContentDetailSheet({
             <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <Eye className="w-5 h-5 text-slate-400 mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.views.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Views</p>
+              <p className="text-xs text-slate-400">Views</p>
             </div>
             <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <ThumbsUp className="w-5 h-5 text-slate-400 mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.likes.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Likes</p>
+              <p className="text-xs text-slate-400">Likes</p>
             </div>
             <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <MessageCircle className="w-5 h-5 text-slate-400 mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.comments.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Comments</p>
+              <p className="text-xs text-slate-400">Comments</p>
             </div>
             <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <Share2 className="w-5 h-5 text-slate-400 mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.shares.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Shares</p>
+              <p className="text-xs text-slate-400">Shares</p>
             </div>
           </div>
 
@@ -748,7 +748,7 @@ export function AdminCommunity(): React.JSX.Element {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{stat.value}</p>
-                  <p className="text-xs text-slate-500">{stat.label}</p>
+                  <p className="text-xs text-slate-400">{stat.label}</p>
                 </div>
               </div>
             </CardContent>
@@ -762,7 +762,7 @@ export function AdminCommunity(): React.JSX.Element {
           <div className="flex flex-wrap gap-3">
             <div className="flex-1 min-w-[200px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input
                   placeholder="Search content..."
                   value={filters.search}
@@ -851,7 +851,7 @@ export function AdminCommunity(): React.JSX.Element {
         <Card className="bg-slate-900/50 border-slate-800">
           <CardContent className="p-8 text-center">
             <p className="text-slate-400">No content found</p>
-            <p className="text-sm text-slate-500 mt-2">Try adjusting your filters</p>
+            <p className="text-sm text-slate-400 mt-2">Try adjusting your filters</p>
           </CardContent>
         </Card>
       ) : (

@@ -148,13 +148,13 @@ export function BRGameResultModal({
               </div>
               <div>
                 <p className="font-orbitron font-bold text-sm text-white">Submit Game Result</p>
-                <p className="text-[10px] text-white/35">
+                <p className="text-[10px] text-white/60">
                   {config.preset_name ? config.preset_name.toUpperCase().replace('_', ' ') : 'Battle Royale'} ·
                   {config.game_mode ? ` ${config.game_mode.toUpperCase()}` : ''}
                 </p>
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/35 hover:text-white transition-colors">
+            <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -171,15 +171,15 @@ export function BRGameResultModal({
                   )}
                   <div className="flex gap-4 text-center">
                     <div>
-                      <p className="text-[10px] text-white/40 uppercase tracking-wider">Placement</p>
+                      <p className="text-[10px] text-white/60 uppercase tracking-wider">Placement</p>
                       <p className="font-orbitron font-black text-lg text-blue-400">+{lastResult.pp}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-white/40 uppercase tracking-wider">Kills</p>
+                      <p className="text-[10px] text-white/60 uppercase tracking-wider">Kills</p>
                       <p className="font-orbitron font-black text-lg text-red-400">+{lastResult.kp}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-white/40 uppercase tracking-wider">Total</p>
+                      <p className="text-[10px] text-white/60 uppercase tracking-wider">Total</p>
                       <p className="font-orbitron font-black text-lg text-cyan-400">+{lastResult.total}</p>
                     </div>
                   </div>
@@ -200,18 +200,18 @@ export function BRGameResultModal({
                 {/* Session + Game selectors */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1.5">Session #</label>
+                    <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">Session #</label>
                     <div className="relative">
                       <select value={session} onChange={e => setSession(parseInt(e.target.value))}
                         className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm appearance-none outline-none focus:border-cyan-500/50">
                         {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>Session {n}</option>)}
                       </select>
-                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30 pointer-events-none" />
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1.5">
-                      Game # <span className="text-white/20">(of {config.games_per_session})</span>
+                    <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">
+                      Game # <span className="text-white/60">(of {config.games_per_session})</span>
                     </label>
                     <div className="relative">
                       <select value={gameNum} onChange={e => setGameNum(parseInt(e.target.value))}
@@ -222,7 +222,7 @@ export function BRGameResultModal({
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30 pointer-events-none" />
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
                     </div>
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export function BRGameResultModal({
                 {/* Kills + Placement */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1.5">
+                    <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">
                       <Crosshair className="w-3 h-3 inline mr-1 text-red-400" />Kills
                     </label>
                     <input
@@ -241,7 +241,7 @@ export function BRGameResultModal({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1.5">
+                    <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">
                       <Target className="w-3 h-3 inline mr-1 text-blue-400" />Placement
                     </label>
                     <input
@@ -260,18 +260,18 @@ export function BRGameResultModal({
                       parseInt(placement) === 1 ? 'bg-yellow-500/8 border-yellow-500/25' : 'bg-white/4 border-white/10'
                     }`}>
                     {parseInt(placement) === 1 && <span className="text-yellow-400 font-bold text-sm">{victoryLabel}</span>}
-                    {parseInt(placement) !== 1 && <span className="text-[10px] text-white/40">#{placement} · {kills} kills</span>}
+                    {parseInt(placement) !== 1 && <span className="text-[10px] text-white/60">#{placement} · {kills} kills</span>}
                     <div className="flex gap-3 text-right">
                       <div>
-                        <p className="text-[9px] text-white/30">Placement</p>
+                        <p className="text-[9px] text-white/60">Placement</p>
                         <p className="font-orbitron font-black text-blue-400">+{preview.pp}</p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-white/30">Kills</p>
+                        <p className="text-[9px] text-white/60">Kills</p>
                         <p className="font-orbitron font-black text-red-400">+{preview.kp}</p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-white/30">Total</p>
+                        <p className="text-[9px] text-white/60">Total</p>
                         <p className="font-orbitron font-black text-cyan-400">+{preview.total}</p>
                       </div>
                     </div>
@@ -280,12 +280,12 @@ export function BRGameResultModal({
 
                 {/* Proof upload */}
                 <div>
-                  <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1.5">Screenshot Proof</label>
+                  <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1.5">Screenshot Proof</label>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden"
                     onChange={e => setProofFile(e.target.files?.[0] ?? null)} />
                   <button onClick={() => fileRef.current?.click()}
                     className={`w-full h-10 rounded-xl border text-sm flex items-center justify-center gap-2 transition-all ${
-                      proofFile ? 'border-green-500/40 bg-green-500/8 text-green-400' : 'border-white/10 bg-white/5 text-white/40 hover:border-white/20'
+                      proofFile ? 'border-green-500/40 bg-green-500/8 text-green-400' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/20'
                     }`}>
                     <Upload className="w-3.5 h-3.5" />
                     {proofFile ? proofFile.name.slice(0, 28) + (proofFile.name.length > 28 ? '…' : '') : 'Upload screenshot'}

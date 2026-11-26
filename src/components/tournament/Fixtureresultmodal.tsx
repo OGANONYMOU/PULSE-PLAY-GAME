@@ -134,7 +134,7 @@ function ScoreStepper({
   const num = parseInt(value) || 0;
   return (
     <div className={cn('flex flex-col items-center gap-2', highlight && 'opacity-100', !highlight && 'opacity-70')}>
-      <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{label}</span>
+      <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{label}</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -205,7 +205,7 @@ function EvidenceUpload({
 
   return (
     <div>
-      <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+      <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
         Screenshot / Evidence <span className="text-red-400">*</span>
       </label>
       <div
@@ -236,10 +236,10 @@ function EvidenceUpload({
                   <FileImage className="w-8 h-8 text-cyan-400" />
                   <div>
                     <div className="text-sm font-semibold text-white truncate max-w-[200px]">{file.name}</div>
-                    <div className="text-xs text-white/35">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                    <div className="text-xs text-white/60">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
                   </div>
                 </div>
-                <button onClick={() => onChange(null)} className="text-white/30 hover:text-red-400 transition-colors">
+                <button onClick={() => onChange(null)} className="text-white/60 hover:text-red-400 transition-colors">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -252,13 +252,13 @@ function EvidenceUpload({
             className="w-full p-6 flex flex-col items-center gap-2"
           >
             <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
-              <Upload className="w-5 h-5 text-white/35" />
+              <Upload className="w-5 h-5 text-white/60" />
             </div>
-            <div className="text-sm text-white/45">
+            <div className="text-sm text-white/60">
               Drop screenshot here or{' '}
               <span className="text-cyan-400">browse files</span>
             </div>
-            <div className="text-[10px] text-white/20">JPEG · PNG · WebP · MP4 — max 20MB</div>
+            <div className="text-[10px] text-white/60">JPEG · PNG · WebP · MP4 — max 20MB</div>
           </button>
         )}
         <input
@@ -566,7 +566,7 @@ export function FixtureResultModal({
                 {view === 'edit_confirm' && 'Confirm Edit'}
                 {view === 'result' && (isCompleted ? 'Edit Result' : 'Record Result')}
               </div>
-              <div className="text-[10px] text-white/35 mt-0.5">
+              <div className="text-[10px] text-white/60 mt-0.5">
                 Round {fixture.round_number}
                 {fixture.scheduled_at && ` · ${format(new Date(fixture.scheduled_at), 'MMM d, yyyy')}`}
               </div>
@@ -593,7 +593,7 @@ export function FixtureResultModal({
                 {canEdit && view === 'result' && (
                   <button
                     onClick={() => setView('edit_confirm')}
-                    className="text-[10px] text-white/40 hover:text-white/70 flex items-center gap-1 transition-colors ml-1"
+                    className="text-[10px] text-white/60 hover:text-white/70 flex items-center gap-1 transition-colors ml-1"
                   >
                     <Edit3 className="w-3 h-3" />Edit
                   </button>
@@ -619,7 +619,7 @@ export function FixtureResultModal({
                         <div className="font-orbitron font-black text-2xl text-white">
                           {fixture.home_score ?? '—'} – {fixture.away_score ?? '—'}
                         </div>
-                        <div className="text-[9px] text-white/25 uppercase tracking-wider mt-0.5">Final Score</div>
+                        <div className="text-[9px] text-white/60 uppercase tracking-wider mt-0.5">Final Score</div>
                       </div>
                       <div className="flex-1">
                         <PlayerBlock player={awayPlayer} />
@@ -635,7 +635,7 @@ export function FixtureResultModal({
                     {/* Player matchup header */}
                     <div className="flex items-center gap-4">
                       <PlayerBlock player={homePlayer} align="right" />
-                      <div className="text-xs text-white/25 font-bold uppercase tracking-widest flex-shrink-0">vs</div>
+                      <div className="text-xs text-white/60 font-bold uppercase tracking-widest flex-shrink-0">vs</div>
                       <PlayerBlock player={awayPlayer} align="left" />
                     </div>
 
@@ -648,7 +648,7 @@ export function FixtureResultModal({
                         disabled={saving}
                         highlight={(parseInt(score.home) || 0) > (parseInt(score.away) || 0)}
                       />
-                      <div className="font-orbitron text-2xl font-black text-white/25">–</div>
+                      <div className="font-orbitron text-2xl font-black text-white/60">–</div>
                       <ScoreStepper
                         label={awayPlayer?.username?.split(' ')[0] ?? 'Away'}
                         value={score.away}
@@ -691,7 +691,7 @@ export function FixtureResultModal({
 
                     {/* Notes */}
                     <div>
-                      <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                      <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                         Notes (optional)
                       </label>
                       <textarea
@@ -729,7 +729,7 @@ export function FixtureResultModal({
                           <button
                             onClick={() => setView('postpone')}
                             disabled={saving}
-                            className="h-9 rounded-xl border border-white/12 bg-white/4 text-white/40 text-xs font-bold hover:bg-white/8 hover:text-white/70 transition-colors"
+                            className="h-9 rounded-xl border border-white/12 bg-white/4 text-white/60 text-xs font-bold hover:bg-white/8 hover:text-white/70 transition-colors"
                           >
                             <Clock className="w-3 h-3 inline mr-1.5" />Postpone
                           </button>
@@ -743,8 +743,8 @@ export function FixtureResultModal({
                 {!canRecord && (
                   <div className="text-center py-8">
                     <Shield className="w-10 h-10 mx-auto text-white/15 mb-3" />
-                    <p className="text-sm text-white/40">You don't have permission to record results for this fixture.</p>
-                    <p className="text-xs text-white/20 mt-1">Contact the tournament host or admin.</p>
+                    <p className="text-sm text-white/60">You don't have permission to record results for this fixture.</p>
+                    <p className="text-xs text-white/60 mt-1">Contact the tournament host or admin.</p>
                   </div>
                 )}
               </>
@@ -789,7 +789,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Reason <span className="text-red-400">*</span>
                   </label>
                   <div className="space-y-1.5">
@@ -811,7 +811,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Additional details (optional)
                   </label>
                   <textarea
@@ -844,7 +844,7 @@ export function FixtureResultModal({
             {view === 'postpone' && (
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Reason <span className="text-red-400">*</span>
                   </label>
                   <div className="space-y-1.5">
@@ -866,7 +866,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Rescheduled date (optional)
                   </label>
                   <input
@@ -906,7 +906,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-3">
+                  <label className="text-[10px] font-bold text-white/60 uppercase tracking-widest block mb-3">
                     Which side forfeited? <span className="text-red-400">*</span>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -924,13 +924,13 @@ export function FixtureResultModal({
                           )}
                         >
                           <Avatar className="h-10 w-10 mx-auto mb-2">
-                            <AvatarImage src={player?.avatar_url ?? undefined} />
+                            <AvatarImage src={player?.avatar_url ?? undefined} alt="" />
                             <AvatarFallback className="bg-gradient-to-br from-red-500 to-orange-600 text-white text-xs font-bold">
                               {player?.username?.[0]?.toUpperCase() ?? '?'}
                             </AvatarFallback>
                           </Avatar>
                           <div className="text-xs font-bold text-white truncate">{player?.username ?? (side === 'home' ? 'Home' : 'Away')}</div>
-                          <div className="text-[10px] text-white/30 mt-0.5 capitalize">{side}</div>
+                          <div className="text-[10px] text-white/60 mt-0.5 capitalize">{side}</div>
                         </button>
                       );
                     })}
@@ -956,11 +956,11 @@ export function FixtureResultModal({
 
           {/* Footer meta */}
           <div className="px-5 py-3 border-t border-white/6 flex items-center justify-between">
-            <div className="text-[10px] text-white/20">
+            <div className="text-[10px] text-white/60">
               {profile?.username ?? 'You'} · {staffRole ?? (isAdmin ? 'admin' : 'viewer')}
             </div>
             {fixture.played_at && (
-              <div className="text-[10px] text-white/20">
+              <div className="text-[10px] text-white/60">
                 Played: {format(new Date(fixture.played_at), 'MMM d · HH:mm')}
               </div>
             )}
@@ -986,7 +986,7 @@ function PlayerBlock({
       align === 'center' && 'flex-col',
     )}>
       <Avatar className="h-9 w-9 flex-shrink-0">
-        <AvatarImage src={player?.avatar_url ?? undefined} />
+        <AvatarImage src={player?.avatar_url ?? undefined} alt="" />
         <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
           {player?.username?.[0]?.toUpperCase() ?? '?'}
         </AvatarFallback>

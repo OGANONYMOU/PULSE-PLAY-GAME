@@ -6,7 +6,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
@@ -18,9 +19,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    // Test the production bundle (what actually ships) rather than the on-demand dev compiler.
+    command: 'npm run build && npx vite preview --port 5173 --strictPort',
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
     // Tests must not need a real backend: fall back to a dummy project (requests simply fail).
     env: {
       VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL ?? 'https://e2e-placeholder.supabase.co',

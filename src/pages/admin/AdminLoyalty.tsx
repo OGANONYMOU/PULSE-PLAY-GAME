@@ -143,11 +143,11 @@ export function AdminLoyalty(): React.ReactElement {
         className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Loyalty Codes</h1>
-          <p className="text-white/35 text-sm">Create and manage promotional codes for players</p>
+          <p className="text-white/60 text-sm">Create and manage promotional codes for players</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={load} disabled={loading}
-            className="text-white/40 hover:text-white hover:bg-white/8 gap-1.5">
+            className="text-white/60 hover:text-white hover:bg-white/8 gap-1.5">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
           <Button onClick={() => { setForm({ ...emptyForm, code: generateCode() }); setIsOpen(true); }}
@@ -168,7 +168,7 @@ export function AdminLoyalty(): React.ReactElement {
             <Icon className={`w-5 h-5 ${cls} flex-shrink-0`} />
             <div>
               <div className="font-orbitron text-xl font-black text-white">{val}</div>
-              <div className="text-[10px] text-white/35">{label}</div>
+              <div className="text-[10px] text-white/60">{label}</div>
             </div>
           </div>
         ))}
@@ -180,7 +180,7 @@ export function AdminLoyalty(): React.ReactElement {
       ) : codes.length === 0 ? (
         <div className="text-center py-20">
           <Gift className="w-12 h-12 text-white/15 mx-auto mb-3" />
-          <p className="text-white/30 text-sm">No loyalty codes yet. Create your first one.</p>
+          <p className="text-white/60 text-sm">No loyalty codes yet. Create your first one.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -198,7 +198,7 @@ export function AdminLoyalty(): React.ReactElement {
                     {c.code}
                   </code>
                   <button onClick={() => copyCode(c.code)}
-                    className="text-white/30 hover:text-cyan-400 transition-colors">
+                    className="text-white/60 hover:text-cyan-400 transition-colors">
                     {copied === c.code
                       ? <CheckCircle className="w-3.5 h-3.5 text-green-400" />
                       : <Copy className="w-3.5 h-3.5" />}
@@ -209,7 +209,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <div className="flex-1 min-w-[120px]">
                   <div className="text-xs text-white/60 truncate">{c.description ?? '—'}</div>
                   {c.expires_at && (
-                    <div className={`text-[10px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/30'}`}>
+                    <div className={`text-[10px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/60'}`}>
                       <Calendar className="w-2.5 h-2.5" />
                       {expired ? 'Expired' : `Expires ${formatDistanceToNow(new Date(c.expires_at), { addSuffix: true })}`}
                     </div>
@@ -222,7 +222,7 @@ export function AdminLoyalty(): React.ReactElement {
                 </Badge>
 
                 {/* Usage */}
-                <div className="text-xs text-white/40 whitespace-nowrap">
+                <div className="text-xs text-white/60 whitespace-nowrap">
                   {c.uses_count}/{c.max_uses} uses
                   <div className="w-20 h-1 rounded-full bg-white/10 mt-1 overflow-hidden">
                     <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500"
@@ -238,14 +238,14 @@ export function AdminLoyalty(): React.ReactElement {
 
                 {/* Active toggle */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-white/30">{c.is_active ? 'Active' : 'Off'}</span>
+                  <span className="text-[10px] text-white/60">{c.is_active ? 'Active' : 'Off'}</span>
                   <Switch checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
                     className="scale-75" />
                 </div>
 
                 {/* Delete */}
                 <button onClick={() => setDeleteId(c.id)}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-white/25 hover:text-red-400 transition-all">
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-white/60 hover:text-red-400 transition-all">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </motion.div>

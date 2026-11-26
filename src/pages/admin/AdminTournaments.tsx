@@ -282,8 +282,8 @@ function getHealthColor(status: TournamentHealthStatus): string {
     case 'healthy': return 'text-green-500 bg-green-500/10 border-green-500/30';
     case 'warning': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30';
     case 'critical': return 'text-red-500 bg-red-500/10 border-red-500/30';
-    case 'suspended': return 'text-slate-500 bg-slate-500/10 border-slate-500/30';
-    default: return 'text-slate-500 bg-slate-500/10 border-slate-500/30';
+    case 'suspended': return 'text-slate-400 bg-slate-500/10 border-slate-500/30';
+    default: return 'text-slate-400 bg-slate-500/10 border-slate-500/30';
   }
 }
 
@@ -439,7 +439,7 @@ function FilterPanel({
           <div className="p-4 space-y-4 bg-slate-900/50">
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Status</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Status</label>
                 <Select value={filters.status} onValueChange={(v) => onChange({ ...filters, status: v as TournamentFilters['status'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -456,7 +456,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Game</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Game</label>
                 <Select value={filters.game} onValueChange={(v) => onChange({ ...filters, game: v })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -471,7 +471,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Health Status</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Health Status</label>
                 <Select value={filters.healthStatus} onValueChange={(v) => onChange({ ...filters, healthStatus: v as TournamentFilters['healthStatus'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -487,7 +487,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Fraud Risk</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Fraud Risk</label>
                 <Select value={filters.fraudRisk} onValueChange={(v) => onChange({ ...filters, fraudRisk: v as TournamentFilters['fraudRisk'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -505,7 +505,7 @@ function FilterPanel({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Date Range</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Date Range</label>
                 <Select value={filters.dateRange} onValueChange={(v) => onChange({ ...filters, dateRange: v as TournamentFilters['dateRange'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -521,7 +521,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Sort By</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Sort By</label>
                 <Select value={filters.sortBy} onValueChange={(v) => onChange({ ...filters, sortBy: v as TournamentFilters['sortBy'] })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -538,7 +538,7 @@ function FilterPanel({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-500 uppercase tracking-wider">Region</label>
+                <label className="text-xs text-slate-400 uppercase tracking-wider">Region</label>
                 <Select value={filters.region} onValueChange={(v) => onChange({ ...filters, region: v })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700">
                     <SelectValue />
@@ -646,22 +646,22 @@ function TournamentDetailSheet({
             <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <Users className="w-4 h-4 mx-auto mb-1 text-cyan-400" />
               <p className="text-lg font-bold text-white">{participants.length}</p>
-              <p className="text-[10px] text-slate-500">Players</p>
+              <p className="text-[10px] text-slate-400">Players</p>
             </div>
             <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <DollarSign className="w-4 h-4 mx-auto mb-1 text-yellow-400" />
               <p className="text-lg font-bold text-white">{tournament.prize_pool}</p>
-              <p className="text-[10px] text-slate-500">Prize Pool</p>
+              <p className="text-[10px] text-slate-400">Prize Pool</p>
             </div>
             <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <Calendar className="w-4 h-4 mx-auto mb-1 text-purple-400" />
               <p className="text-sm font-bold text-white">{format(new Date(tournament.date), 'MMM d')}</p>
-              <p className="text-[10px] text-slate-500">{format(new Date(tournament.date), 'h:mm a')}</p>
+              <p className="text-[10px] text-slate-400">{format(new Date(tournament.date), 'h:mm a')}</p>
             </div>
             <div className="p-2 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
               <Flag className="w-4 h-4 mx-auto mb-1 text-orange-400" />
               <p className="text-lg font-bold text-white">{disputes.filter(d => d.status === 'open' || d.status === 'under_review').length}</p>
-              <p className="text-[10px] text-slate-500">Disputes</p>
+              <p className="text-[10px] text-slate-400">Disputes</p>
             </div>
           </div>
         </SheetHeader>
@@ -777,19 +777,19 @@ function TournamentDetailSheet({
             {/* Tournament Details Grid */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-500">Format</p>
+                <p className="text-xs text-slate-400">Format</p>
                 <p className="text-sm font-medium text-white">{tournament.format || 'Standard'}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-500">Duration</p>
+                <p className="text-xs text-slate-400">Duration</p>
                 <p className="text-sm font-medium text-white">{tournament.duration}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-500">Entry Fee</p>
+                <p className="text-xs text-slate-400">Entry Fee</p>
                 <p className="text-sm font-medium text-white">{tournament.entry_fee || 'Free'}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-900/30 border border-slate-800">
-                <p className="text-xs text-slate-500">Verification Required</p>
+                <p className="text-xs text-slate-400">Verification Required</p>
                 <p className="text-sm font-medium text-white">{tournament.requires_verification ? 'Yes' : 'No'}</p>
               </div>
             </div>
@@ -802,7 +802,7 @@ function TournamentDetailSheet({
               </h4>
               <div className="flex items-center gap-3">
                 <Avatar className="w-10 h-10">
-                  <AvatarImage src={tournament.profiles?.avatar_url || ''} />
+                  <AvatarImage src={tournament.profiles?.avatar_url || ''} alt="" />
                   <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
                     {tournament.profiles?.username?.[0]?.toUpperCase() || '?'}
                   </AvatarFallback>
@@ -891,7 +891,7 @@ function TournamentDetailSheet({
           
           <TabsContent value="participants" className="mt-4">
             {participants.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">
+              <div className="text-center py-8 text-slate-400">
                 <Users className="w-12 h-12 mx-auto mb-3 opacity-20" />
                 <p>No participants registered yet</p>
               </div>
@@ -899,16 +899,16 @@ function TournamentDetailSheet({
               <div className="space-y-2">
                 {participants.map((p, i) => (
                   <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-800">
-                    <span className="text-xs text-slate-500 w-6">{i + 1}</span>
+                    <span className="text-xs text-slate-400 w-6">{i + 1}</span>
                     <Avatar className="w-8 h-8">
-                      <AvatarImage src={p.profiles?.avatar_url || ''} />
+                      <AvatarImage src={p.profiles?.avatar_url || ''} alt="" />
                       <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs">
                         {p.profiles?.username?.[0]?.toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-white truncate">{p.profiles?.username || 'Unknown'}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         GamerCred: {p.profiles?.gamercred || 0} • Registered {formatDistanceToNow(new Date(p.registered_at), { addSuffix: true })}
                       </p>
                     </div>
@@ -937,7 +937,7 @@ function TournamentDetailSheet({
           
           <TabsContent value="disputes" className="mt-4">
             {disputes.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">
+              <div className="text-center py-8 text-slate-400">
                 <CheckCircle2 className="w-12 h-12 mx-auto mb-3 opacity-20 text-green-500" />
                 <p>No disputes reported</p>
               </div>
@@ -977,13 +977,13 @@ function TournamentDetailSheet({
                           </Badge>
                         </div>
                         <p className="text-sm font-medium text-white">{dispute.type.replace('_', ' ')}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           Reported by {dispute.reported_by_username || dispute.reported_by} • {formatDistanceToNow(new Date(dispute.created_at), { addSuffix: true })}
                         </p>
                       </div>
                       {dispute.match_details && (
                         <div className="text-right">
-                          <p className="text-xs text-slate-500">Match</p>
+                          <p className="text-xs text-slate-400">Match</p>
                           <p className="text-sm font-medium text-white">
                             Round {dispute.match_details.round} • Match {dispute.match_details.match_number}
                           </p>
@@ -1028,10 +1028,10 @@ function TournamentDetailSheet({
                     
                     {dispute.resolution && (
                       <div className="mt-3 p-3 rounded bg-slate-900/50">
-                        <p className="text-xs text-slate-500 mb-1">Resolution</p>
+                        <p className="text-xs text-slate-400 mb-1">Resolution</p>
                         <p className="text-sm text-slate-300">{dispute.resolution}</p>
                         {dispute.resolved_by && (
-                          <p className="text-xs text-slate-500 mt-1">
+                          <p className="text-xs text-slate-400 mt-1">
                             Resolved by {dispute.resolved_by} • {dispute.resolved_at && formatDistanceToNow(new Date(dispute.resolved_at), { addSuffix: true })}
                           </p>
                         )}
@@ -1055,7 +1055,7 @@ function TournamentDetailSheet({
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800">
-                <p className="text-xs text-slate-500">Dispute</p>
+                <p className="text-xs text-slate-400">Dispute</p>
                 <p className="text-sm font-medium text-white">{selectedDispute?.type.replace('_', ' ')}</p>
                 <p className="text-sm text-slate-400">{selectedDispute?.description}</p>
               </div>
@@ -1611,7 +1611,7 @@ export function AdminTournaments(): React.ReactElement {
               <Icon className={cn("w-5 h-5", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-slate-500">{label}</p>
+                <p className="text-[10px] text-slate-400">{label}</p>
               </div>
             </CardContent>
           </Card>
@@ -1621,7 +1621,7 @@ export function AdminTournaments(): React.ReactElement {
       {/* Search and Filters */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             placeholder="Search tournaments by name, game, or region..."
             value={searchQuery}
@@ -1649,7 +1649,7 @@ export function AdminTournaments(): React.ReactElement {
         <div className="text-center py-12">
           <Trophy className="w-16 h-16 mx-auto mb-4 text-slate-700" />
           <h3 className="text-lg font-medium text-white mb-2">No tournaments found</h3>
-          <p className="text-slate-500">Try adjusting your filters or search query</p>
+          <p className="text-slate-400">Try adjusting your filters or search query</p>
         </div>
       ) : (
         <div className="space-y-2">

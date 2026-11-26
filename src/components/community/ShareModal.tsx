@@ -46,12 +46,12 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
         className="w-full max-w-sm mx-auto bg-[#0d0d1e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
           <h2 className="font-orbitron font-bold text-sm text-white">Share</h2>
-          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5">
           <div className="p-3 rounded-xl bg-white/4 border border-white/8 mb-4">
             <p className="text-xs text-white/60 font-medium truncate">{title}</p>
-            <p className="text-[10px] text-white/30 mt-0.5">by @{authorUsername} · PulsePlay.gg</p>
+            <p className="text-[10px] text-white/60 mt-0.5">by @{authorUsername} · PulsePlay.gg</p>
           </div>
           <div className="grid grid-cols-2 gap-2 mb-4">
             {PLATFORMS.map(p => (
@@ -64,7 +64,7 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
           <button onClick={copyLink}
             className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/6 border border-white/10 hover:bg-white/10 transition-all">
             <span className="text-xs text-white/50 font-mono truncate mr-3">{url.replace('https://', '')}</span>
-            {copied ? <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" /> : <Copy className="w-4 h-4 text-white/40 flex-shrink-0" />}
+            {copied ? <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" /> : <Copy className="w-4 h-4 text-white/60 flex-shrink-0" />}
           </button>
         </div>
       </motion.div>

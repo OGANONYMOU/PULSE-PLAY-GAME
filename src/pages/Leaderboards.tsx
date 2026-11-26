@@ -38,7 +38,7 @@ function RankBadge({ rank }: { rank: number }): React.ReactElement {
   if (rank === 1) return <span className="text-xl">🥇</span>;
   if (rank === 2) return <span className="text-xl">🥈</span>;
   if (rank === 3) return <span className="text-xl">🥉</span>;
-  return <span className="font-orbitron font-black text-sm text-white/40">{rank}</span>;
+  return <span className="font-orbitron font-black text-sm text-white/60">{rank}</span>;
 }
 
 // ── Avatar ─────────────────────────────────────────────────────────────────
@@ -73,17 +73,17 @@ function GamerCredBoard({ data, loading }: { data: PlayerRow[]; loading: boolean
                 <span className="font-semibold text-sm text-white truncate">{p.profiles?.username ?? '—'}</span>
                 {p.verified_badge && <Shield className="w-3 h-3 text-cyan-400 flex-shrink-0" />}
               </div>
-              <p className="text-[11px] text-white/35">{p.tournaments_played} tournaments · {winRate}% win rate</p>
+              <p className="text-[11px] text-white/60">{p.tournaments_played} tournaments · {winRate}% win rate</p>
             </div>
             <div className="text-right flex-shrink-0">
               <p className="font-orbitron font-black text-base text-cyan-400">{p.score.toLocaleString()}</p>
-              <p className="text-[9px] text-white/25">GamerCred</p>
+              <p className="text-[9px] text-white/60">GamerCred</p>
             </div>
           </motion.div>
         );
       })}
       {!loading && data.length === 0 && (
-        <div className="text-center py-16 text-white/30 text-sm">No rankings yet. Play some tournaments!</div>
+        <div className="text-center py-16 text-white/60 text-sm">No rankings yet. Play some tournaments!</div>
       )}
     </div>
   );
@@ -107,12 +107,12 @@ function PulsePointsBoard({ data, loading }: { data: PulseRow[]; loading: boolea
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-base text-purple-400">{p.balance.toLocaleString()}</p>
-            <p className="text-[9px] text-white/25">PP</p>
+            <p className="text-[9px] text-white/60">PP</p>
           </div>
         </motion.div>
       ))}
       {!loading && data.length === 0 && (
-        <div className="text-center py-16 text-white/30 text-sm">No points earned yet.</div>
+        <div className="text-center py-16 text-white/60 text-sm">No points earned yet.</div>
       )}
     </div>
   );
@@ -131,23 +131,23 @@ function ClubsBoard({ data, loading }: { data: ClubRow[]; loading: boolean }): R
             (i < 3 ? 'bg-gradient-to-r from-yellow-500/8 to-transparent border-yellow-500/15' : 'bg-white/3 border-white/7')}>
           <div className="w-8 flex items-center justify-center flex-shrink-0"><RankBadge rank={i + 1} /></div>
           <div className="w-9 h-9 rounded-xl bg-white/8 flex items-center justify-center text-base flex-shrink-0">
-            {c.games?.icon ?? <Users className="w-4 h-4 text-white/20" />}
+            {c.games?.icon ?? <Users className="w-4 h-4 text-white/60" />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-sm text-white truncate">{c.name}</span>
-              <span className="text-[10px] font-mono text-white/30">[{c.tag}]</span>
+              <span className="text-[10px] font-mono text-white/60">[{c.tag}]</span>
             </div>
-            <p className="text-[11px] text-white/35">{c.member_count} members · {c.wins}W {c.losses}L</p>
+            <p className="text-[11px] text-white/60">{c.member_count} members · {c.wins}W {c.losses}L</p>
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-base text-yellow-400">{c.points.toLocaleString()}</p>
-            <p className="text-[9px] text-white/25">pts</p>
+            <p className="text-[9px] text-white/60">pts</p>
           </div>
         </motion.div>
       ))}
       {!loading && data.length === 0 && (
-        <div className="text-center py-16 text-white/30 text-sm">No clubs ranked yet.</div>
+        <div className="text-center py-16 text-white/60 text-sm">No clubs ranked yet.</div>
       )}
     </div>
   );
@@ -207,7 +207,7 @@ export function Leaderboards(): React.ReactElement {
           <h1 className="font-orbitron text-3xl sm:text-4xl font-black text-white mb-3">
             <span className="gradient-text">Leaderboards</span>
           </h1>
-          <p className="text-white/45 text-sm">See who's dominating the PulsePlay arena</p>
+          <p className="text-white/60 text-sm">See who's dominating the PulsePlay arena</p>
         </motion.div>
 
         {/* Tab pills */}
@@ -218,20 +218,20 @@ export function Leaderboards(): React.ReactElement {
                 className={'flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ' +
                   (tab === t.id
                     ? 'bg-white/12 border-white/20 text-white'
-                    : 'border-white/8 text-white/40 hover:border-white/15 hover:text-white/70')}>
+                    : 'border-white/8 text-white/60 hover:border-white/15 hover:text-white/70')}>
                 <t.icon className={'w-3.5 h-3.5 ' + (tab === t.id ? t.color : '')} />
                 {t.label}
               </button>
             ))}
           </div>
           <button onClick={() => setLastRefresh(Date.now())} disabled={loading}
-            className="self-center rounded-full border border-white/8 p-2 text-white/30 transition-all hover:border-white/20 hover:text-white sm:self-auto">
+            className="self-center rounded-full border border-white/8 p-2 text-white/60 transition-all hover:border-white/20 hover:text-white sm:self-auto">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </button>
         </div>
 
         {/* Active tab description */}
-        <p className="text-center text-xs text-white/25 mb-5">
+        <p className="text-center text-xs text-white/60 mb-5">
           {TABS.find(t => t.id === tab)?.desc}
         </p>
 

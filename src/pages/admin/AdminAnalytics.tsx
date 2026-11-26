@@ -22,7 +22,7 @@ interface TopGame     { name: string; icon: string; players: number; tournaments
 function Tip(p: { active?: boolean; payload?: Array<{ name: string; value: number; color: string }>; label?: string }): React.ReactElement {
   return p.active && p.payload?.length ? (
     <div className="bg-card/98 border border-white/10 rounded-xl px-4 py-2.5 text-xs shadow-xl">
-      <p className="text-white/40 mb-1.5">{p.label}</p>
+      <p className="text-white/60 mb-1.5">{p.label}</p>
       {p.payload.map(e => (
         <p key={e.name} className="font-bold" style={{ color: e.color }}>{e.name}: {e.value}</p>
       ))}
@@ -47,7 +47,7 @@ function Kpi(p: {
           <p.Icon className={'w-4.5 h-4.5 ' + p.color} />
         </div>
         <div className="font-orbitron text-2xl font-black text-white mb-0.5">{p.value}</div>
-        <div className="text-xs text-white/45 font-medium">{p.label}</div>
+        <div className="text-xs text-white/60 font-medium">{p.label}</div>
         <div className="flex items-center gap-1 mt-1.5">
           <ArrowUpRight className="w-3 h-3 text-green-400" />
           <span className="text-[10px] text-green-400">{p.sub}</span>
@@ -76,7 +76,7 @@ function Section(p: {
             <p.icon className="w-4 h-4 text-cyan-400" />
             {p.title}
           </h2>
-          {p.sub ? <p className="text-xs text-white/30 mt-0.5">{p.sub}</p> : null}
+          {p.sub ? <p className="text-xs text-white/60 mt-0.5">{p.sub}</p> : null}
         </div>
       </div>
       {p.children}
@@ -169,11 +169,11 @@ export function AdminAnalytics(): React.ReactElement {
       >
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Analytics</h1>
-          <p className="text-white/35 text-sm">Platform performance and engagement metrics</p>
+          <p className="text-white/60 text-sm">Platform performance and engagement metrics</p>
         </div>
         <Button
           variant="ghost" size="sm" onClick={load} disabled={loading}
-          className="text-white/40 hover:text-white hover:bg-white/8 h-8 gap-2 text-xs"
+          className="text-white/60 hover:text-white hover:bg-white/8 h-8 gap-2 text-xs"
         >
           <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />Refresh
         </Button>
@@ -245,7 +245,7 @@ export function AdminAnalytics(): React.ReactElement {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-white/25 text-xs text-center py-8">No data yet</p>
+            <p className="text-white/60 text-xs text-center py-8">No data yet</p>
           )}
         </Section>
       </div>
@@ -282,12 +282,12 @@ export function AdminAnalytics(): React.ReactElement {
                 const pct = Math.round((g.players / max) * 100);
                 return (
                   <div key={g.name} className="flex items-center gap-3">
-                    <span className="text-white/25 text-xs w-4 text-right font-mono">{i + 1}</span>
+                    <span className="text-white/60 text-xs w-4 text-right font-mono">{i + 1}</span>
                     <span className="text-xl flex-shrink-0">{g.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-medium text-white truncate">{g.name}</span>
-                        <span className="text-xs text-white/35 flex items-center gap-1 flex-shrink-0 ml-2">
+                        <span className="text-xs text-white/60 flex items-center gap-1 flex-shrink-0 ml-2">
                           <Clock className="w-3 h-3" />
                           {g.players.toLocaleString()}
                         </span>
@@ -304,7 +304,7 @@ export function AdminAnalytics(): React.ReactElement {
               })}
             </div>
           ) : (
-            <p className="text-white/25 text-xs text-center py-8">No game data yet</p>
+            <p className="text-white/60 text-xs text-center py-8">No game data yet</p>
           )}
         </Section>
       </div>

@@ -173,7 +173,7 @@ function MetricCard({
         </div>
         <div className="mt-3">
           <p className="text-2xl font-bold text-white">{value}</p>
-          <p className="text-xs text-slate-500">{label}</p>
+          <p className="text-xs text-slate-400">{label}</p>
         </div>
       </CardContent>
     </Card>
@@ -214,7 +214,7 @@ function IncidentCard({
           </div>
           <div>
             <h4 className="font-medium text-slate-200 line-clamp-1">{incident.title}</h4>
-            <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+            <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
               <Clock className="w-3 h-3" />
               {formatDistanceToNow(new Date(incident.createdAt), { addSuffix: true })}
               {incident.assignedTo && (
@@ -247,7 +247,7 @@ function IncidentCard({
           {incident.metrics.map((metric, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <span className="text-sm font-medium text-white">{metric.value}{metric.unit}</span>
-              <span className="text-xs text-slate-500">{metric.label}</span>
+              <span className="text-xs text-slate-400">{metric.label}</span>
               {metric.change !== undefined && metric.change !== 0 && (
                 <span className={cn(
                   "text-xs flex items-center",
@@ -265,12 +265,12 @@ function IncidentCard({
       {/* Affected Entities */}
       <div className="flex flex-wrap gap-2 mt-3">
         {incident.affectedEntities.slice(0, 3).map((entity, i) => (
-          <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-500">
+          <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-400">
             {entity.type}: {entity.name}
           </Badge>
         ))}
         {incident.affectedEntities.length > 3 && (
-          <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-500">
+          <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-400">
             +{incident.affectedEntities.length - 3} more
           </Badge>
         )}
@@ -279,7 +279,7 @@ function IncidentCard({
       {/* Notes indicator */}
       {incident.notes.length > 0 && (
         <div className="absolute bottom-4 right-4">
-          <div className="flex items-center gap-1 text-xs text-slate-500">
+          <div className="flex items-center gap-1 text-xs text-slate-400">
             <MessageSquare className="w-3 h-3" />
             {incident.notes.length}
           </div>
@@ -362,7 +362,7 @@ function IncidentDetailSheet({
             <h4 className="text-sm font-medium text-slate-300">Timeline</h4>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-slate-400">
-                <Clock className="w-4 h-4 text-slate-500" />
+                <Clock className="w-4 h-4 text-slate-400" />
                 <span>Created {format(new Date(incident.createdAt), 'MMM d, yyyy HH:mm')}</span>
               </div>
               {incident.acknowledgedAt && (
@@ -388,7 +388,7 @@ function IncidentDetailSheet({
                 {incident.metrics.map((metric, i) => (
                   <div key={i} className="p-3 rounded-lg bg-slate-900/50 border border-slate-800">
                     <p className="text-lg font-semibold text-white">{metric.value}{metric.unit}</p>
-                    <p className="text-xs text-slate-500">{metric.label}</p>
+                    <p className="text-xs text-slate-400">{metric.label}</p>
                     {metric.change !== undefined && metric.change !== 0 && (
                       <p className={cn(
                         "text-xs mt-1 flex items-center gap-1",
@@ -411,7 +411,7 @@ function IncidentDetailSheet({
               {incident.affectedEntities.map((entity, i) => (
                 <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-slate-900/50 border border-slate-800">
                   <div className="flex items-center gap-3">
-                    <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-500 capitalize">
+                    <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-400 capitalize">
                       {entity.type}
                     </Badge>
                     <span className="text-sm text-slate-300">{entity.name}</span>
@@ -446,7 +446,7 @@ function IncidentDetailSheet({
                       </AvatarFallback>
                     </Avatar>
                     <span className="text-xs font-medium text-slate-300">{note.authorName}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-400">
                       {formatDistanceToNow(new Date(note.createdAt), { addSuffix: true })}
                     </span>
                   </div>
@@ -870,7 +870,7 @@ export function AdminIncidents(): React.ReactElement {
         <Card className="bg-slate-900/50 border-slate-800">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.active ?? 0}</p>
-            <p className="text-xs text-slate-500">Active Incidents</p>
+            <p className="text-xs text-slate-400">Active Incidents</p>
           </CardContent>
         </Card>
         <Card className="bg-slate-900/50 border-red-500/30">
@@ -888,13 +888,13 @@ export function AdminIncidents(): React.ReactElement {
         <Card className="bg-slate-900/50 border-slate-800">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.acknowledged ?? 0}</p>
-            <p className="text-xs text-slate-500">Acknowledged</p>
+            <p className="text-xs text-slate-400">Acknowledged</p>
           </CardContent>
         </Card>
         <Card className="bg-slate-900/50 border-slate-800">
           <CardContent className="p-4 text-center">
             <p className="text-3xl font-bold text-white">{stats?.resolvedToday ?? 0}</p>
-            <p className="text-xs text-slate-500">Resolved Today</p>
+            <p className="text-xs text-slate-400">Resolved Today</p>
           </CardContent>
         </Card>
       </div>
@@ -980,7 +980,7 @@ export function AdminIncidents(): React.ReactElement {
               <CardContent className="p-12 text-center">
                 <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-slate-300">All Clear</h3>
-                <p className="text-slate-500 mt-1">No active incidents matching your filters</p>
+                <p className="text-slate-400 mt-1">No active incidents matching your filters</p>
               </CardContent>
             </Card>
           ) : (

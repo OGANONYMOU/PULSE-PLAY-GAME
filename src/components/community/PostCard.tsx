@@ -98,7 +98,7 @@ export function PostCard({
       {/* Header */}
       <div className="flex items-start gap-3 mb-3">
         <Avatar className="w-9 h-9 flex-shrink-0">
-          {avatarUrl && <AvatarImage src={avatarUrl} />}
+          {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
           <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
             {initials}
           </AvatarFallback>
@@ -163,7 +163,7 @@ export function PostCard({
           {comments.map(c => (
             <div key={c.id} className="flex gap-2 group">
               <Avatar className="w-7 h-7 flex-shrink-0">
-                {c.profiles?.avatar_url && <AvatarImage src={c.profiles.avatar_url} />}
+                {c.profiles?.avatar_url && <AvatarImage src={c.profiles.avatar_url} alt="" />}
                 <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-[10px] font-bold">
                   {c.profiles?.username?.[0]?.toUpperCase() ?? '?'}
                 </AvatarFallback>

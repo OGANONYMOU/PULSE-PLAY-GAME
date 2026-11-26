@@ -188,12 +188,12 @@ function StepIndicator({ currentStep }: { currentStep: number }) {
               <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all ${
                 isComplete ? 'bg-green-500/20 border border-green-500/40 text-green-400' :
                 isActive ? 'bg-gradient-to-br from-cyan-500 to-purple-600 text-white shadow-lg shadow-cyan-500/20' :
-                'bg-white/5 border border-white/10 text-white/30'
+                'bg-white/5 border border-white/10 text-white/60'
               }`}>
                 {isComplete ? <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" /> : <Icon className="w-4 h-4 sm:w-5 sm:h-5" />}
               </div>
               <span className={`text-[10px] uppercase tracking-wider hidden sm:block ${
-                isActive ? 'text-cyan-400' : 'text-white/30'
+                isActive ? 'text-cyan-400' : 'text-white/60'
               }`}>
                 {step.label}
               </span>
@@ -217,7 +217,7 @@ function FieldLabel({ label, required, hint }: { label: string; required?: boole
       {required && <span className="text-red-400 text-xs">*</span>}
       {hint && (
         <div className="group relative">
-          <Info className="w-3 h-3 text-white/25 cursor-help" />
+          <Info className="w-3 h-3 text-white/60 cursor-help" />
           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-[#0d0d1e] border border-white/10 rounded-lg text-[10px] text-white/55 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 shadow-xl">
             {hint}
           </div>
@@ -271,7 +271,7 @@ function StepOrganizer({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-orbitron font-bold text-lg text-white">Select Organizer</h2>
-          <p className="text-sm text-white/40 mt-0.5">Choose which organizer will host this tournament</p>
+          <p className="text-sm text-white/60 mt-0.5">Choose which organizer will host this tournament</p>
         </div>
         <Button size="sm" variant="outline" onClick={() => setShowCreate(v => !v)}
           className="border-white/15 text-white/60 hover:text-white gap-1.5 shrink-0">
@@ -286,7 +286,7 @@ function StepOrganizer({
           <p className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Create New Organizer</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Name *</label>
+              <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Name *</label>
               <Input value={newName} onChange={e => {
                 const n = e.target.value;
                 setNewName(n);
@@ -294,7 +294,7 @@ function StepOrganizer({
               }} placeholder="My Esports Club" className="bg-white/5 border-white/10 text-sm h-9" />
             </div>
             <div>
-              <label className="text-[10px] text-white/40 uppercase tracking-wider block mb-1">Slug *</label>
+              <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Slug *</label>
               <Input value={newSlug} onChange={e => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                 placeholder="my-esports-club" className="bg-white/5 border-white/10 text-sm font-mono h-9" />
             </div>
@@ -314,7 +314,7 @@ function StepOrganizer({
         <div className="text-center py-8 rounded-xl bg-white/3 border border-white/8">
           <Building2 className="w-12 h-12 mx-auto text-white/15 mb-3" />
           <p className="text-sm font-bold text-white mb-1">No organizers yet</p>
-          <p className="text-xs text-white/40 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-white/60 mb-4 max-w-xs mx-auto">
             Create an organizer to host tournaments under a branded identity.
           </p>
           <Button size="sm" onClick={() => setShowCreate(true)} className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
@@ -331,14 +331,14 @@ function StepOrganizer({
                   : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
               }`}>
               <Avatar className="w-12 h-12 rounded-xl flex-shrink-0">
-                <AvatarImage src={org.avatar_url ?? undefined} />
+                <AvatarImage src={org.avatar_url ?? undefined} alt="" />
                 <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl">
                   <Building2 className="w-5 h-5 text-white" />
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-white truncate">{org.name}</p>
-                <p className="text-xs text-white/40">{org.tournament_count} tournaments hosted</p>
+                <p className="text-xs text-white/60">{org.tournament_count} tournaments hosted</p>
               </div>
               {form.organizer_id === org.id && <CheckCircle className="w-5 h-5 text-cyan-400 shrink-0" />}
             </button>
@@ -420,7 +420,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                   Esports
                 </span>
               </div>
-              <p className="text-xs text-white/40">Brackets, elimination, Swiss</p>
+              <p className="text-xs text-white/60">Brackets, elimination, Swiss</p>
             </button>
 
             <button
@@ -441,7 +441,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                   Football/League
                 </span>
               </div>
-              <p className="text-xs text-white/40">Tables, fixtures, standings</p>
+              <p className="text-xs text-white/60">Tables, fixtures, standings</p>
             </button>
 
             <button
@@ -472,7 +472,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                   Battle Royale
                 </span>
               </div>
-              <p className="text-xs text-white/40">PUBG, Free Fire, CODM BR</p>
+              <p className="text-xs text-white/60">PUBG, Free Fire, CODM BR</p>
             </button>
           </div>
 
@@ -557,8 +557,8 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                       <span className="text-base">{preset.emoji}</span>
                       <p className={`font-semibold text-sm ${form.br_preset === id ? 'text-orange-300' : 'text-white/70'}`}>{preset.label}</p>
                     </div>
-                    <p className="text-[10px] text-white/40">{preset.description}</p>
-                    <div className="flex gap-3 mt-2 text-[9px] text-white/30">
+                    <p className="text-[10px] text-white/60">{preset.description}</p>
+                    <div className="flex gap-3 mt-2 text-[9px] text-white/60">
                       <span>+{preset.kill_points} per kill</span>
                       <span>#{1} = {preset.placement_points[0]}pts</span>
                       <span>{preset.games_per_session} games/session</span>
@@ -577,7 +577,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                       className={`flex-1 py-2 rounded-xl border text-xs font-orbitron font-black transition-all ${
                         (form.br_games_per_session ?? 4) === n
                           ? 'bg-orange-500/15 border-orange-500/35 text-orange-400'
-                          : 'border-white/10 text-white/40 hover:border-white/20'
+                          : 'border-white/10 text-white/60 hover:border-white/20'
                       }`}
                     >{n}</button>
                   ))}
@@ -623,7 +623,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                   <p className={`font-orbitron font-bold text-sm ${form.tournament_family === 'football' ? 'text-green-400' : 'text-yellow-400'}`}>
                     ⚡ eFootball Quick Setup
                   </p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/60">
                     Auto-configure recommended settings for eFootball tournaments
                   </p>
                 </div>
@@ -801,7 +801,7 @@ export function TournamentCreateNew() {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center px-6 text-center">
         <div>
-          <Shield className="w-14 h-14 mx-auto text-white/20 mb-4" />
+          <Shield className="w-14 h-14 mx-auto text-white/60 mb-4" />
           <p className="text-white/50 text-lg mb-4">Sign in to create tournaments</p>
           <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
             <Link to="/signin">Sign In</Link>
@@ -817,7 +817,7 @@ export function TournamentCreateNew() {
   return (
     <div className="min-h-screen pt-20 sm:pt-24 pb-16 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto">
-        <Link to="/tournaments" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 mb-6 transition-colors">
+        <Link to="/tournaments" className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white/70 mb-6 transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" />Back to Tournaments
         </Link>
 
@@ -825,7 +825,7 @@ export function TournamentCreateNew() {
           <h1 className="font-orbitron text-2xl sm:text-3xl font-black text-white mb-2">
             Create Tournament
           </h1>
-          <p className="text-white/40 text-sm">
+          <p className="text-white/60 text-sm">
             Set up a professional competition for your community
           </p>
         </div>
@@ -892,7 +892,7 @@ export function TournamentCreateNew() {
                           key={f}
                           onClick={() => setForm(prev => ({ ...prev, format: f }))}
                           className={`py-2 rounded-lg border text-xs font-bold transition-all ${
-                            form.format === f ? 'bg-cyan-500/15 border-cyan-500/35 text-cyan-400' : 'border-white/10 text-white/45 hover:border-white/20'
+                            form.format === f ? 'bg-cyan-500/15 border-cyan-500/35 text-cyan-400' : 'border-white/10 text-white/60 hover:border-white/20'
                           }`}
                         >
                           {f.replace('_', ' ').replace('best of', 'BO').toUpperCase()}
@@ -909,7 +909,7 @@ export function TournamentCreateNew() {
                           key={n}
                           onClick={() => setForm(prev => ({ ...prev, max_players: n }))}
                           className={`py-2 rounded-lg border text-xs font-orbitron font-black transition-all ${
-                            form.max_players === n ? 'bg-purple-500/15 border-purple-500/35 text-purple-400' : 'border-white/10 text-white/45 hover:border-white/20'
+                            form.max_players === n ? 'bg-purple-500/15 border-purple-500/35 text-purple-400' : 'border-white/10 text-white/60 hover:border-white/20'
                           }`}
                         >
                           {n}
@@ -936,7 +936,7 @@ export function TournamentCreateNew() {
                         <o.icon className="w-4 h-4 text-white/50 flex-shrink-0" />
                         <div>
                           <p className="text-xs font-semibold text-white">{o.label}</p>
-                          <p className="text-[10px] text-white/35">{o.desc}</p>
+                          <p className="text-[10px] text-white/60">{o.desc}</p>
                         </div>
                       </button>
                     ))}
@@ -1071,14 +1071,14 @@ export function TournamentCreateNew() {
                 <div className="p-5 rounded-2xl bg-white/4 border border-white/10 space-y-4">
                   <div className="flex items-center gap-3 pb-4 border-b border-white/10">
                     <Avatar className="w-12 h-12 rounded-xl">
-                      <AvatarImage src={selectedOrganizer?.avatar_url || undefined} />
+                      <AvatarImage src={selectedOrganizer?.avatar_url || undefined} alt="" />
                       <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl">
                         <Building2 className="w-5 h-5 text-white" />
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <p className="font-orbitron font-bold text-base text-white">{form.name}</p>
-                      <p className="text-xs text-white/40">Hosted by {selectedOrganizer?.name}</p>
+                      <p className="text-xs text-white/60">Hosted by {selectedOrganizer?.name}</p>
                     </div>
                   </div>
 
@@ -1096,7 +1096,7 @@ export function TournamentCreateNew() {
                       ['Check-in', form.requires_check_in ? 'Required' : 'Not required'],
                     ].map(([k, v]) => (
                       <div key={k} className="flex items-center justify-between">
-                        <span className="text-white/40 text-xs">{k}</span>
+                        <span className="text-white/60 text-xs">{k}</span>
                         <span className="text-white text-xs font-semibold capitalize">{v}</span>
                       </div>
                     ))}

@@ -3,9 +3,10 @@
 // Intelligent command center with real-time metrics, alerts, and quick actions
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/lib/supabase';
 import { useAdmin } from '@/contexts/AdminContext';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -123,7 +124,7 @@ function MetricCard({
             <div className="text-sm text-slate-400 mt-1">{title}</div>
             
             {changeLabel && (
-              <div className="text-xs text-slate-500 mt-2">{changeLabel}</div>
+              <div className="text-xs text-slate-400 mt-2">{changeLabel}</div>
             )}
           </>
         )}
@@ -186,7 +187,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
                 <p className="text-sm font-medium text-slate-200">
                   {activity.title}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   {activity.description}
                 </p>
                 {activity.actor && (
@@ -202,7 +203,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
                   </div>
                 )}
               </div>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-400">
                 {formatDistanceToNowShort(activity.created_at)}
               </span>
             </div>
@@ -211,7 +212,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
       ))}
 
       {activities.length === 0 && (
-        <div className="text-center py-8 text-slate-500">
+        <div className="text-center py-8 text-slate-400">
           <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No recent activity</p>
         </div>
@@ -270,7 +271,7 @@ function QuickActionsPanel() {
             <action.icon className="w-5 h-5" />
           </div>
           <p className="text-sm font-medium text-slate-200">{action.label}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Quick action</p>
+          <p className="text-xs text-slate-400 mt-0.5">Quick action</p>
         </motion.button>
       ))}
     </div>
@@ -279,57 +280,43 @@ function QuickActionsPanel() {
 
 // ── System Health Monitor ────────────────────────────────────────────────────
 
+/** Measures the real round-trip to the database; nothing here is a placeholder figure. */
 function SystemHealthMonitor() {
-  const { metrics } = useAdmin();
-  const systemMetrics = metrics?.system;
+  const [state, setState] = useState<{ ms: number | null; ok: boolean; checkedAt: Date } | null>(null);
 
-  const healthChecks = [
-    { name: 'API Response', value: systemMetrics?.response_time || 120, threshold: 500, unit: 'ms' },
-    { name: 'Uptime', value: systemMetrics?.uptime || 99.9, threshold: 99, unit: '%' },
-    { name: 'Error Rate', value: (systemMetrics?.error_rate || 0.01) * 100, threshold: 5, unit: '%' },
-  ];
+  const check = useCallback(async () => {
+    const t0 = performance.now();
+    const { error } = await supabase.from('games').select('id', { head: true, count: 'exact' }).limit(1);
+    setState({ ms: error ? null : Math.round(performance.now() - t0), ok: !error, checkedAt: new Date() });
+  }, []);
+
+  useEffect(() => {
+    check();
+    const t = setInterval(check, 60_000);
+    return () => clearInterval(t);
+  }, [check]);
+
+  if (!state) return <p className="text-xs text-slate-400">Checking…</p>;
+  const slow = state.ms !== null && state.ms > 800;
+  const label = !state.ok ? 'Database unreachable' : slow ? 'Database responding slowly' : 'Database reachable';
+  const tone = !state.ok ? 'red' : slow ? 'yellow' : 'green';
 
   return (
-    <div className="space-y-4">
-      {healthChecks.map((check) => {
-        const isHealthy = check.value < check.threshold;
-        return (
-          <div key={check.name} className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-400">{check.name}</span>
-              <span className={cn(
-                "font-medium",
-                isHealthy ? "text-green-400" : "text-red-400"
-              )}>
-                {check.value.toFixed(1)}{check.unit}
-              </span>
-            </div>
-            <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min((check.value / check.threshold) * 100, 100)}%` }}
-                transition={{ duration: 1, delay: 0.5 }}
-                className={cn(
-                  "h-full rounded-full",
-                  isHealthy ? "bg-green-500" : "bg-red-500"
-                )}
-              />
-            </div>
-          </div>
-        );
-      })}
-
-      <div className="pt-4 border-t border-slate-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-sm text-slate-300">All Systems Operational</span>
-          </div>
-          <Badge variant="outline" className="text-[10px] border-green-500/30 text-green-400">
-            Healthy
-          </Badge>
-        </div>
+    <div className="space-y-4" role="status">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-slate-400">Database round-trip</span>
+        <span className={cn('font-medium', tone === 'green' ? 'text-green-400' : tone === 'yellow' ? 'text-yellow-400' : 'text-red-400')}>
+          {state.ms !== null ? `${state.ms} ms` : '—'}
+        </span>
       </div>
+      <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className={cn('w-2 h-2 rounded-full', tone === 'green' ? 'bg-green-500' : tone === 'yellow' ? 'bg-yellow-500' : 'bg-red-500')} />
+          <span className="text-sm text-slate-300">{label}</span>
+        </div>
+        <button onClick={check} className="text-[11px] text-cyan-400 hover:text-cyan-300">Re-check</button>
+      </div>
+      <p className="text-[11px] text-slate-400">Checked {state.checkedAt.toLocaleTimeString()}. Uptime and error-rate monitoring need an external service (see docs/SECURITY.md).</p>
     </div>
   );
 }
@@ -371,74 +358,97 @@ function AlertBanner({ alert }: { alert: SystemAlert }) {
 
 // ── Chart Components ────────────────────────────────────────────────────────────
 
+/** Signups per day for the last 7 days, from real `admin_profiles` rows. */
 function UserGrowthChart() {
-  const data = [
-    { date: 'Mon', users: 120, new: 12 },
-    { date: 'Tue', users: 135, new: 15 },
-    { date: 'Wed', users: 148, new: 13 },
-    { date: 'Thu', users: 162, new: 14 },
-    { date: 'Fri', users: 185, new: 23 },
-    { date: 'Sat', users: 210, new: 25 },
-    { date: 'Sun', users: 245, new: 35 },
-  ];
+  const [data, setData] = useState<{ date: string; new: number }[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 6);
+    (supabase as any).from('admin_profiles').select('created_at').gte('created_at', since.toISOString()).limit(5000)
+      .then(({ data: rows }: { data: { created_at: string }[] | null }) => {
+        if (!alive) return;
+        const buckets = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(since); d.setDate(since.getDate() + i);
+          return { key: d.toDateString(), date: d.toLocaleDateString(undefined, { weekday: 'short' }), new: 0 };
+        });
+        for (const r of rows ?? []) {
+          const b = buckets.find((x) => x.key === new Date(r.created_at).toDateString());
+          if (b) b.new += 1;
+        }
+        setData(buckets.map(({ date, new: n }) => ({ date, new: n })));
+      });
+    return () => { alive = false; };
+  }, []);
+
+  if (!data) return <div className="h-[200px] flex items-center justify-center text-xs text-slate-400">Loading…</div>;
+  const total = data.reduce((n, d) => n + d.new, 0);
+  if (total === 0) return <div className="h-[200px] flex items-center justify-center text-xs text-slate-400">No signups in the last 7 days.</div>;
 
   return (
-    <ResponsiveContainer width="100%" height={200}>
-      <AreaChart data={data}>
-        <defs>
-          <linearGradient id="userGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-        <Tooltip
-          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '8px' }}
-          labelStyle={{ color: '#94a3b8' }}
-        />
-        <Area
-          type="monotone"
-          dataKey="users"
-          stroke="#06b6d4"
-          strokeWidth={2}
-          fill="url(#userGradient)"
-        />
-      </AreaChart>
-    </ResponsiveContainer>
+    <>
+      <p className="sr-only">New signups per day, last 7 days: {data.map((d) => `${d.date} ${d.new}`).join(', ')}.</p>
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={200}>
+          <AreaChart data={data}>
+            <defs>
+              <linearGradient id="userGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+            <Tooltip
+              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '8px' }}
+              labelStyle={{ color: '#94a3b8' }}
+            />
+            <Area type="monotone" dataKey="new" name="New signups" stroke="#06b6d4" strokeWidth={2} fill="url(#userGradient)" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   );
 }
 
+const STATUS_SLICES = [
+  { status: 'ongoing', name: 'Live', color: '#22c55e' },
+  { status: 'upcoming', name: 'Upcoming', color: '#06b6d4' },
+  { status: 'pending', name: 'Pending', color: '#eab308' },
+  { status: 'completed', name: 'Completed', color: '#64748b' },
+] as const;
+
+/** Tournament counts by status, from real head-count queries. */
 function TournamentStatusChart() {
-  const data = [
-    { name: 'Live', value: 5, color: '#22c55e' },
-    { name: 'Upcoming', value: 12, color: '#06b6d4' },
-    { name: 'Pending', value: 3, color: '#eab308' },
-    { name: 'Completed', value: 45, color: '#64748b' },
-  ];
+  const [data, setData] = useState<{ name: string; value: number; color: string }[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all(STATUS_SLICES.map((sl) =>
+      supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('status', sl.status)
+        .then(({ count }) => ({ name: sl.name, value: count ?? 0, color: sl.color }))))
+      .then((rows) => { if (alive) setData(rows); });
+    return () => { alive = false; };
+  }, []);
+
+  if (!data) return <div className="h-[180px] flex items-center justify-center text-xs text-slate-400">Loading…</div>;
+  if (data.every((d) => d.value === 0)) return <div className="h-[180px] flex items-center justify-center text-xs text-slate-400">No tournaments yet.</div>;
 
   return (
-    <ResponsiveContainer width="100%" height={180}>
-      <RePieChart>
-        <Pie
-          data={data}
-          cx="50%"
-          cy="50%"
-          innerRadius={50}
-          outerRadius={70}
-          paddingAngle={2}
-          dataKey="value"
-        >
-          {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={entry.color} />
-          ))}
-        </Pie>
-        <Tooltip
-          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '8px' }}
-        />
-      </RePieChart>
-    </ResponsiveContainer>
+    <>
+      <p className="sr-only">Tournaments by status: {data.map((d) => `${d.name} ${d.value}`).join(', ')}.</p>
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={180}>
+          <RePieChart>
+            <Pie data={data} cx="50%" cy="50%" innerRadius={50} outerRadius={70} paddingAngle={2} dataKey="value">
+              {data.map((entry, index) => (<Cell key={`cell-${index}`} fill={entry.color} />))}
+            </Pie>
+            <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: '8px' }} />
+          </RePieChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   );
 }
 

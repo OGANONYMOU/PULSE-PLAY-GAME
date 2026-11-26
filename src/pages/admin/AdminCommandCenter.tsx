@@ -158,7 +158,7 @@ function ActivityFeed({
                   {activity.description}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-400">
                     {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
                   </span>
                   {activity.actor && (
@@ -170,7 +170,7 @@ function ActivityFeed({
               </div>
               <button
                 onClick={() => onDismiss(activity.id)}
-                className="p-1 rounded hover:bg-slate-700 text-slate-500 hover:text-slate-300"
+                className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-slate-300"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -180,7 +180,7 @@ function ActivityFeed({
       </AnimatePresence>
       
       {activities.length === 0 && (
-        <div className="text-center py-8 text-slate-500">
+        <div className="text-center py-8 text-slate-400">
           <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No recent activity</p>
         </div>
@@ -289,7 +289,7 @@ function GlobalSearchCommand({
       {/* Type Filters */}
       <div className="px-4 py-2 border-b border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-slate-500">Filter:</span>
+          <span className="text-xs text-slate-400">Filter:</span>
           {['user', 'tournament', 'game', 'post', 'report'].map((type) => (
             <button
               key={type}
@@ -318,7 +318,7 @@ function GlobalSearchCommand({
             <div className="text-center">
               <Search className="w-8 h-8 mx-auto text-slate-600 mb-2" />
               <p className="text-slate-400">No results found for &quot;{query}&quot;</p>
-              <p className="text-xs text-slate-500 mt-1">Try a different search term</p>
+              <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
             </div>
           </CommandEmpty>
         ) : query ? (
@@ -334,7 +334,7 @@ function GlobalSearchCommand({
                     <div className={cn('w-10 h-10 rounded-lg border flex items-center justify-center', TYPE_COLORS[type].replace('text-', 'bg-').replace('400', '500/20'))}>
                       {result.image_url ? (
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={result.image_url} />
+                          <AvatarImage src={result.image_url} alt="" />
                         </Avatar>
                       ) : (
                         TYPE_ICONS[type] || <Search className="w-4 h-4 text-slate-400" />
@@ -344,7 +344,7 @@ function GlobalSearchCommand({
                       <p className="text-sm font-medium text-slate-200 truncate">
                         {result.title}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-xs text-slate-400 truncate">
                         {result.subtitle}
                       </p>
                     </div>
@@ -360,7 +360,7 @@ function GlobalSearchCommand({
             ))}
           </>
         ) : (
-          <div className="p-4 text-center text-slate-500">
+          <div className="p-4 text-center text-slate-400">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p className="text-sm">Type to search across all entities</p>
             <p className="text-xs mt-1 opacity-60">Users, tournaments, games, posts, and more</p>
@@ -463,7 +463,7 @@ function Sidebar({
                 <h1 className="text-sm font-bold text-white tracking-tight">
                   PULSE<span className="text-cyan-400">ADMIN</span>
                 </h1>
-                <p className="text-[10px] text-slate-500">Operations Console</p>
+                <p className="text-[10px] text-slate-400">Operations Console</p>
               </div>
             </Link>
           )}
@@ -580,7 +580,7 @@ function Sidebar({
             {!isCollapsed && (
               <div className="flex-1">
                 <p className="text-xs text-slate-300">System Online</p>
-                <p className="text-[10px] text-slate-500">All systems operational</p>
+                <p className="text-[10px] text-slate-400">All systems operational</p>
               </div>
             )}
           </div>
@@ -675,7 +675,7 @@ function TopBar({
                     <span className="text-sm font-medium text-slate-200 flex-1">
                       {alert.title}
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-slate-400">
                       {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
                     </span>
                   </div>
@@ -685,7 +685,7 @@ function TopBar({
                 </DropdownMenuItem>
               ))}
               {alerts.length === 0 && (
-                <div className="py-8 text-center text-slate-500">
+                <div className="py-8 text-center text-slate-400">
                   <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">No alerts</p>
                 </div>
@@ -698,14 +698,14 @@ function TopBar({
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-800 transition-colors">
                 <Avatar className="w-8 h-8 border-2 border-cyan-500/30">
-                  <AvatarImage src={profile?.avatar_url || ''} />
+                  <AvatarImage src={profile?.avatar_url || ''} alt="" />
                   <AvatarFallback className="bg-slate-700 text-cyan-400 text-xs font-bold">
                     {profile?.username?.[0]?.toUpperCase() || 'A'}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-medium text-slate-200">{profile?.username}</p>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wider">
+                  <p className="text-[10px] text-slate-400 uppercase tracking-wider">
                     {role}
                   </p>
                 </div>
