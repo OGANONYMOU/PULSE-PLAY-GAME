@@ -156,7 +156,7 @@ function RolePill({ role }: { role: Role }) {
     : role === 'MODERATOR'
       ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
       : 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30';
-  return <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${cls}`}>{role}</span>;
+  return <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${cls}`}>{role}</span>;
 }
 
 function RiskBadge({ score, level }: { score: number; level: UserRiskProfile['level'] }) {
@@ -959,18 +959,18 @@ export function AdminUsers(): React.ReactElement {
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <span className="font-orbitron font-bold text-sm text-white truncate">{user.username}</span>
                       {isPrimary && <Crown className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />}
-                      {isSelf && <span className="text-[10px] text-white/60">(you)</span>}
+                      {isSelf && <span className="text-[11px] text-white/60">(you)</span>}
                       <RolePill role={user.role} />
-                      {user.isBanned && <Badge className="text-[10px] bg-rose-500/20 text-rose-400 border-rose-500/30 h-4">BANNED</Badge>}
-                      {user.isMuted && <Badge className="text-[10px] bg-yellow-500/20 text-yellow-400 border-yellow-500/30 h-4">MUTED</Badge>}
+                      {user.isBanned && <Badge className="text-[11px] bg-rose-500/20 text-rose-400 border-rose-500/30 h-4">BANNED</Badge>}
+                      {user.isMuted && <Badge className="text-[11px] bg-yellow-500/20 text-yellow-400 border-yellow-500/30 h-4">MUTED</Badge>}
                     </div>
-                    <p className="text-[10px] text-white/60 truncate font-mono">{user.email}</p>
+                    <p className="text-[11px] text-white/60 truncate font-mono">{user.email}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <RiskBadge score={user.riskProfile.score} level={user.riskProfile.level} />
                       <TrustScoreBadge score={user.trustScore} />
                     </div>
                   </div>
-                  <div className="text-[10px] text-white/60 hidden sm:block font-mono flex-shrink-0">
+                  <div className="text-[11px] text-white/60 hidden sm:block font-mono flex-shrink-0">
                     {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true })}
                   </div>
                   <button
@@ -991,7 +991,7 @@ export function AdminUsers(): React.ReactElement {
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-3">
-                        <div className="flex flex-wrap gap-3 text-[10px] text-white/60 font-mono w-full mb-2">
+                        <div className="flex flex-wrap gap-3 text-[11px] text-white/60 font-mono w-full mb-2">
                           <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{user.email}</span>
                           {user.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{user.phone}</span>}
                           <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Joined {format(new Date(user.createdAt), 'MMM d, yyyy')}</span>

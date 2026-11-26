@@ -204,7 +204,7 @@ export function AdminTournamentControl() {
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h1 className="font-orbitron text-xl font-black text-white">{tournament.name}</h1>
             <span className={`text-xs font-bold capitalize ${statusColor[tournament.status] ?? 'text-white/60'}`}>• {tournament.status}</span>
-            {tournament.easy_mode && <span className="text-[10px] px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 font-bold">⚡ Easy Mode</span>}
+            {tournament.easy_mode && <span className="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 font-bold">⚡ Easy Mode</span>}
           </div>
           <p className="text-sm text-white/60">{tournament.games?.icon} {tournament.games?.name} · {participants.length}/{tournament.max_players} players</p>
         </div>
@@ -224,7 +224,7 @@ export function AdminTournamentControl() {
         ].map(s => (
           <div key={s.label} className={`p-3.5 rounded-xl border text-center ${s.bg}`}>
             <p className={`font-orbitron font-black text-xl ${s.color}`}>{s.val}</p>
-            <p className="text-[10px] text-white/60 mt-0.5">{s.label}</p>
+            <p className="text-[11px] text-white/60 mt-0.5">{s.label}</p>
           </div>
         ))}
       </div>
@@ -273,7 +273,7 @@ export function AdminTournamentControl() {
               Generate Bracket
             </button>
           </div>
-          {checkedIn < 2 && <p className="text-[10px] text-yellow-400 mt-2">⚠ Need at least 2 checked-in players to generate bracket.</p>}
+          {checkedIn < 2 && <p className="text-[11px] text-yellow-400 mt-2">⚠ Need at least 2 checked-in players to generate bracket.</p>}
         </div>
       )}
 
@@ -305,7 +305,7 @@ export function AdminTournamentControl() {
               ['Format', tournament.easy_mode ? '⚡ Easy Mode' : 'Standard'],
             ].map(([k, v]) => (
               <div key={k} className="p-3.5 rounded-xl bg-white/[0.04] border border-border">
-                <p className="text-[10px] text-white/60 uppercase tracking-wider">{k}</p>
+                <p className="text-[11px] text-white/60 uppercase tracking-wider">{k}</p>
                 <p className="font-semibold text-white mt-0.5">{v}</p>
               </div>
             ))}
@@ -328,11 +328,11 @@ export function AdminTournamentControl() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <p className="text-sm font-semibold text-white">{p.profiles?.username}</p>
-                  {p.in_game_username && <span className="text-[10px] text-white/60">({p.in_game_username})</span>}
+                  {p.in_game_username && <span className="text-[11px] text-white/60">({p.in_game_username})</span>}
                 </div>
-                <p className="text-[10px] text-white/60 capitalize">{p.status}</p>
+                <p className="text-[11px] text-white/60 capitalize">{p.status}</p>
               </div>
-              {p.seed && <span className="text-[10px] font-mono text-white/60">Seed #{p.seed}</span>}
+              {p.seed && <span className="text-[11px] font-mono text-white/60">Seed #{p.seed}</span>}
               {p.status !== 'dropped' && (
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button onClick={() => toggleCheckIn(p)} title={p.status === 'checked_in' ? 'Undo check-in' : 'Force check-in'}
@@ -364,7 +364,7 @@ export function AdminTournamentControl() {
                   <span className="text-white/60">vs</span>
                   <span className={`font-semibold ${m.winner_id === m.player2_id ? 'text-green-400' : 'text-white/70'}`}>{m.player2?.username ?? 'TBD'}</span>
                 </div>
-                <span className={`text-[10px] capitalize font-mono ${
+                <span className={`text-[11px] capitalize font-mono ${
                   m.status === 'disputed' ? 'text-red-400' :
                   m.status === 'awaiting_proof' ? 'text-yellow-400' :
                   m.status === 'settled' || m.status === 'verified' ? 'text-green-400/60' :
@@ -377,7 +377,7 @@ export function AdminTournamentControl() {
                   {[{ id: m.player1_id, label: m.player1?.username ?? 'P1' }, { id: m.player2_id, label: m.player2?.username ?? 'P2' }].map(p => (
                     <button key={p.id} onClick={() => forceAdvance(m.id, p.id)} disabled={advancingMatch === m.id}
                       title={`Force win for ${p.label}`}
-                      className="px-2 py-1 rounded-lg bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 text-[10px] font-bold hover:bg-yellow-500/25 transition-all flex items-center gap-1">
+                      className="px-2 py-1 rounded-lg bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 text-[11px] font-bold hover:bg-yellow-500/25 transition-all flex items-center gap-1">
                       {advancingMatch === m.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crown className="w-3 h-3" />}
                       {p.label.split(' ')[0]}
                     </button>
@@ -407,18 +407,18 @@ export function AdminTournamentControl() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${d.state === 'open' ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-white/[0.08] text-white/60 border-border'}`}>{d.state}</span>
-                      {match && <span className="text-[10px] text-white/60">Match #{match.match_number}</span>}
+                      <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${d.state === 'open' ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-white/[0.08] text-white/60 border-border'}`}>{d.state}</span>
+                      {match && <span className="text-[11px] text-white/60">Match #{match.match_number}</span>}
                     </div>
                     <p className="text-sm text-white/70">{d.reason}</p>
-                    <p className="text-[10px] text-white/60 mt-1">by @{d.opened_by_profile?.username ?? '—'}</p>
+                    <p className="text-[11px] text-white/60 mt-1">by @{d.opened_by_profile?.username ?? '—'}</p>
                   </div>
                   {d.state === 'open' && match && match.player1_id && match.player2_id && (
                     <div className="flex flex-col gap-1.5 flex-shrink-0">
-                      <p className="text-[9px] text-white/60 text-center">Force win for:</p>
+                      <p className="text-[11px] text-white/60 text-center">Force win for:</p>
                       {[{ id: match.player1_id, label: match.player1?.username }, { id: match.player2_id, label: match.player2?.username }].map(p => (
                         <button key={p.id} onClick={() => resolveDispute(d.id, p.id, d.match_id)}
-                          className="px-2.5 py-1.5 rounded-lg bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 text-[10px] font-bold hover:bg-yellow-500/25 transition-all">
+                          className="px-2.5 py-1.5 rounded-lg bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 text-[11px] font-bold hover:bg-yellow-500/25 transition-all">
                           {p.label ?? p.id.slice(0, 6)}
                         </button>
                       ))}

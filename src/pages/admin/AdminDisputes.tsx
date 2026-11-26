@@ -197,7 +197,7 @@ function DisputeDrawer(p: {
           </div>
           <div>
             <p className={'font-orbitron font-bold text-sm ' + meta.color}>{meta.label}</p>
-            <p className="text-[10px] text-white/60">{p.dispute.match?.tournaments?.name ?? '—'}</p>
+            <p className="text-[11px] text-white/60">{p.dispute.match?.tournaments?.name ?? '—'}</p>
           </div>
         </div>
         <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white">
@@ -221,7 +221,7 @@ function DisputeDrawer(p: {
           </div>
           <div>
             <p className="text-white/70 text-xs font-semibold">{p.dispute.opened_by_profile?.username ?? 'Unknown'}</p>
-            <p className="text-white/60 text-[10px]">Opened dispute</p>
+            <p className="text-white/60 text-[11px]">Opened dispute</p>
           </div>
           {p.dispute.due_by && (
             <div className="ml-auto text-right">
@@ -239,7 +239,7 @@ function DisputeDrawer(p: {
             <div className="p-3.5 rounded-xl bg-green-500/8 border border-green-500/20">
               <p className="text-sm text-green-300/80">{p.dispute.resolution}</p>
               {p.dispute.resolved_by_profile && (
-                <p className="text-[10px] text-white/60 mt-2">
+                <p className="text-[11px] text-white/60 mt-2">
                   by {p.dispute.resolved_by_profile.username} · {p.dispute.resolved_at ? new Date(p.dispute.resolved_at).toLocaleString() : ''}
                 </p>
               )}
@@ -275,10 +275,10 @@ function DisputeDrawer(p: {
                 <div key={ev.id} className="p-3 rounded-xl bg-white/[0.04] border border-border">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-semibold text-white/70 capitalize">{ev.kind}</span>
-                    <span className="text-[10px] text-white/60">{ev.user?.username ?? '—'}</span>
+                    <span className="text-[11px] text-white/60">{ev.user?.username ?? '—'}</span>
                   </div>
-                  <p className="text-[10px] font-mono text-white/60 truncate">SHA256: {ev.sha256}</p>
-                  {ev.phash && <p className="text-[10px] font-mono text-white/60 truncate">pHash: {ev.phash}</p>}
+                  <p className="text-[11px] font-mono text-white/60 truncate">SHA256: {ev.sha256}</p>
+                  {ev.phash && <p className="text-[11px] font-mono text-white/60 truncate">pHash: {ev.phash}</p>}
                 </div>
               ))}
             </div>
@@ -405,7 +405,7 @@ export function AdminDisputes(): React.ReactElement {
                       {d.match?.tournaments?.games?.icon} {d.match?.tournaments?.name ?? '—'}
                       <span className="text-white/60 ml-1.5 font-normal text-xs">Round {d.match?.round}</span>
                     </span>
-                    {isUrgent && <span className="text-[10px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded-full font-bold">URGENT</span>}
+                    {isUrgent && <span className="text-[11px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded-full font-bold">URGENT</span>}
                   </div>
                   <p className="text-xs text-white/60 truncate mb-1">{d.reason}</p>
                   <div className="flex items-center gap-3 text-[11px] text-white/60">
@@ -417,7 +417,7 @@ export function AdminDisputes(): React.ReactElement {
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {(d.state === 'open' || d.state === 'needs_more_info') && (
                     <button onClick={e => { e.stopPropagation(); setResolving(d); }}
-                      className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-400 text-[10px] font-bold transition-all border border-red-500/25">
+                      className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-400 text-[11px] font-bold transition-all border border-red-500/25">
                       Adjudicate
                     </button>
                   )}

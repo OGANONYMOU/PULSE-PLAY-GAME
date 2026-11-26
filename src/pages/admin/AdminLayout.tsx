@@ -113,7 +113,7 @@ export function AdminLayout(): React.ReactElement {
           {(!collapsed || mobile) && (
             <div>
               <div className="font-orbitron font-black text-sm text-white leading-tight">PulsePlay</div>
-              <div className="text-[10px] text-cyan-400 font-mono tracking-widest uppercase">Admin</div>
+              <div className="text-[11px] text-cyan-400 font-mono tracking-widest uppercase">Admin</div>
             </div>
           )}
         </Link>
@@ -177,7 +177,7 @@ export function AdminLayout(): React.ReactElement {
                       <>
                         <span className="text-sm font-medium flex-1 truncate">{item.label}</span>
                         {itemBadge && (
-                          <Badge className="text-[10px] px-1.5 py-0 h-4 bg-primary/15 text-primary border-primary/30">
+                          <Badge className="text-[11px] px-1.5 py-0 h-4 bg-primary/15 text-primary border-primary/30">
                             {itemBadge}
                           </Badge>
                         )}
@@ -202,7 +202,7 @@ export function AdminLayout(): React.ReactElement {
               }
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold truncate">{profile?.username}</div>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${roleCls}`}>{profile?.role}</span>
+                <span className={`text-[11px] px-1.5 py-0.5 rounded border font-bold ${roleCls}`}>{profile?.role}</span>
               </div>
             </div>
             <div className="flex gap-1.5">

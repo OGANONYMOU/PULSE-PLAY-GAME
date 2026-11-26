@@ -234,7 +234,7 @@ export default function Home() {
                       </>
                     ) : (
                       <>
-                        <span className="inline-flex h-5 w-5 rounded-full bg-white text-black font-bold items-center justify-center text-[10px] mr-2">G</span>
+                        <span className="inline-flex h-5 w-5 rounded-full bg-white text-black font-bold items-center justify-center text-[11px] mr-2">G</span>
                         Sign in with Google
                       </>
                     )}
@@ -305,7 +305,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
             {ecosystemFeatures.map((feature, index) => (
               <FloatingCard key={index} delay={index * 0.1}>
-                <div className={`group relative p-8 rounded-2xl bg-white/[0.03] backdrop-blur-sm border border-border hover:border-purple-500/30 transition-all duration-500 ${
+                <div className={`group relative p-8 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all duration-500 ${
                   feature.highlight ? 'md:col-span-2' : ''
                 }`}>
                   {/* Subtle glow on hover */}
@@ -550,7 +550,7 @@ export default function Home() {
                           </>
                         ) : (
                           <>
-                            <span className="inline-flex h-4 w-4 rounded-full bg-white text-black font-bold items-center justify-center text-[8px] mr-2">G</span>
+                            <span className="inline-flex h-4 w-4 rounded-full bg-white text-black font-bold items-center justify-center text-[11px] mr-2">G</span>
                             Sign up with Google
                           </>
                         )}

@@ -77,7 +77,7 @@ function GamerCredBoard({ data, loading }: { data: PlayerRow[]; loading: boolean
             </div>
             <div className="text-right flex-shrink-0">
               <p className="font-orbitron font-black text-base text-cyan-400">{p.score.toLocaleString()}</p>
-              <p className="text-[9px] text-white/60">GamerCred</p>
+              <p className="text-[11px] text-white/60">GamerCred</p>
             </div>
           </motion.div>
         );
@@ -107,7 +107,7 @@ function PulsePointsBoard({ data, loading }: { data: PulseRow[]; loading: boolea
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-base text-purple-400">{p.balance.toLocaleString()}</p>
-            <p className="text-[9px] text-white/60">PP</p>
+            <p className="text-[11px] text-white/60">PP</p>
           </div>
         </motion.div>
       ))}
@@ -136,13 +136,13 @@ function ClubsBoard({ data, loading }: { data: ClubRow[]; loading: boolean }): R
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-sm text-white truncate">{c.name}</span>
-              <span className="text-[10px] font-mono text-white/60">[{c.tag}]</span>
+              <span className="text-[11px] font-mono text-white/60">[{c.tag}]</span>
             </div>
             <p className="text-[11px] text-white/60">{c.member_count} members · {c.wins}W {c.losses}L</p>
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-base text-yellow-400">{c.points.toLocaleString()}</p>
-            <p className="text-[9px] text-white/60">pts</p>
+            <p className="text-[11px] text-white/60">pts</p>
           </div>
         </motion.div>
       ))}

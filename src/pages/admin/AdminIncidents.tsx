@@ -232,7 +232,7 @@ function IncidentCard({
           <Badge className={cn("border", severityConfig.color)}>
             {severityConfig.label}
           </Badge>
-          <Badge className={cn("border text-[10px]", statusConfig.color)}>
+          <Badge className={cn("border text-[11px]", statusConfig.color)}>
             {statusConfig.label}
           </Badge>
         </div>
@@ -265,12 +265,12 @@ function IncidentCard({
       {/* Affected Entities */}
       <div className="flex flex-wrap gap-2 mt-3">
         {incident.affectedEntities.slice(0, 3).map((entity, i) => (
-          <Badge key={i} variant="outline" className="text-[10px] border-border text-muted-foreground">
+          <Badge key={i} variant="outline" className="text-[11px] border-border text-muted-foreground">
             {entity.type}: {entity.name}
           </Badge>
         ))}
         {incident.affectedEntities.length > 3 && (
-          <Badge variant="outline" className="text-[10px] border-border text-muted-foreground">
+          <Badge variant="outline" className="text-[11px] border-border text-muted-foreground">
             +{incident.affectedEntities.length - 3} more
           </Badge>
         )}
@@ -411,7 +411,7 @@ function IncidentDetailSheet({
               {incident.affectedEntities.map((entity, i) => (
                 <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-card border border-border">
                   <div className="flex items-center gap-3">
-                    <Badge variant="outline" className="text-[10px] border-border text-muted-foreground capitalize">
+                    <Badge variant="outline" className="text-[11px] border-border text-muted-foreground capitalize">
                       {entity.type}
                     </Badge>
                     <span className="text-sm text-foreground/85">{entity.name}</span>
@@ -439,7 +439,7 @@ function IncidentDetailSheet({
                   <div className="flex items-center gap-2 mb-2">
                     <Avatar className="w-6 h-6">
                       <AvatarFallback className={cn(
-                        "text-[10px]",
+                        "text-[11px]",
                         note.isSystemGenerated ? "bg-blue-500/20 text-blue-400" : "bg-accent text-foreground/85"
                       )}>
                         {note.isSystemGenerated ? 'S' : note.authorName[0]?.toUpperCase()}

@@ -157,7 +157,7 @@ function HallOfFame({ completed }: { completed: Tournament[] }) {
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-2xl">{t.games?.icon ?? '🎮'}</span>
                 <div>
-                  <p className="text-[10px] text-muted-foreground">{t.games?.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{t.games?.name}</p>
                   <p className="text-xs text-white/60">{format(new Date(t.created_at), 'yyyy')}</p>
                 </div>
               </div>
@@ -205,7 +205,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           </button>
           {isReg && (
             <div className="absolute bottom-3 right-3">
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 border border-green-500/30 text-green-400 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 border border-green-500/30 text-green-400 text-[11px] font-bold">
                 <UserCheck className="w-2.5 h-2.5" />YOU'RE IN
               </span>
             </div>
@@ -220,7 +220,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           {t.status === 'upcoming' && !isPast(new Date(t.date)) && (
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className="bg-black/60 backdrop-blur-sm rounded-2xl px-3 py-2 text-center border border-border">
-                <p className="text-[9px] text-white/60 uppercase tracking-widest mb-1">Starts In</p>
+                <p className="text-[11px] text-white/60 uppercase tracking-widest mb-1">Starts In</p>
                 <Countdown to={t.date} />
               </div>
             </div>
@@ -244,7 +244,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           </div>
 
           <div className="mb-4">
-            <div className="flex justify-between text-[10px] mb-1.5">
+            <div className="flex justify-between text-[11px] mb-1.5">
               <span className="text-muted-foreground">Slots filled</span>
               <span className={isFull ? 'text-red-400 font-bold' : 'text-white/50'}>{isFull ? 'FULL' : `${pct}%`}</span>
             </div>

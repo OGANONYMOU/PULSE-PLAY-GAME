@@ -237,7 +237,7 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
             </div>
             <div className="text-right flex-shrink-0">
               <div className={`text-xs font-bold capitalize ${statusCls}`}>{e.status.replace('_', ' ')}</div>
-              <div className="text-[10px] text-white/60">{format(new Date(t.date), 'MMM d, yyyy')}</div>
+              <div className="text-[11px] text-white/60">{format(new Date(t.date), 'MMM d, yyyy')}</div>
             </div>
           </Link>
         );
@@ -263,8 +263,8 @@ function TabAchievements(p: { active: boolean; joinedAt: string | null; postCoun
             <a.icon className={`w-5 h-5 ${a.unlocked ? 'text-white' : 'text-white/60'}`} />
           </div>
           <div className="font-orbitron text-xs font-bold text-white mb-0.5">{a.label}</div>
-          <div className="text-[10px] text-white/60">{a.desc}</div>
-          {a.unlocked && <div className="text-[9px] text-green-400 font-bold mt-1">UNLOCKED</div>}
+          <div className="text-[11px] text-white/60">{a.desc}</div>
+          {a.unlocked && <div className="text-[11px] text-green-400 font-bold mt-1">UNLOCKED</div>}
         </div>
       ))}
     </div>
@@ -516,7 +516,7 @@ export function Profile(): React.ReactElement {
             </div>
           </div>
           <div className="space-y-1">
-            <div className="flex justify-between text-[10px] text-muted-foreground">
+            <div className="flex justify-between text-[11px] text-muted-foreground">
               <span>Level {level} → {level + 1}</span>
               <span>{levelMeta.progressPct}% · {levelMeta.xpRemaining > 0 ? `${levelMeta.xpRemaining} XP to go` : 'Max!'}</span>
             </div>

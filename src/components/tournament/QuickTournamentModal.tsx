@@ -183,11 +183,11 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
           <div className="p-3.5 rounded-xl bg-white/5 border border-border flex items-center justify-between text-sm">
             <div>
-              <p className="text-[10px] text-white/60 uppercase tracking-wider">Your Balance</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider">Your Balance</p>
               <p className={`font-bold ${insufficientBalance ? 'text-red-400' : 'text-white'}`}>{balance.toLocaleString()} PP</p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] text-white/60 uppercase tracking-wider">Winner Gets</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider">Winner Gets</p>
               <p className="font-bold text-yellow-400">{winnerGets.toLocaleString()} PP</p>
             </div>
           </div>

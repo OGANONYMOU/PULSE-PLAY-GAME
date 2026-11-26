@@ -106,11 +106,11 @@ export function PostCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-sm text-white">{username}</span>
-            <Badge className={`text-[10px] border ${TAG_COLORS[post.tag] ?? 'bg-white/10 text-white/50'}`}>
+            <Badge className={`text-[11px] border ${TAG_COLORS[post.tag] ?? 'bg-white/10 text-white/50'}`}>
               {TAG_LABELS[post.tag] ?? post.tag}
             </Badge>
           </div>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
           </span>
         </div>
@@ -164,14 +164,14 @@ export function PostCard({
             <div key={c.id} className="flex gap-2 group">
               <Avatar className="w-7 h-7 flex-shrink-0">
                 {c.profiles?.avatar_url && <AvatarImage src={c.profiles.avatar_url} alt="" />}
-                <AvatarFallback className="bg-primary text-white text-[10px] font-bold">
+                <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
                   {c.profiles?.username?.[0]?.toUpperCase() ?? '?'}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-1.5 mb-0.5">
                   <span className="text-xs font-bold text-white">{c.profiles?.username ?? 'Unknown'}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}
                   </span>
                 </div>

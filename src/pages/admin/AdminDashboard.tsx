@@ -137,7 +137,7 @@ function ActivityTimeline({ activities }: { activities: AdminActivity[] }) {
                 {activity.actor && (
                   <div className="flex items-center gap-2 mt-2">
                     <Avatar className="w-5 h-5">
-                      <AvatarFallback className="text-[8px] bg-accent">
+                      <AvatarFallback className="text-[11px] bg-accent">
                         {activity.actor.username[0]}
                       </AvatarFallback>
                     </Avatar>
@@ -414,7 +414,7 @@ export function AdminDashboard() {
               Command Center
             </h1>
             {isRealtimeConnected && (
-              <Badge className="text-[10px] bg-green-500/20 text-green-400 border-green-500/30">
+              <Badge className="text-[11px] bg-green-500/20 text-green-400 border-green-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1 animate-pulse" />
                 Live
               </Badge>

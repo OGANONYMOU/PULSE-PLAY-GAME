@@ -192,7 +192,7 @@ function StepIndicator({ currentStep }: { currentStep: number }) {
               }`}>
                 {isComplete ? <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" /> : <Icon className="w-4 h-4 sm:w-5 sm:h-5" />}
               </div>
-              <span className={`text-[10px] uppercase tracking-wider hidden sm:block ${
+              <span className={`text-[11px] uppercase tracking-wider hidden sm:block ${
                 isActive ? 'text-cyan-400' : 'text-white/60'
               }`}>
                 {step.label}
@@ -218,7 +218,7 @@ function FieldLabel({ label, required, hint }: { label: string; required?: boole
       {hint && (
         <div className="group relative">
           <Info className="w-3 h-3 text-white/60 cursor-help" />
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-card border border-border rounded-lg text-[10px] text-white/55 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 shadow-xl">
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-card border border-border rounded-lg text-[11px] text-white/55 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 shadow-xl">
             {hint}
           </div>
         </div>
@@ -286,7 +286,7 @@ function StepOrganizer({
           <p className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Create New Organizer</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Name *</label>
+              <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Name *</label>
               <Input value={newName} onChange={e => {
                 const n = e.target.value;
                 setNewName(n);
@@ -294,7 +294,7 @@ function StepOrganizer({
               }} placeholder="My Esports Club" className="bg-white/5 border-border text-sm h-9" />
             </div>
             <div>
-              <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Slug *</label>
+              <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Slug *</label>
               <Input value={newSlug} onChange={e => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                 placeholder="my-esports-club" className="bg-white/5 border-border text-sm font-mono h-9" />
             </div>
@@ -391,7 +391,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                   : <div className="w-full h-full flex items-center justify-center text-2xl">{g.icon}</div>}
               </div>
               <p className="font-semibold text-sm text-white truncate">{g.name}</p>
-              <Badge variant="outline" className="mt-1 text-[10px]">{g.category}</Badge>
+              <Badge variant="outline" className="mt-1 text-[11px]">{g.category}</Badge>
             </button>
           ))}
         </div>
@@ -500,7 +500,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                         }`}
                       >
                         <p className="font-semibold text-sm">{f.label}</p>
-                        <p className="text-[10px] opacity-70">{f.desc}</p>
+                        <p className="text-[11px] opacity-70">{f.desc}</p>
                       </button>
                     ))}
                   </>
@@ -522,7 +522,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                         }`}
                       >
                         <p className="font-semibold text-sm">{f.label}</p>
-                        <p className="text-[10px] opacity-70">{f.desc}</p>
+                        <p className="text-[11px] opacity-70">{f.desc}</p>
                       </button>
                     ))}
                   </>
@@ -557,8 +557,8 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
                       <span className="text-base">{preset.emoji}</span>
                       <p className={`font-semibold text-sm ${form.br_preset === id ? 'text-orange-300' : 'text-white/70'}`}>{preset.label}</p>
                     </div>
-                    <p className="text-[10px] text-white/60">{preset.description}</p>
-                    <div className="flex gap-3 mt-2 text-[9px] text-white/60">
+                    <p className="text-[11px] text-white/60">{preset.description}</p>
+                    <div className="flex gap-3 mt-2 text-[11px] text-white/60">
                       <span>+{preset.kill_points} per kill</span>
                       <span>#{1} = {preset.placement_points[0]}pts</span>
                       <span>{preset.games_per_session} games/session</span>
@@ -585,11 +585,11 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
               </div>
 
               <div className="p-3 rounded-xl bg-orange-500/5 border border-orange-500/15">
-                <p className="text-[10px] text-orange-400 font-semibold mb-1">🎯 Scoring Preview</p>
+                <p className="text-[11px] text-orange-400 font-semibold mb-1">🎯 Scoring Preview</p>
                 {form.br_preset && (() => {
                   const p = BR_PRESETS[form.br_preset];
                   return (
-                    <div className="flex gap-4 text-[10px] text-white/50">
+                    <div className="flex gap-4 text-[11px] text-white/50">
                       <span>#1 = <span className="text-yellow-400 font-bold">{p.placement_points[0]}pts</span></span>
                       <span>#2 = <span className="text-white/70 font-bold">{p.placement_points[1]}pts</span></span>
                       <span>#3 = <span className="text-white/70 font-bold">{p.placement_points[2]}pts</span></span>
@@ -936,7 +936,7 @@ export function TournamentCreateNew() {
                         <o.icon className="w-4 h-4 text-white/50 flex-shrink-0" />
                         <div>
                           <p className="text-xs font-semibold text-white">{o.label}</p>
-                          <p className="text-[10px] text-white/60">{o.desc}</p>
+                          <p className="text-[11px] text-white/60">{o.desc}</p>
                         </div>
                       </button>
                     ))}

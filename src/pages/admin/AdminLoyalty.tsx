@@ -168,7 +168,7 @@ export function AdminLoyalty(): React.ReactElement {
             <Icon className={`w-5 h-5 ${cls} flex-shrink-0`} />
             <div>
               <div className="font-orbitron text-xl font-black text-white">{val}</div>
-              <div className="text-[10px] text-white/60">{label}</div>
+              <div className="text-[11px] text-white/60">{label}</div>
             </div>
           </div>
         ))}
@@ -209,7 +209,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <div className="flex-1 min-w-[120px]">
                   <div className="text-xs text-white/60 truncate">{c.description ?? '—'}</div>
                   {c.expires_at && (
-                    <div className={`text-[10px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/60'}`}>
+                    <div className={`text-[11px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/60'}`}>
                       <Calendar className="w-2.5 h-2.5" />
                       {expired ? 'Expired' : `Expires ${formatDistanceToNow(new Date(c.expires_at), { addSuffix: true })}`}
                     </div>
@@ -217,7 +217,7 @@ export function AdminLoyalty(): React.ReactElement {
                 </div>
 
                 {/* Reward */}
-                <Badge className={`text-[10px] ${rewardColor(c.reward_type)}`}>
+                <Badge className={`text-[11px] ${rewardColor(c.reward_type)}`}>
                   {rewardLabel(c.reward_type, c.reward_value)}
                 </Badge>
 
@@ -232,13 +232,13 @@ export function AdminLoyalty(): React.ReactElement {
 
                 {/* Status badges */}
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  {exhausted && <Badge className="text-[10px] bg-red-500/15 text-red-400 border-red-500/25">Exhausted</Badge>}
-                  {expired && !exhausted && <Badge className="text-[10px] bg-orange-500/15 text-orange-400 border-orange-500/25">Expired</Badge>}
+                  {exhausted && <Badge className="text-[11px] bg-red-500/15 text-red-400 border-red-500/25">Exhausted</Badge>}
+                  {expired && !exhausted && <Badge className="text-[11px] bg-orange-500/15 text-orange-400 border-orange-500/25">Expired</Badge>}
                 </div>
 
                 {/* Active toggle */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-white/60">{c.is_active ? 'Active' : 'Off'}</span>
+                  <span className="text-[11px] text-white/60">{c.is_active ? 'Active' : 'Off'}</span>
                   <Switch checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
                     className="scale-75" />
                 </div>

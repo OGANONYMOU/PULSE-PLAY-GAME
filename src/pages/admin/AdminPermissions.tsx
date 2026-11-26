@@ -407,7 +407,7 @@ export function AdminPermissions(): React.ReactElement {
                 <Icon className={cn("w-5 h-5", config.color)} />
                 <div>
                   <p className="text-lg font-bold text-white">{count}</p>
-                  <p className="text-[10px] text-muted-foreground">{config.label}</p>
+                  <p className="text-[11px] text-muted-foreground">{config.label}</p>
                 </div>
               </CardContent>
             </Card>
@@ -580,12 +580,12 @@ export function AdminPermissions(): React.ReactElement {
                   <CardContent>
                     <div className="flex flex-wrap gap-1">
                       {template.permissions.slice(0, 6).map(p => (
-                        <Badge key={p} variant="outline" className="text-[10px] text-muted-foreground">
+                        <Badge key={p} variant="outline" className="text-[11px] text-muted-foreground">
                           {p.split('.').pop()}
                         </Badge>
                       ))}
                       {template.permissions.length > 6 && (
-                        <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                        <Badge variant="outline" className="text-[11px] text-muted-foreground">
                           +{template.permissions.length - 6} more
                         </Badge>
                       )}

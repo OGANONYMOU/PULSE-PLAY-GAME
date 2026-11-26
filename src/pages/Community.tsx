@@ -50,7 +50,7 @@ function AvatarBlock({
   url, username, size = 'md',
 }: { url: string | null; username: string; size?: 'sm' | 'md' }) {
   const sz  = size === 'sm' ? 'w-7 h-7'   : 'w-9 h-9';
-  const txt = size === 'sm' ? 'text-[10px]' : 'text-xs';
+  const txt = size === 'sm' ? 'text-[11px]' : 'text-xs';
   return (
     <Avatar className={`${sz} flex-shrink-0`}>
       {url && <AvatarImage src={url} alt="" />}
@@ -272,7 +272,7 @@ export function Community() {
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {newPostContent.length > 0 && (
-                          <span className={`text-[10px] tabular-nums ${charsWarning ? 'text-red-400' : 'text-muted-foreground'}`}>
+                          <span className={`text-[11px] tabular-nums ${charsWarning ? 'text-red-400' : 'text-muted-foreground'}`}>
                             {charsLeft}
                           </span>
                         )}
@@ -398,11 +398,11 @@ export function Community() {
                               className="font-bold text-sm hover:text-cyan-400 transition-colors">
                               {post.profiles?.username ?? 'Unknown'}
                             </Link>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full border ${tagClass(post.tag)}`}>
+                            <span className={`text-[11px] px-2 py-0.5 rounded-full border ${tagClass(post.tag)}`}>
                               {tags.find(t => t.value === post.tag)?.label ?? post.tag}
                             </span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
                           </span>
                         </div>
@@ -478,7 +478,7 @@ export function Community() {
                       <span className="text-xl">{(t as { games?: { icon?: string } }).games?.icon ?? '🎮'}</span>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{t.name}</div>
-                        <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />Live
                         </div>
                       </div>
@@ -557,7 +557,7 @@ export function Community() {
               </DialogHeader>
 
               <div className="space-y-4">
-                <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full border ${tagClass(selectedPost.tag)}`}>
+                <span className={`inline-block text-[11px] px-2 py-0.5 rounded-full border ${tagClass(selectedPost.tag)}`}>
                   {tags.find(t => t.value === selectedPost.tag)?.label ?? selectedPost.tag}
                 </span>
 
@@ -602,7 +602,7 @@ export function Community() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="font-medium text-sm">{comment.profiles?.username ?? 'Unknown'}</span>
-                              <span className="text-[10px] text-muted-foreground">
+                              <span className="text-[11px] text-muted-foreground">
                                 {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
                               </span>
                             </div>

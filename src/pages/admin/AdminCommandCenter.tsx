@@ -158,11 +158,11 @@ function ActivityFeed({
                   {activity.description}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
                   </span>
                   {activity.actor && (
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       by {activity.actor.username}
                     </span>
                   )}
@@ -349,7 +349,7 @@ function GlobalSearchCommand({
                       </p>
                     </div>
                     {result.status && (
-                      <Badge className={cn('text-[10px] capitalize', TYPE_COLORS[type])}>
+                      <Badge className={cn('text-[11px] capitalize', TYPE_COLORS[type])}>
                         {result.status}
                       </Badge>
                     )}
@@ -463,7 +463,7 @@ function Sidebar({
                 <h1 className="text-sm font-bold text-white tracking-tight">
                   PULSEADMIN
                 </h1>
-                <p className="text-[10px] text-muted-foreground">Operations Console</p>
+                <p className="text-[11px] text-muted-foreground">Operations Console</p>
               </div>
             </Link>
           )}
@@ -507,7 +507,7 @@ function Sidebar({
                     {item.badge && (
                       <Badge 
                         className={cn(
-                          "text-[10px] px-1.5 py-0 h-4",
+                          "text-[11px] px-1.5 py-0 h-4",
                           item.badge === 'Live' 
                             ? "bg-green-500/20 text-green-400 border-green-500/30"
                             : "bg-cyan-500/20 text-cyan-400"
@@ -546,7 +546,7 @@ function Sidebar({
                 Activity Feed
               </span>
               {activities.length > 0 && (
-                <Badge className="text-[10px] bg-cyan-500/20 text-cyan-400 h-5 min-w-[20px]">
+                <Badge className="text-[11px] bg-cyan-500/20 text-cyan-400 h-5 min-w-[20px]">
                   {activities.length}
                 </Badge>
               )}
@@ -580,7 +580,7 @@ function Sidebar({
             {!isCollapsed && (
               <div className="flex-1">
                 <p className="text-xs text-foreground/85">System Online</p>
-                <p className="text-[10px] text-muted-foreground">All systems operational</p>
+                <p className="text-[11px] text-muted-foreground">All systems operational</p>
               </div>
             )}
           </div>
@@ -612,7 +612,7 @@ function TopBar({
           >
             <Search className="w-4 h-4" />
             <span className="text-sm">Search...</span>
-            <kbd className="ml-auto text-[10px] bg-accent px-1.5 py-0.5 rounded text-muted-foreground">
+            <kbd className="ml-auto text-[11px] bg-accent px-1.5 py-0.5 rounded text-muted-foreground">
               ⌘K
             </kbd>
           </button>
@@ -650,7 +650,7 @@ function TopBar({
               <DropdownMenuLabel className="flex items-center justify-between">
                 <span>Alerts</span>
                 {unreadAlerts > 0 && (
-                  <Badge variant="destructive" className="text-[10px]">
+                  <Badge variant="destructive" className="text-[11px]">
                     {unreadAlerts} new
                   </Badge>
                 )}
@@ -675,7 +675,7 @@ function TopBar({
                     <span className="text-sm font-medium text-foreground/85 flex-1">
                       {alert.title}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
                     </span>
                   </div>
@@ -705,7 +705,7 @@ function TopBar({
                 </Avatar>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-medium text-foreground/85">{profile?.username}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
                     {role}
                   </p>
                 </div>

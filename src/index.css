@@ -235,3 +235,12 @@ button, a, [role="button"] {
   scrollbar-width: none;
 }
 .scroll-x::-webkit-scrollbar { display: none; }
+/* HIG: controls need a 44x44 hit region. Touch devices only, so desktop density is unchanged. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  header button,
+  nav button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

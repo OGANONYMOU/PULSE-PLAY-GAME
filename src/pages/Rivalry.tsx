@@ -104,7 +104,7 @@ export function RivalryPage() {
 
               {/* Score */}
               <div className="text-center">
-                <div className="text-[10px] text-white/60 uppercase tracking-widest font-mono mb-2">Rivalry Record</div>
+                <div className="text-[11px] text-white/60 uppercase tracking-widest font-mono mb-2">Rivalry Record</div>
                 <div className="font-orbitron font-black text-3xl sm:text-5xl text-white">
                   <span className="text-cyan-400">{winsA}</span>
                   <span className="text-white/60 mx-2">–</span>
@@ -113,7 +113,7 @@ export function RivalryPage() {
                 <p className="text-xs text-white/60 mt-2">{total} matches played</p>
                 <div className="flex items-center justify-center gap-1.5 mt-3">
                   <Sword className="w-3.5 h-3.5 text-white/60" />
-                  <span className="text-[10px] text-white/60 uppercase tracking-wider font-mono">vs</span>
+                  <span className="text-[11px] text-white/60 uppercase tracking-wider font-mono">vs</span>
                 </div>
               </div>
 
@@ -143,7 +143,7 @@ export function RivalryPage() {
                     transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
                     className="h-full bg-primary" />
                 </div>
-                <div className="flex justify-between text-[10px] text-white/60 mt-1">
+                <div className="flex justify-between text-[11px] text-white/60 mt-1">
                   <span>{pctA}%</span><span>{100 - pctA}%</span>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export function RivalryPage() {
             { label: 'Total Wins', a: profA.matches_won.toString(), b: profB.matches_won.toString() },
           ].map(s => (
             <div key={s.label} className="p-4 rounded-2xl bg-white/[0.04] border border-border text-center">
-              <p className="text-[10px] text-white/60 uppercase tracking-wider font-mono mb-3">{s.label}</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-3">{s.label}</p>
               <div className="flex items-center justify-around">
                 <span className="font-orbitron font-black text-xl text-cyan-400">{s.a}</span>
                 <span className="text-white/60 text-xs">vs</span>

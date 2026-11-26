@@ -196,8 +196,8 @@ export function Register(): React.ReactElement {
             {form.password && (
               <div className="mt-1.5">
                 <div className="flex justify-between mb-1">
-                  <span className="text-[10px] text-muted-foreground">Strength</span>
-                  <span className="text-[10px] font-medium">{strength.label}</span>
+                  <span className="text-[11px] text-muted-foreground">Strength</span>
+                  <span className="text-[11px] font-medium">{strength.label}</span>
                 </div>
                 <div className="h-1 rounded-full bg-muted overflow-hidden">
                   <div className={`h-full rounded-full transition-all ${strength.color}`} style={{ width: strength.pct }} />

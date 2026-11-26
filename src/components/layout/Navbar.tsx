@@ -43,7 +43,7 @@ function NotificationPanel({
           <Bell className="w-4 h-4 text-cyan-400" />
           <span className="font-bold text-sm text-white">Notifications</span>
           {unreadCount > 0 && (
-            <span className="bg-cyan-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+            <span className="bg-cyan-500 text-black text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none">
               {unreadCount}
             </span>
           )}
@@ -82,7 +82,7 @@ function NotificationPanel({
                   {n.title}
                 </p>
                 <p className="text-[11px] text-white/60 mt-0.5 leading-snug line-clamp-2">{n.body}</p>
-                <p className="text-[10px] text-white/60 mt-1">
+                <p className="text-[11px] text-white/60 mt-1">
                   {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                 </p>
               </div>
@@ -201,7 +201,7 @@ export function Navbar(): React.ReactElement {
                       >
                         <Bell className="w-4 h-4 text-white/60" />
                         {unreadCount > 0 && (
-                          <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 flex items-center justify-center rounded-full bg-primary text-white text-[9px] font-bold leading-none">
+                          <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 flex items-center justify-center rounded-full bg-primary text-white text-[11px] font-bold leading-none">
                             {unreadCount > 9 ? '9+' : unreadCount}
                           </span>
                         )}
@@ -365,7 +365,7 @@ export function Navbar(): React.ReactElement {
                           </Avatar>
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-white truncate">{profile?.username}</p>
-                            <p className="text-[10px] text-white/60 truncate">{profile?.email}</p>
+                            <p className="text-[11px] text-white/60 truncate">{profile?.email}</p>
                           </div>
                         </div>
                         {isAdmin && (

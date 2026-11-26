@@ -646,22 +646,22 @@ function TournamentDetailSheet({
             <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Users className="w-4 h-4 mx-auto mb-1 text-cyan-400" />
               <p className="text-lg font-bold text-white">{participants.length}</p>
-              <p className="text-[10px] text-muted-foreground">Players</p>
+              <p className="text-[11px] text-muted-foreground">Players</p>
             </div>
             <div className="p-2 rounded-lg bg-card border border-border text-center">
               <DollarSign className="w-4 h-4 mx-auto mb-1 text-yellow-400" />
               <p className="text-lg font-bold text-white">{tournament.prize_pool}</p>
-              <p className="text-[10px] text-muted-foreground">Prize Pool</p>
+              <p className="text-[11px] text-muted-foreground">Prize Pool</p>
             </div>
             <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Calendar className="w-4 h-4 mx-auto mb-1 text-purple-400" />
               <p className="text-sm font-bold text-white">{format(new Date(tournament.date), 'MMM d')}</p>
-              <p className="text-[10px] text-muted-foreground">{format(new Date(tournament.date), 'h:mm a')}</p>
+              <p className="text-[11px] text-muted-foreground">{format(new Date(tournament.date), 'h:mm a')}</p>
             </div>
             <div className="p-2 rounded-lg bg-card border border-border text-center">
               <Flag className="w-4 h-4 mx-auto mb-1 text-orange-400" />
               <p className="text-lg font-bold text-white">{disputes.filter(d => d.status === 'open' || d.status === 'under_review').length}</p>
-              <p className="text-[10px] text-muted-foreground">Disputes</p>
+              <p className="text-[11px] text-muted-foreground">Disputes</p>
             </div>
           </div>
         </SheetHeader>
@@ -914,13 +914,13 @@ function TournamentDetailSheet({
                     </div>
                     <div className="flex items-center gap-2">
                       {p.checked_in && (
-                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[10px]">
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[11px]">
                           <CheckCircle2 className="w-3 h-3 mr-1" />
                           Checked In
                         </Badge>
                       )}
                       <Badge className={cn(
-                        "text-[10px]",
+                        "text-[11px]",
                         p.status === 'winner' ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' :
                         p.status === 'eliminated' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
                         p.status === 'withdrawn' ? 'bg-slate-500/20 text-muted-foreground border-slate-500/30' :
@@ -958,7 +958,7 @@ function TournamentDetailSheet({
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <Badge className={cn(
-                            "text-[10px]",
+                            "text-[11px]",
                             dispute.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
                             dispute.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
                             dispute.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
@@ -967,7 +967,7 @@ function TournamentDetailSheet({
                             {dispute.priority}
                           </Badge>
                           <Badge className={cn(
-                            "text-[10px]",
+                            "text-[11px]",
                             dispute.status === 'open' ? 'bg-red-500/20 text-red-400' :
                             dispute.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-400' :
                             dispute.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
@@ -996,7 +996,7 @@ function TournamentDetailSheet({
                     {dispute.evidence.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-3">
                         {dispute.evidence.map((_evidence, i) => (
-                          <Badge key={i} variant="outline" className="text-[10px] border-border">
+                          <Badge key={i} variant="outline" className="text-[11px] border-border">
                             Evidence {i + 1}
                           </Badge>
                         ))}
@@ -1611,7 +1611,7 @@ export function AdminTournaments(): React.ReactElement {
               <Icon className={cn("w-5 h-5", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-muted-foreground">{label}</p>
+                <p className="text-[11px] text-muted-foreground">{label}</p>
               </div>
             </CardContent>
           </Card>

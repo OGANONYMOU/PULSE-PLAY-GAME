@@ -107,7 +107,7 @@ function PlayerSlot({
     } ${isMyPlayer ? 'ring-1 ring-cyan-500/40' : ''}`}>
       <Avatar className="w-6 h-6 flex-shrink-0">
         <AvatarImage src={player.avatar_url ?? undefined} alt="" />
-        <AvatarFallback className="bg-primary text-white font-bold text-[9px]">
+        <AvatarFallback className="bg-primary text-white font-bold text-[11px]">
           {player.username[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -166,7 +166,7 @@ function CopaBracketMatchCard({
     >
       {/* Match number tag */}
       {match.match_number !== null && (
-        <span className="absolute top-1.5 left-2 text-[9px] font-mono text-white/60">
+        <span className="absolute top-1.5 left-2 text-[11px] font-mono text-white/60">
           #{match.match_number}
         </span>
       )}
@@ -182,7 +182,7 @@ function CopaBracketMatchCard({
       {/* Divider with VS */}
       <div className="flex items-center gap-1.5 px-3">
         <div className="flex-1 h-px bg-white/[0.08]" />
-        <span className="text-[8px] font-mono text-white/60">VS</span>
+        <span className="text-[11px] font-mono text-white/60">VS</span>
         <div className="flex-1 h-px bg-white/[0.08]" />
       </div>
 
@@ -197,7 +197,7 @@ function CopaBracketMatchCard({
 
       {/* Status badge */}
       {cfg.badge && (
-        <div className={`absolute bottom-1.5 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>
+        <div className={`absolute bottom-1.5 right-2 text-[11px] font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>
           {cfg.label}
         </div>
       )}
@@ -286,7 +286,7 @@ function RoundHeader({
       }`}>
         {name}
       </p>
-      <p className="text-[10px] text-white/60 mt-0.5">
+      <p className="text-[11px] text-white/60 mt-0.5">
         {round.completed_matches}/{round.total_matches} matches
         {isActive && <span className="ml-1.5 text-cyan-400 animate-pulse">● Live</span>}
         {isDone && <span className="ml-1.5 text-green-400">✓</span>}
@@ -346,15 +346,15 @@ export function FootballBracket({ rounds, matches, myId, onOpenMatch }: Football
       <div className="flex items-center gap-4 mb-6 flex-wrap">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-green-500/20 border border-green-500/30" />
-          <span className="text-[10px] text-white/60">Winner / Advancing</span>
+          <span className="text-[11px] text-white/60">Winner / Advancing</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-cyan-500/20 border border-cyan-500/50" />
-          <span className="text-[10px] text-white/60">Live match</span>
+          <span className="text-[11px] text-white/60">Live match</span>
         </div>
         <div className="flex items-center gap-1.5">
           <Shield className="w-3 h-3 text-white/60" />
-          <span className="text-[10px] text-white/60">Your match highlighted with ring</span>
+          <span className="text-[11px] text-white/60">Your match highlighted with ring</span>
         </div>
       </div>
 

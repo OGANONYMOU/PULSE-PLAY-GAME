@@ -47,12 +47,12 @@ function CountdownPill({ opensAt }: { opensAt: string }) {
   }, [opensAt]);
 
   if (isOpen) return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-green-400 bg-green-500/12 border border-green-500/25 px-2 py-0.5 rounded-full font-bold">
+    <span className="inline-flex items-center gap-1 text-[11px] text-green-400 bg-green-500/12 border border-green-500/25 px-2 py-0.5 rounded-full font-bold">
       <Unlock className="w-2.5 h-2.5" />Open
     </span>
   );
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-yellow-400 bg-yellow-500/12 border border-yellow-500/25 px-2 py-0.5 rounded-full font-bold">
+    <span className="inline-flex items-center gap-1 text-[11px] text-yellow-400 bg-yellow-500/12 border border-yellow-500/25 px-2 py-0.5 rounded-full font-bold">
       <Clock className="w-2.5 h-2.5" />Opens {timeLeft}
     </span>
   );
@@ -81,12 +81,12 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
             <p className="text-xs font-bold text-white">
               Session {code.session_number} · Game {code.game_number}
             </p>
-            {code.note && <p className="text-[10px] text-white/60">{code.note}</p>}
+            {code.note && <p className="text-[11px] text-white/60">{code.note}</p>}
           </div>
         </div>
         {code.opens_at
           ? <CountdownPill opensAt={code.opens_at} />
-          : <span className="text-[10px] text-green-400 bg-green-500/12 border border-green-500/25 px-2 py-0.5 rounded-full font-bold">Available</span>
+          : <span className="text-[11px] text-green-400 bg-green-500/12 border border-green-500/25 px-2 py-0.5 rounded-full font-bold">Available</span>
         }
       </div>
 
@@ -94,7 +94,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
         <div className="grid grid-cols-2 gap-2">
           <div className="p-2.5 rounded-xl bg-black/30 border border-border flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Room ID</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider mb-0.5">Room ID</p>
               <p className="font-mono text-sm text-white font-bold truncate">{code.room_id}</p>
             </div>
             <button onClick={() => copy(code.room_id, 'Room ID')}
@@ -104,7 +104,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
           </div>
           <div className="p-2.5 rounded-xl bg-black/30 border border-border flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Password</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider mb-0.5">Password</p>
               <p className="font-mono text-sm text-white font-bold truncate">
                 {showPass ? code.room_password : '••••••'}
               </p>
@@ -126,7 +126,7 @@ function RoomCodeCard({ code }: { code: RoomCode }) {
       {isLocked && (
         <div className="flex items-center gap-2 p-2.5 rounded-xl bg-yellow-500/5 border border-yellow-500/15">
           <Lock className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />
-          <p className="text-[10px] text-yellow-400/80">
+          <p className="text-[11px] text-yellow-400/80">
             Room code will be revealed {code.opens_at ? formatDistanceToNow(new Date(code.opens_at), { addSuffix: true }) : 'soon'}
           </p>
         </div>
@@ -199,7 +199,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-orbitron font-bold text-sm text-white">Room Codes</h3>
-          <p className="text-[10px] text-white/60 mt-0.5">
+          <p className="text-[11px] text-white/60 mt-0.5">
             {canManage ? 'Publish room ID + password per game. Participants see them automatically.' : 'Room IDs and passwords for each game session.'}
           </p>
         </div>
@@ -217,11 +217,11 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
         {canManage && showForm && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             className="p-4 rounded-2xl bg-orange-500/5 border border-orange-500/15 space-y-3">
-            <p className="text-[10px] text-orange-400 uppercase tracking-wider font-bold">Publish Room Code</p>
+            <p className="text-[11px] text-orange-400 uppercase tracking-wider font-bold">Publish Room Code</p>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Session #</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Session #</label>
                 <div className="relative">
                   <select value={form.session} onChange={e => setForm(p => ({ ...p, session: parseInt(e.target.value) }))} className={selectCls}>
                     {Array.from({ length: maxSessions }, (_, i) => i + 1).map(n => (
@@ -232,7 +232,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
                 </div>
               </div>
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Game #</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Game #</label>
                 <div className="relative">
                   <select value={form.game} onChange={e => setForm(p => ({ ...p, game: parseInt(e.target.value) }))} className={selectCls}>
                     {Array.from({ length: gamesPerSession }, (_, i) => i + 1).map(n => (
@@ -246,12 +246,12 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Room ID *</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Room ID *</label>
                 <input value={form.room_id} onChange={e => setForm(p => ({ ...p, room_id: e.target.value }))}
                   placeholder="e.g. PULSE2024" className={inputCls} />
               </div>
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Password *</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Password *</label>
                 <input value={form.room_password} onChange={e => setForm(p => ({ ...p, room_password: e.target.value }))}
                   placeholder="e.g. abc123" className={inputCls} />
               </div>
@@ -259,12 +259,12 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Opens At (optional)</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Opens At (optional)</label>
                 <input type="datetime-local" value={form.opens_at} onChange={e => setForm(p => ({ ...p, opens_at: e.target.value }))}
                   className={inputCls + ' text-white/70'} />
               </div>
               <div>
-                <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Note (optional)</label>
+                <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Note (optional)</label>
                 <input value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
                   placeholder="e.g. TPP Lobby" className={inputCls} />
               </div>

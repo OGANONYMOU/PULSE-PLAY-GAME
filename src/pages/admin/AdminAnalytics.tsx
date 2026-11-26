@@ -49,7 +49,7 @@ function Kpi(p: {
         <div className="text-xs text-white/60 font-medium">{p.label}</div>
         <div className="flex items-center gap-1 mt-1.5">
           <ArrowUpRight className="w-3 h-3 text-green-400" />
-          <span className="text-[10px] text-green-400">{p.sub}</span>
+          <span className="text-[11px] text-green-400">{p.sub}</span>
         </div>
       </div>
     </motion.div>

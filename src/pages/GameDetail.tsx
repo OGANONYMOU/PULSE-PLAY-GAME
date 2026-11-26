@@ -216,13 +216,13 @@ function HubTournamentCard({ t, game }: { t: Tournament; game: Game }) {
             <span className="text-lg flex-shrink-0">{game.icon}</span>
             <div className="min-w-0">
               {isLeague && (
-                <div className="text-[9px] text-purple-400 font-bold uppercase tracking-widest mb-0.5">
+                <div className="text-[11px] text-purple-400 font-bold uppercase tracking-widest mb-0.5">
                   {t.tournament_family === 'football' ? 'Football League' : 'League'}
                 </div>
               )}
             </div>
           </div>
-          <span className={cn('text-[10px] px-2 py-0.5 rounded-full border font-semibold flex-shrink-0', s.cls)}>
+          <span className={cn('text-[11px] px-2 py-0.5 rounded-full border font-semibold flex-shrink-0', s.cls)}>
             {s.label}
           </span>
         </div>
@@ -243,7 +243,7 @@ function HubTournamentCard({ t, game }: { t: Tournament; game: Game }) {
         </div>
 
         <div className="space-y-1">
-          <div className="flex justify-between text-[10px] text-white/60">
+          <div className="flex justify-between text-[11px] text-white/60">
             <span>{t.current_players}/{t.max_players} players</span>
             <span>{fill}%</span>
           </div>
@@ -283,13 +283,13 @@ function LbRow({ entry }: { entry: LeaderboardEntry }) {
       </div>
       <Avatar className="h-8 w-8 flex-shrink-0">
         <AvatarImage src={entry.avatar_url ?? undefined} alt="" />
-        <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
+        <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
           {entry.username?.[0]?.toUpperCase() ?? '?'}
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-white truncate leading-none mb-0.5">{entry.username}</div>
-        <div className="text-[10px] text-white/60">
+        <div className="text-[11px] text-white/60">
           {entry.tournaments_played} {entry.tournaments_played === 1 ? 'tournament' : 'tournaments'}
         </div>
       </div>
@@ -297,11 +297,11 @@ function LbRow({ entry }: { entry: LeaderboardEntry }) {
         <div className="text-sm font-bold text-cyan-400 tabular-nums">
           {(entry.gamercred ?? 0).toLocaleString()}
         </div>
-        <div className="text-[9px] text-white/60 uppercase tracking-wider">GamerCred</div>
+        <div className="text-[11px] text-white/60 uppercase tracking-wider">GamerCred</div>
       </div>
       {entry.tournament_wins > 0 && (
         <div className="flex-shrink-0 px-2 py-0.5 rounded-full bg-yellow-500/12 border border-yellow-500/22">
-          <span className="text-[10px] text-yellow-400 font-bold">🏆 {entry.tournament_wins}W</span>
+          <span className="text-[11px] text-yellow-400 font-bold">🏆 {entry.tournament_wins}W</span>
         </div>
       )}
     </motion.div>
@@ -325,7 +325,7 @@ function ClanCard({ club }: { club: Club }) {
             }
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[9px] text-purple-400 font-bold tracking-wider mb-0.5">[{club.tag}]</div>
+            <div className="text-[11px] text-purple-400 font-bold tracking-wider mb-0.5">[{club.tag}]</div>
             <div className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors truncate">
               {club.name}
             </div>
@@ -337,7 +337,7 @@ function ClanCard({ club }: { club: Club }) {
         )}
 
         <div className="flex items-center justify-between pt-2 border-t border-border">
-          <div className="flex items-center gap-3 text-[10px] text-white/60">
+          <div className="flex items-center gap-3 text-[11px] text-white/60">
             <span className="flex items-center gap-1">
               <Users className="w-3 h-3" />{club.member_count}
             </span>
@@ -348,7 +348,7 @@ function ClanCard({ club }: { club: Club }) {
             )}
           </div>
           <span className={cn(
-            'text-[9px] px-2 py-0.5 rounded-full border font-semibold',
+            'text-[11px] px-2 py-0.5 rounded-full border font-semibold',
             club.is_public
               ? 'text-green-400 bg-green-500/12 border-green-500/22'
               : 'text-white/60 bg-white/5 border-border'
@@ -369,9 +369,9 @@ function NewsCard({ news }: { news: GameNews }) {
       {news.is_pinned && <div className="w-0.5 rounded-full bg-cyan-400 flex-shrink-0" />}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-          <span className={cn('text-[9px] px-2 py-0.5 rounded-full border font-bold', t.cls)}>{t.label}</span>
-          {news.is_pinned && <span className="text-[9px] text-cyan-400 font-bold">📌 Pinned</span>}
-          <span className="text-[10px] text-white/60 ml-auto">
+          <span className={cn('text-[11px] px-2 py-0.5 rounded-full border font-bold', t.cls)}>{t.label}</span>
+          {news.is_pinned && <span className="text-[11px] text-cyan-400 font-bold">📌 Pinned</span>}
+          <span className="text-[11px] text-white/60 ml-auto">
             {formatDistanceToNow(new Date(news.created_at), { addSuffix: true })}
           </span>
         </div>
@@ -404,7 +404,7 @@ function ClipMini({ clip, full = false }: { clip: Clip; full?: boolean }) {
         </div>
         <div className={cn('p-2.5', full && 'flex-1 min-w-0 p-0')}>
           <h4 className="text-xs font-semibold text-white line-clamp-1 mb-1">{clip.title}</h4>
-          <div className="flex items-center justify-between text-[10px] text-white/60">
+          <div className="flex items-center justify-between text-[11px] text-white/60">
             <span>{clip.profiles?.username ?? 'Player'}</span>
             <span className="flex items-center gap-1">
               <Heart className="w-3 h-3 text-pink-400/80" />{clip.likes_count}
@@ -423,7 +423,7 @@ function DiscussRow({ post }: { post: Post }) {
       <div className="flex gap-3 p-4 rounded-xl bg-white/[0.025] border border-border hover:border-foreground/30 transition-colors group">
         <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
           <AvatarImage src={post.author?.avatar_url ?? undefined} alt="" />
-          <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
+          <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
             {post.author?.username?.[0]?.toUpperCase() ?? '?'}
           </AvatarFallback>
         </Avatar>
@@ -432,7 +432,7 @@ function DiscussRow({ post }: { post: Post }) {
             {post.title}
           </h4>
           <p className="text-[11px] text-white/60 line-clamp-1 mb-1.5">{post.content}</p>
-          <div className="flex items-center gap-3 text-[10px] text-white/60">
+          <div className="flex items-center gap-3 text-[11px] text-white/60">
             <span>{post.author?.username}</span>
             <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5" />{post.likes}</span>
             <span className="flex items-center gap-1"><MessageSquare className="w-2.5 h-2.5" />{post.comments}</span>
@@ -784,7 +784,7 @@ export function GameDetail(): React.ReactElement {
               {/* Badges */}
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span
-                  className="text-[10px] px-2.5 py-1 rounded-full border font-semibold flex items-center gap-1"
+                  className="text-[11px] px-2.5 py-1 rounded-full border font-semibold flex items-center gap-1"
                   style={{
                     borderColor: `${cat.accent}40`,
                     background: `${cat.accent}18`,
@@ -794,12 +794,12 @@ export function GameDetail(): React.ReactElement {
                   {cat.icon}{cat.label}
                 </span>
                 {game.badge && (
-                  <span className={cn('text-[10px] px-2.5 py-1 rounded-full text-white font-bold', badgeCls)}>
+                  <span className={cn('text-[11px] px-2.5 py-1 rounded-full text-white font-bold', badgeCls)}>
                     {game.badge}
                   </span>
                 )}
                 {liveTournaments.length > 0 && (
-                  <span className="text-[10px] px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30 font-bold flex items-center gap-1 animate-pulse">
+                  <span className="text-[11px] px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30 font-bold flex items-center gap-1 animate-pulse">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
                     {liveTournaments.length} LIVE
                   </span>
@@ -889,7 +889,7 @@ export function GameDetail(): React.ReactElement {
                 {tab.label}
                 {typeof tab.count === 'number' && tab.count > 0 && (
                   <span className={cn(
-                    'text-[8px] px-1.5 py-0.5 rounded-full font-black ml-0.5',
+                    'text-[11px] px-1.5 py-0.5 rounded-full font-black ml-0.5',
                     activeTab === tab.id ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/[0.08] text-white/60',
                   )}>
                     {tab.count}
@@ -926,7 +926,7 @@ export function GameDetail(): React.ReactElement {
                   ].map(s => (
                     <div key={s.label} className={cn('rounded-2xl bg-gradient-to-br to-transparent border border-border p-4', s.from)}>
                       <div className={cn('font-orbitron text-2xl font-black mb-0.5', s.color)}>{s.val}</div>
-                      <div className="text-[10px] text-white/60 uppercase tracking-wider">{s.label}</div>
+                      <div className="text-[11px] text-white/60 uppercase tracking-wider">{s.label}</div>
                     </div>
                   ))}
                 </div>
@@ -1095,7 +1095,7 @@ export function GameDetail(): React.ReactElement {
                     <h2 className="font-orbitron font-bold text-base text-white">{game.name} Leaderboard</h2>
                     <p className="text-xs text-white/60 mt-0.5">Ranked by GamerCred & tournament wins</p>
                   </div>
-                  <Badge className="bg-yellow-500/18 text-yellow-400 border-yellow-500/28 text-[10px]">
+                  <Badge className="bg-yellow-500/18 text-yellow-400 border-yellow-500/28 text-[11px]">
                     <Crown className="w-3 h-3 mr-1" />Top 25
                   </Badge>
                 </div>

@@ -17,7 +17,7 @@ export function LevelBadge({ level, xp, size = 'md', showProgress = false, showX
   const remaining = Math.max(0, xpEnd - xp);
 
   const sizes = {
-    sm: { badge: 'px-2 py-0.5 text-[10px]', icon: 'text-sm', num: 'text-xs' },
+    sm: { badge: 'px-2 py-0.5 text-[11px]', icon: 'text-sm', num: 'text-xs' },
     md: { badge: 'px-2.5 py-1 text-xs',     icon: 'text-base', num: 'text-sm' },
     lg: { badge: 'px-3 py-1.5 text-sm',     icon: 'text-xl',  num: 'text-base' },
   }[size];
@@ -41,7 +41,7 @@ export function LevelBadge({ level, xp, size = 'md', showProgress = false, showX
             />
           </div>
           {showXp && (
-            <div className="flex justify-between text-[10px] text-muted-foreground">
+            <div className="flex justify-between text-[11px] text-muted-foreground">
               <span>{xp.toLocaleString()} XP</span>
               <span>{remaining > 0 ? `${remaining} to Lv.${level + 1}` : 'Max Level'}</span>
             </div>
@@ -67,7 +67,7 @@ function progressGradient(level: number): string {
 export function LevelPip({ level }: { level: number }) {
   const info = getLevelInfo(level);
   return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-bold font-orbitron ${info.color}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] font-bold font-orbitron ${info.color}`}>
       {info.icon} {level}
     </span>
   );

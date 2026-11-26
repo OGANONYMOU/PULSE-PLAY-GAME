@@ -158,7 +158,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
       <div className="flex items-center gap-2 mb-3">
         <Icon className={cn("w-5 h-5", getSeverityColor(severity))} />
         <h4 className="font-medium text-white">AI Analysis</h4>
-        <Badge variant="outline" className="text-[10px] border-border">
+        <Badge variant="outline" className="text-[11px] border-border">
           {analysis.ai_confidence * 100}% confidence
         </Badge>
       </div>
@@ -181,7 +181,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
                 key={i}
                 variant="outline"
                 className={cn(
-                  "text-[10px]",
+                  "text-[11px]",
                   cat.score > 50 ? 'border-red-500/30 text-red-400' :
                   cat.score > 25 ? 'border-orange-500/30 text-orange-400' :
                   'border-border text-muted-foreground'
@@ -199,7 +199,7 @@ function AIAnalysisPanel({ analysis }: { analysis?: ToxicityAnalysis }) {
             <p className="text-xs text-muted-foreground mb-1">Flagged Terms</p>
             <div className="flex flex-wrap gap-1">
               {analysis.flagged_words.map((word, i) => (
-                <Badge key={i} className="text-[10px] bg-red-500/20 text-red-400">
+                <Badge key={i} className="text-[11px] bg-red-500/20 text-red-400">
                   {word}
                 </Badge>
               ))}
@@ -331,7 +331,7 @@ function ModerationCaseSheet({
                 <div className="flex items-center gap-2">
                   <Avatar className="w-6 h-6">
                     <AvatarImage src={report.content_author.avatar_url || ''} alt="" />
-                    <AvatarFallback className="text-[10px] bg-accent">
+                    <AvatarFallback className="text-[11px] bg-accent">
                       {report.content_author.username[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -849,7 +849,7 @@ export function AdminModeration(): React.ReactElement {
               <Icon className={cn("w-4 h-4", `text-${color}-400`)} />
               <div>
                 <p className="text-lg font-bold text-white">{value}</p>
-                <p className="text-[10px] text-muted-foreground">{label}</p>
+                <p className="text-[11px] text-muted-foreground">{label}</p>
               </div>
             </CardContent>
           </Card>
@@ -1035,16 +1035,16 @@ export function AdminModeration(): React.ReactElement {
                             <h3 className="font-medium text-white capitalize">
                               {report.type} Report
                             </h3>
-                            <Badge className={cn("border text-[10px]", PRIORITY_COLORS[report.priority])}>
+                            <Badge className={cn("border text-[11px]", PRIORITY_COLORS[report.priority])}>
                               {report.priority}
                             </Badge>
                             {report.is_repeat_offender && (
-                              <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[10px]">
+                              <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[11px]">
                                 Repeat
                               </Badge>
                             )}
                             {report.toxicity_analysis && (
-                              <Badge className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30 text-[10px]">
+                              <Badge className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30 text-[11px]">
                                 <Sparkles className="w-3 h-3 mr-1" />
                                 AI
                               </Badge>
@@ -1065,7 +1065,7 @@ export function AdminModeration(): React.ReactElement {
 
                         {/* Right Side */}
                         <div className="flex flex-col items-end gap-2">
-                          <Badge className={cn("border text-[10px]", STATUS_COLORS[report.status])}>
+                          <Badge className={cn("border text-[11px]", STATUS_COLORS[report.status])}>
                             {report.status.replace('_', ' ')}
                           </Badge>
                           <span className="text-xs text-muted-foreground">

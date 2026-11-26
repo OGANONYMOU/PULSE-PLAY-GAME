@@ -124,7 +124,7 @@ export function AdminClubs(): React.ReactElement {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className="font-semibold text-sm text-white">{c.name}</span>
-                  <span className="text-[10px] font-mono text-white/60">[{c.tag}]</span>
+                  <span className="text-[11px] font-mono text-white/60">[{c.tag}]</span>
                   {c.is_public ? <Globe className="w-3 h-3 text-green-400" /> : <Lock className="w-3 h-3 text-white/60" />}
                 </div>
                 <div className="flex items-center gap-3 text-[11px] text-white/60">

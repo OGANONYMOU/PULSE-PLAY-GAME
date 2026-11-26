@@ -190,12 +190,12 @@ function ClubCard({ club, index, onJoin, joining }: {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <span className="font-orbitron font-black text-base text-white truncate">{club.name}</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 font-mono font-bold flex-shrink-0">[{club.tag}]</span>
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 font-mono font-bold flex-shrink-0">[{club.tag}]</span>
             {!club.is_public && <Lock className="w-3 h-3 text-white/60 flex-shrink-0" />}
             {isMember && club.my_membership?.role === 'owner' && <Crown className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />}
           </div>
           <p className="text-xs text-white/60 truncate mb-1">{club.description || 'No description'}</p>
-          {club.games && <span className="text-[10px] text-white/60">{club.games.icon} {club.games.name}</span>}
+          {club.games && <span className="text-[11px] text-white/60">{club.games.icon} {club.games.name}</span>}
         </div>
       </div>
 
@@ -210,7 +210,7 @@ function ClubCard({ club, index, onJoin, joining }: {
           <div key={s.label} className="flex flex-col items-center p-2 rounded-xl bg-white/[0.04]">
             <s.icon className={'w-3 h-3 mb-1 ' + s.color} />
             <span className="font-orbitron font-black text-sm text-white">{s.val}</span>
-            <span className="text-[9px] text-white/60">{s.label}</span>
+            <span className="text-[11px] text-white/60">{s.label}</span>
           </div>
         ))}
       </div>
@@ -259,7 +259,7 @@ function ClubCard({ club, index, onJoin, joining }: {
                     <div key={m.user_id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/[0.03]">
                       <RoleIcon className={'w-3 h-3 flex-shrink-0 ' + (ROLE_COLOR[m.role] ?? 'text-white/60')} />
                       <span className="text-xs text-white/70 truncate flex-1">{m.profiles?.username ?? 'Unknown'}</span>
-                      <span className="text-[10px] text-cyan-400/70 flex-shrink-0 font-mono">
+                      <span className="text-[11px] text-cyan-400/70 flex-shrink-0 font-mono">
                         {(m.profiles?.gamercred_score ?? 0).toLocaleString()} GC
                       </span>
                     </div>
@@ -293,13 +293,13 @@ function ClubLeaderboard({ clubs }: { clubs: Club[] }): React.ReactElement {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-sm text-white truncate">{c.name}</span>
-              <span className="text-[10px] text-white/60 font-mono">[{c.tag}]</span>
+              <span className="text-[11px] text-white/60 font-mono">[{c.tag}]</span>
             </div>
             <p className="text-[11px] text-white/60">{c.member_count} members · {c.wins}W {c.losses}L</p>
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-orbitron font-black text-sm text-purple-400">{c.points.toLocaleString()}</p>
-            <p className="text-[9px] text-white/60">pts</p>
+            <p className="text-[11px] text-white/60">pts</p>
           </div>
         </motion.div>
       ))}
@@ -404,7 +404,7 @@ export function Clubs(): React.ReactElement {
                   (tab === t.id ? 'bg-white/[0.12] text-white' : 'text-white/60 hover:text-white/70')}>
                 <t.icon className="w-3.5 h-3.5" />{t.label}
                 {t.id === 'mine' && clubs.filter(c => c.my_membership).length > 0 && (
-                  <span className="ml-1 text-[9px] px-1.5 rounded-full bg-cyan-500/25 text-cyan-400 font-bold">
+                  <span className="ml-1 text-[11px] px-1.5 rounded-full bg-cyan-500/25 text-cyan-400 font-bold">
                     {clubs.filter(c => c.my_membership).length}
                   </span>
                 )}

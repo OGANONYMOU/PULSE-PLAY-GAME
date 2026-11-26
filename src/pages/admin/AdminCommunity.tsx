@@ -170,11 +170,11 @@ function ContentCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-foreground/85">{item.author.username}</span>
-            <Badge variant="outline" className={cn("text-[10px]", TypeConfig.color)}>
+            <Badge variant="outline" className={cn("text-[11px]", TypeConfig.color)}>
               <TypeIcon className="w-3 h-3 mr-1" />
               {TypeConfig.label}
             </Badge>
-            <Badge variant="outline" className={cn("text-[10px]", StatusConfig.color)}>
+            <Badge variant="outline" className={cn("text-[11px]", StatusConfig.color)}>
               <StatusIcon className="w-3 h-3 mr-1" />
               {StatusConfig.label}
             </Badge>
@@ -232,7 +232,7 @@ function ContentCard({
       {item.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-3">
           {item.tags.map((tag, i) => (
-            <Badge key={i} variant="outline" className="text-[10px] border-border text-muted-foreground">
+            <Badge key={i} variant="outline" className="text-[11px] border-border text-muted-foreground">
               #{tag}
             </Badge>
           ))}

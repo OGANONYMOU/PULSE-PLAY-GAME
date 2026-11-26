@@ -264,7 +264,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-white/60 uppercase tracking-wider block mb-1">Role</label>
+                  <label className="text-[11px] text-white/60 uppercase tracking-wider block mb-1">Role</label>
                   <select value={addRole} onChange={e => setAddRole(e.target.value as typeof addRole)}
                     className="w-full bg-white/5 border border-border rounded-lg px-2 py-1.5 text-xs text-white">
                     {['member','moderator','manager','co_host'].map(r => (
@@ -273,7 +273,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] text-white/60 uppercase tracking-wider block">Permissions</label>
+                  <label className="text-[11px] text-white/60 uppercase tracking-wider block">Permissions</label>
                   {[
                     { key: 'can_host' as const, label: 'Host tournaments' },
                     { key: 'can_manage_staff' as const, label: 'Manage staff' },
@@ -318,16 +318,16 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold truncate">{uname}</span>
-                    {isOrgOwner && <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 font-bold">Owner</span>}
-                    {isMe && <span className="text-[10px] text-white/60">you</span>}
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[m.role] ?? 'bg-white/5 text-white/60'}`}>
+                    {isOrgOwner && <span className="text-[11px] px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 font-bold">Owner</span>}
+                    {isMe && <span className="text-[11px] text-white/60">you</span>}
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[m.role] ?? 'bg-white/5 text-white/60'}`}>
                       {m.role.replace('_', ' ')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    {m.can_host_tournaments && <span className="text-[9px] text-cyan-400 font-bold">HOST</span>}
-                    {m.can_manage_staff && <span className="text-[9px] text-purple-400 font-bold">STAFF</span>}
-                    {m.can_edit_branding && <span className="text-[9px] text-green-400 font-bold">BRAND</span>}
+                    {m.can_host_tournaments && <span className="text-[11px] text-cyan-400 font-bold">HOST</span>}
+                    {m.can_manage_staff && <span className="text-[11px] text-purple-400 font-bold">STAFF</span>}
+                    {m.can_edit_branding && <span className="text-[11px] text-green-400 font-bold">BRAND</span>}
                   </div>
                 </div>
                 {canManage && !isOrgOwner && (
@@ -335,7 +335,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
                     <button
                       onClick={() => handleTogglePermission(m.id, 'can_host_tournaments', m.can_host_tournaments)}
                       title="Toggle host permission"
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all ${m.can_host_tournaments ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/5 text-white/60 hover:bg-white/10'}`}>
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold transition-all ${m.can_host_tournaments ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/5 text-white/60 hover:bg-white/10'}`}>
                       H
                     </button>
                     <button
@@ -381,7 +381,7 @@ function OrganizerCard({
               <h3 className="font-orbitron font-bold text-base text-white truncate">{organizer.name}</h3>
               <p className="text-xs text-white/60 font-mono">@{organizer.slug}</p>
             </div>
-            <Badge variant="outline" className={`text-[10px] shrink-0 ${VERIFIED_CLS[organizer.verified_status]}`}>
+            <Badge variant="outline" className={`text-[11px] shrink-0 ${VERIFIED_CLS[organizer.verified_status]}`}>
               {organizer.verified_status}
             </Badge>
           </div>
@@ -400,11 +400,11 @@ function OrganizerCard({
             <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-border">
               <Avatar className="w-4 h-4">
                 <AvatarImage src={organizer.owner.avatar_url ?? undefined} alt="" />
-                <AvatarFallback className="bg-white/10 text-[8px]">{organizer.owner.username[0]}</AvatarFallback>
+                <AvatarFallback className="bg-white/10 text-[11px]">{organizer.owner.username[0]}</AvatarFallback>
               </Avatar>
-              <span className="text-[10px] text-white/60">Owner: <span className="text-white/55">{organizer.owner.username}</span></span>
+              <span className="text-[11px] text-white/60">Owner: <span className="text-white/55">{organizer.owner.username}</span></span>
               {organizer.my_role && (
-                <span className={`ml-auto text-[10px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[organizer.my_role] ?? ''}`}>
+                <span className={`ml-auto text-[11px] px-1.5 py-0.5 rounded font-medium ${ROLE_CLS[organizer.my_role] ?? ''}`}>
                   {organizer.my_role.replace('_', ' ')}
                 </span>
               )}

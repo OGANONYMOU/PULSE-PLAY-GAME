@@ -180,7 +180,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
           </div>
           <div>
             <p className="font-orbitron font-bold text-sm text-white">Round {p.match.round}</p>
-            <p className="text-[10px] text-white/60 truncate max-w-[180px]">{p.match.tournaments?.name}</p>
+            <p className="text-[11px] text-white/60 truncate max-w-[180px]">{p.match.tournaments?.name}</p>
           </div>
         </div>
         <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white">
@@ -213,7 +213,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
                   (isCurrent ? m.bg + ' ' + m.color : 'border-border text-white/60')}>
                   <Icon className={'w-3.5 h-3.5 flex-shrink-0 ' + (isCurrent ? m.color : 'text-white/50')} />
                   <span className={'text-xs font-medium ' + (isCurrent ? '' : 'text-white/60')}>{m.label}</span>
-                  {isCurrent && <span className="ml-auto text-[9px] font-mono text-white/60">CURRENT</span>}
+                  {isCurrent && <span className="ml-auto text-[11px] font-mono text-white/60">CURRENT</span>}
                 </div>
               );
             })}
@@ -254,7 +254,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
       {/* Actions */}
       {allowed.length > 0 && (
         <div className="flex-shrink-0 border-t border-border p-4 space-y-2">
-          <p className="text-[10px] text-white/60 uppercase tracking-wider font-mono mb-2">Transition to</p>
+          <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">Transition to</p>
           {allowed.map((next) => (
             <Button key={next} size="sm" variant="outline" onClick={() => transition(next)}
               disabled={!!transitioning}
@@ -388,7 +388,7 @@ export function AdminMatches(): React.ReactElement {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-sm font-bold text-white">{m.tournaments?.name ?? '—'}</span>
-                    <span className="text-[10px] text-white/60">Round {m.round}</span>
+                    <span className="text-[11px] text-white/60">Round {m.round}</span>
                   </div>
                   <div className="flex items-center gap-3 text-[11px] text-white/60">
                     <span className={'font-medium ' + meta.color}>{meta.label}</span>
@@ -513,7 +513,7 @@ export function EvidenceUploadModal(p: {
           </div>
 
           <div className="p-3 rounded-xl bg-blue-500/8 border border-blue-500/15">
-            <p className="text-[10px] text-blue-400/70">
+            <p className="text-[11px] text-blue-400/70">
               A SHA-256 fingerprint of the file is computed in your browser and stored with the evidence record.
             </p>
           </div>

@@ -126,7 +126,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
         comments.slice(0, 5).map(c => (
           <div key={c.id} className="flex gap-2.5">
             <Avatar className="h-7 w-7 flex-shrink-0">
-              <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
+              <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
                 {c.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -197,20 +197,20 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
         <div className="p-3.5">
           {/* Game + tournament tags */}
           <div className="flex items-center gap-2 mb-2.5">
-            {clip.games && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.08] text-white/50 font-semibold">{clip.games.icon} {clip.games.name}</span>}
+            {clip.games && <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-white/50 font-semibold">{clip.games.icon} {clip.games.name}</span>}
             {clip.tournaments && (
-              <Link to="/tournaments" className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/20 text-purple-400 font-semibold hover:bg-purple-500/25 transition-all">
+              <Link to="/tournaments" className="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/20 text-purple-400 font-semibold hover:bg-purple-500/25 transition-all">
                 {clip.tournaments.name}
               </Link>
             )}
-            {fmt(clip.duration_secs) && <span className="ml-auto text-[10px] font-mono text-white/60">{fmt(clip.duration_secs)}</span>}
+            {fmt(clip.duration_secs) && <span className="ml-auto text-[11px] font-mono text-white/60">{fmt(clip.duration_secs)}</span>}
           </div>
 
           {/* Author + title */}
           <div className="flex items-start gap-2.5 mb-3">
             <Avatar className="h-7 w-7 flex-shrink-0">
               <AvatarImage src={clip.profiles?.avatar_url ?? undefined} alt="" />
-              <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
+              <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
                 {clip.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -264,7 +264,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-purple-400 hover:bg-white/5 transition-all">
               <Share2 className="w-3.5 h-3.5" /><span>Share</span>
             </button>
-            <div className="ml-auto flex items-center gap-1 text-[10px] text-white/60">
+            <div className="ml-auto flex items-center gap-1 text-[11px] text-white/60">
               <Eye className="w-3 h-3" />{clip.views_count}
             </div>
           </div>

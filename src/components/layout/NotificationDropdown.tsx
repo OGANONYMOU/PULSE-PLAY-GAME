@@ -30,7 +30,7 @@ function NotifRow({ notif, onRead }: { notif: Notification; onRead: (id: string)
       <div className="flex-1 min-w-0">
         <p className={`text-xs font-semibold leading-tight ${notif.is_read ? 'text-white/50' : 'text-white'}`}>{notif.title}</p>
         {notif.body && <p className="text-[11px] text-white/60 mt-0.5 line-clamp-2">{notif.body}</p>}
-        <p className="text-[10px] text-white/60 mt-1">{formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}</p>
+        <p className="text-[11px] text-white/60 mt-1">{formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}</p>
       </div>
       {!notif.is_read && <span className="w-2 h-2 rounded-full bg-cyan-400 flex-shrink-0 mt-2" />}
     </motion.div>
@@ -55,7 +55,7 @@ export function NotificationBell() {
         aria-label="Notifications">
         <Bell className="w-3.5 h-3.5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center px-0.5 ring-2 ring-[#0e0e10]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center px-0.5 ring-2 ring-[#0e0e10]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -73,7 +73,7 @@ export function NotificationBell() {
                 <span className="font-orbitron font-bold text-xs text-white">Notifications</span>
                 <div className="flex items-center gap-2">
                   {unreadCount > 0 && (
-                    <button onClick={() => markRead()} className="text-[10px] text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
+                    <button onClick={() => markRead()} className="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
                       <CheckCheck className="w-3 h-3" />Mark all read
                     </button>
                   )}
@@ -87,7 +87,7 @@ export function NotificationBell() {
                   <div className="flex flex-col items-center justify-center py-12 text-center px-4">
                     <Bell className="w-8 h-8 text-white/50 mb-3" />
                     <p className="text-white/60 text-xs">No notifications yet</p>
-                    <p className="text-white/60 text-[10px] mt-1">Activity will appear here</p>
+                    <p className="text-white/60 text-[11px] mt-1">Activity will appear here</p>
                   </div>
                 ) : (
                   notifications.map(n => <NotifRow key={n.id} notif={n} onRead={markRead} />)

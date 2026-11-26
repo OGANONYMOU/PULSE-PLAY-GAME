@@ -85,7 +85,7 @@ function MigrationBanner({ onCopy }: { onCopy: () => void }) {
           <p className="text-xs text-white/50">The <code className="text-yellow-300">game_updates</code> table doesn't exist yet. Copy the SQL below and run it in your Supabase SQL editor.</p>
         </div>
       </div>
-      <pre className="text-[10px] text-white/60 bg-black/30 rounded-lg p-3 overflow-x-auto mb-3 leading-relaxed">{MIGRATION_SQL}</pre>
+      <pre className="text-[11px] text-white/60 bg-black/30 rounded-lg p-3 overflow-x-auto mb-3 leading-relaxed">{MIGRATION_SQL}</pre>
       <Button size="sm" onClick={onCopy} className="bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 border border-yellow-500/30 text-xs gap-2">
         <Save className="w-3 h-3" />Copy SQL to Clipboard
       </Button>
@@ -119,9 +119,9 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{s.label}</span>
-              <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
-              {!entry.is_published && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/[0.08] text-white/60 border border-border">Draft</span>}
+              <span className={'text-[11px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{s.label}</span>
+              <span className={'text-[11px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
+              {!entry.is_published && <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-white/[0.08] text-white/60 border border-border">Draft</span>}
             </div>
             <h2 className="font-orbitron font-black text-base text-white leading-snug">{entry.title}</h2>
             {entry.games && <p className="text-[11px] text-white/60 mt-1 flex items-center gap-1"><Gamepad2 className="w-3 h-3" />{entry.games.icon} {entry.games.name}</p>}
@@ -231,7 +231,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Type toggle */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Type</label>
+            <label className="text-[11px] text-white/60 uppercase tracking-wider font-semibold">Type</label>
             <div className="grid grid-cols-2 gap-2">
               {(['update', 'news'] as EntryType[]).map(t => {
                 const ts = TYPE_STYLE[t];
@@ -248,7 +248,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
 
           {/* Game (optional) */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Game (optional)</label>
+            <label className="text-[11px] text-white/60 uppercase tracking-wider font-semibold">Game (optional)</label>
             <select value={form.game_id} onChange={e => set('game_id', e.target.value)}
               className="w-full bg-white/5 border border-border text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50">
               <option value="">— All games / General —</option>
@@ -258,14 +258,14 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
 
           {/* Title */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Title</label>
+            <label className="text-[11px] text-white/60 uppercase tracking-wider font-semibold">Title</label>
             <Input value={form.title} onChange={e => set('title', e.target.value)} placeholder={form.type === 'update' ? 'e.g. Season 6 Patch Notes' : 'e.g. World Championship 2026 Announced'}
               className={inp} />
           </div>
 
           {/* Tag */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Tag</label>
+            <label className="text-[11px] text-white/60 uppercase tracking-wider font-semibold">Tag</label>
             <div className="flex flex-wrap gap-1.5">
               {tagPresets.map(t => (
                 <button key={t} onClick={() => set('tag', t)}
@@ -279,7 +279,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
 
           {/* Content */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Content</label>
+            <label className="text-[11px] text-white/60 uppercase tracking-wider font-semibold">Content</label>
             <Textarea value={form.content} onChange={e => set('content', e.target.value)}
               placeholder="Write the full content here…" rows={6}
               className={inp + ' resize-none'} />
@@ -289,7 +289,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-border">
             <div>
               <p className="text-xs font-semibold text-white">Published</p>
-              <p className="text-[10px] text-white/60">Visible to all users on the Games page</p>
+              <p className="text-[11px] text-white/60">Visible to all users on the Games page</p>
             </div>
             <button onClick={() => set('is_published', !form.is_published)}
               className={'relative w-10 h-6 rounded-full transition-all duration-200 ' + (form.is_published ? 'bg-cyan-500' : 'bg-white/15')}>
@@ -367,13 +367,13 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap mb-1">
-          <span className={'text-[9px] px-1.5 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
-          {entry.games && <span className="text-[10px] text-white/60">{entry.games.icon} {entry.games.name}</span>}
-          {!entry.is_published && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 border border-border font-bold">Draft</span>}
+          <span className={'text-[11px] px-1.5 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
+          {entry.games && <span className="text-[11px] text-white/60">{entry.games.icon} {entry.games.name}</span>}
+          {!entry.is_published && <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 border border-border font-bold">Draft</span>}
         </div>
         <h3 className="font-semibold text-sm text-white truncate leading-snug group-hover:text-white/90">{entry.title}</h3>
         <p className="text-[11px] text-white/60 line-clamp-1 mt-0.5 leading-relaxed">{entry.content}</p>
-        <p className="text-[10px] text-white/60 mt-1.5">{formatDistanceToNow(new Date(entry.created_at), { addSuffix: true })}</p>
+        <p className="text-[11px] text-white/60 mt-1.5">{formatDistanceToNow(new Date(entry.created_at), { addSuffix: true })}</p>
       </div>
 
       {/* Actions (always visible on hover, accessible via detail) */}
@@ -493,7 +493,7 @@ export function AdminUpdates(): React.ReactElement {
                   (active ? ts.bg + ' ' + ts.accent : 'text-white/60 hover:text-white/65 hover:bg-white/[0.04]')}>
                 <ts.icon className="w-3.5 h-3.5" />
                 <span>{ts.label}s</span>
-                <span className={'ml-0.5 text-[9px] px-1 rounded-full ' + (active ? ts.tag : 'bg-white/[0.08] text-white/60')}>
+                <span className={'ml-0.5 text-[11px] px-1 rounded-full ' + (active ? ts.tag : 'bg-white/[0.08] text-white/60')}>
                   {counts[t]}
                 </span>
               </button>

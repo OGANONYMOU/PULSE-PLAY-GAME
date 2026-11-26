@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -266,14 +266,14 @@ function App(): React.ReactElement {
     <ErrorBoundary>
       <ThemeProvider>
         <AuthProvider>
-          <Router>
+          <MotionConfig reducedMotion="user"><Router>
             <ScrollToTop />
             <PrefetchCritical />
             <AppContent />
             <Toaster richColors closeButton position="top-right" />
             <Analytics />
             <SpeedInsights />
-          </Router>
+          </Router></MotionConfig>
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

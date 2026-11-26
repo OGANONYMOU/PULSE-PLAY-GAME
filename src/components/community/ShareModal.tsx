@@ -51,7 +51,7 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
         <div className="p-5">
           <div className="p-3 rounded-xl bg-white/[0.04] border border-border mb-4">
             <p className="text-xs text-white/60 font-medium truncate">{title}</p>
-            <p className="text-[10px] text-white/60 mt-0.5">by @{authorUsername} · PulsePlay.gg</p>
+            <p className="text-[11px] text-white/60 mt-0.5">by @{authorUsername} · PulsePlay.gg</p>
           </div>
           <div className="grid grid-cols-2 gap-2 mb-4">
             {PLATFORMS.map(p => (

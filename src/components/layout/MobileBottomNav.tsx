@@ -70,7 +70,7 @@ export function MobileBottomNav(): React.ReactElement | null {
                     )}
                   </div>
                   <span className={cn(
-                    'text-[10px] font-medium transition-all duration-200',
+                    'text-[11px] font-medium transition-all duration-200',
                     active ? 'opacity-100' : 'opacity-70'
                   )}>
                     {item.label}
