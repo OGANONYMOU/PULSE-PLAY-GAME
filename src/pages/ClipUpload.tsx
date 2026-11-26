@@ -197,7 +197,7 @@ export function ClipUpload(): React.ReactElement {
                 <span>Uploading…</span><span>{progress.pct}%</span>
               </div>
               <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 transition-all"
+                <div className="h-full rounded-full bg-primary transition-all"
                   style={{ width: `${progress.pct}%` }} />
               </div>
             </div>
@@ -205,7 +205,7 @@ export function ClipUpload(): React.ReactElement {
 
           <Button onClick={handleSubmit}
             disabled={uploadState === 'uploading' || !clipFile || !title.trim()}
-            className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-11">
+            className="w-full bg-primary text-white h-11">
             {uploadState === 'uploading'
               ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Uploading…</>
               : 'Upload Clip +10 GamerCred →'}

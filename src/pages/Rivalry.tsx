@@ -81,7 +81,7 @@ export function RivalryPage() {
           <div className="relative p-6 sm:p-10">
             {rivalry?.games && (
               <div className="flex justify-center mb-6">
-                <span className="px-4 py-1.5 rounded-full bg-white/8 border border-white/12 text-sm font-semibold text-white/60">
+                <span className="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.12] text-sm font-semibold text-white/60">
                   {rivalry.games.icon} {rivalry.games.name}
                 </span>
               </div>
@@ -92,7 +92,7 @@ export function RivalryPage() {
               <div className="text-center">
                 <Avatar className="h-16 w-16 mx-auto mb-3 ring-2 ring-cyan-500/40">
                   <AvatarImage src={profA.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-orbitron font-black text-xl">
+                  <AvatarFallback className="bg-primary text-white font-orbitron font-black text-xl">
                     {profA.username[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -121,7 +121,7 @@ export function RivalryPage() {
               <div className="text-center">
                 <Avatar className="h-16 w-16 mx-auto mb-3 ring-2 ring-pink-500/40">
                   <AvatarImage src={profB.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white font-orbitron font-black text-xl">
+                  <AvatarFallback className="bg-primary text-white font-orbitron font-black text-xl">
                     {profB.username[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -135,13 +135,13 @@ export function RivalryPage() {
             {/* Win bar */}
             {total > 0 && (
               <div className="mt-6">
-                <div className="flex h-3 rounded-full overflow-hidden bg-white/8">
+                <div className="flex h-3 rounded-full overflow-hidden bg-white/[0.08]">
                   <motion.div initial={{ width: 0 }} animate={{ width: `${pctA}%` }}
                     transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
-                    className="h-full bg-gradient-to-r from-cyan-500 to-cyan-400" />
+                    className="h-full bg-primary" />
                   <motion.div initial={{ width: 0 }} animate={{ width: `${100 - pctA}%` }}
                     transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
-                    className="h-full bg-gradient-to-r from-pink-500 to-purple-500" />
+                    className="h-full bg-primary" />
                 </div>
                 <div className="flex justify-between text-[10px] text-white/60 mt-1">
                   <span>{pctA}%</span><span>{100 - pctA}%</span>
@@ -166,7 +166,7 @@ export function RivalryPage() {
             { label: 'Total Matches', a: profA.matches_played.toString(), b: profB.matches_played.toString() },
             { label: 'Total Wins', a: profA.matches_won.toString(), b: profB.matches_won.toString() },
           ].map(s => (
-            <div key={s.label} className="p-4 rounded-2xl bg-white/4 border border-white/8 text-center">
+            <div key={s.label} className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-center">
               <p className="text-[10px] text-white/60 uppercase tracking-wider font-mono mb-3">{s.label}</p>
               <div className="flex items-center justify-around">
                 <span className="font-orbitron font-black text-xl text-cyan-400">{s.a}</span>
@@ -181,12 +181,12 @@ export function RivalryPage() {
         <div className="text-center">
           {rivalry ? (
             <button onClick={() => setShowShare(true)}
-              className="flex items-center gap-2 mx-auto px-6 py-3 rounded-2xl bg-white/6 border border-white/12 hover:bg-white/10 transition-all text-sm text-white/60 hover:text-white">
+              className="flex items-center gap-2 mx-auto px-6 py-3 rounded-2xl bg-white/[0.06] border border-white/[0.12] hover:bg-white/10 transition-all text-sm text-white/60 hover:text-white">
               <Share2 className="w-4 h-4" />Share this rivalry
             </button>
           ) : (
-            <div className="p-6 rounded-2xl border border-dashed border-white/12 text-center">
-              <Sword className="w-10 h-10 mx-auto text-white/15 mb-3" />
+            <div className="p-6 rounded-2xl border border-dashed border-white/[0.12] text-center">
+              <Sword className="w-10 h-10 mx-auto text-white/50 mb-3" />
               <p className="text-white/60 text-sm">No recorded matches yet.</p>
               <p className="text-white/60 text-xs mt-1">Play against each other in tournaments to start this rivalry.</p>
               <Link to="/tournaments" className="inline-flex items-center gap-1.5 mt-4 text-xs text-cyan-400 hover:underline">

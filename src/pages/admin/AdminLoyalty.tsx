@@ -147,11 +147,11 @@ export function AdminLoyalty(): React.ReactElement {
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={load} disabled={loading}
-            className="text-white/60 hover:text-white hover:bg-white/8 gap-1.5">
+            className="text-white/60 hover:text-white hover:bg-white/[0.08] gap-1.5">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
           <Button onClick={() => { setForm({ ...emptyForm, code: generateCode() }); setIsOpen(true); }}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90 gap-2 font-bold text-sm">
+            className="bg-primary hover:opacity-90 gap-2 font-bold text-sm">
             <Plus className="w-4 h-4" />New Code
           </Button>
         </div>
@@ -164,7 +164,7 @@ export function AdminLoyalty(): React.ReactElement {
           { label: 'Active', val: activeCodes, Icon: CheckCircle, cls: 'text-green-400' },
           { label: 'Total Redemptions', val: totalUses, Icon: Users, cls: 'text-purple-400' },
         ].map(({ label, val, Icon, cls }) => (
-          <div key={label} className="p-4 rounded-2xl bg-white/4 border border-white/8 flex items-center gap-3">
+          <div key={label} className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-3">
             <Icon className={`w-5 h-5 ${cls} flex-shrink-0`} />
             <div>
               <div className="font-orbitron text-xl font-black text-white">{val}</div>
@@ -179,7 +179,7 @@ export function AdminLoyalty(): React.ReactElement {
         <div className="space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
       ) : codes.length === 0 ? (
         <div className="text-center py-20">
-          <Gift className="w-12 h-12 text-white/15 mx-auto mb-3" />
+          <Gift className="w-12 h-12 text-white/50 mx-auto mb-3" />
           <p className="text-white/60 text-sm">No loyalty codes yet. Create your first one.</p>
         </div>
       ) : (
@@ -191,10 +191,10 @@ export function AdminLoyalty(): React.ReactElement {
             return (
               <motion.div key={c.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04 }}
-                className="flex items-center gap-3 p-4 rounded-2xl bg-white/4 border border-white/8 flex-wrap">
+                className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex-wrap">
                 {/* Code */}
                 <div className="flex items-center gap-2 min-w-[160px]">
-                  <code className="font-mono font-bold text-sm text-white bg-white/8 px-2 py-1 rounded-lg">
+                  <code className="font-mono font-bold text-sm text-white bg-white/[0.08] px-2 py-1 rounded-lg">
                     {c.code}
                   </code>
                   <button onClick={() => copyCode(c.code)}
@@ -225,7 +225,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <div className="text-xs text-white/60 whitespace-nowrap">
                   {c.uses_count}/{c.max_uses} uses
                   <div className="w-20 h-1 rounded-full bg-white/10 mt-1 overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500"
+                    <div className="h-full rounded-full bg-primary"
                       style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
                 </div>
@@ -316,7 +316,7 @@ export function AdminLoyalty(): React.ReactElement {
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={isSaving}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 gap-1.5">
+              className="bg-primary gap-1.5">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Create
             </Button>

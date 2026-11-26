@@ -35,7 +35,7 @@ export function ForgotPassword(): React.ReactElement {
       <SEO title="Forgot password" noindex />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
             <Gamepad2 className="w-7 h-7 text-white" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">Reset your password</h1>
@@ -67,7 +67,7 @@ export function ForgotPassword(): React.ReactElement {
                     onChange={e => setEmail(e.target.value)} className="pl-10" />
                 </div>
               </div>
-              <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-10">
+              <Button type="submit" disabled={loading} className="w-full bg-primary text-white h-10">
                 {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Sending…</> : 'Send reset link'}
               </Button>
               <p className="text-center text-sm text-muted-foreground">

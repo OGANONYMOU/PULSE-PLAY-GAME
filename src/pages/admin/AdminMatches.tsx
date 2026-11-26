@@ -97,14 +97,14 @@ function NewMatchModal(p: {
     setSaving(false);
   };
 
-  const inputCls = 'bg-white/5 border-white/10 text-white placeholder:text-white/25 focus:border-cyan-500/50 h-9 text-sm';
+  const inputCls = 'bg-white/5 border-white/10 text-white placeholder:text-white/50 focus:border-cyan-500/50 h-9 text-sm';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.18 }}
         className="w-full max-w-md bg-card border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
           <h2 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
             <Layers className="w-4 h-4 text-purple-400" />Schedule Match
           </h2>
@@ -124,10 +124,10 @@ function NewMatchModal(p: {
             <Input type="number" value={round} min={1} onChange={e => setRound(Number(e.target.value))} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/8">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/[0.08]">
           <Button variant="ghost" size="sm" onClick={p.onClose} className="text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={save} disabled={saving}
-            className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}Schedule
           </Button>
         </div>
@@ -173,7 +173,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
       transition={{ type: 'spring', damping: 28, stiffness: 280 }}
       className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-[#0a0a16]/98 border-l border-white/10 backdrop-blur-2xl flex flex-col shadow-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 flex-shrink-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-purple-500/20 flex items-center justify-center">
             <Layers className="w-4 h-4 text-purple-400" />
@@ -183,7 +183,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
             <p className="text-[10px] text-white/60 truncate max-w-[180px]">{p.match.tournaments?.name}</p>
           </div>
         </div>
-        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white">
+        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -211,7 +211,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
               return (
                 <div key={s} className={'flex items-center gap-2.5 px-3 py-2 rounded-xl border ' +
                   (isCurrent ? m.bg + ' ' + m.color : 'border-white/5 text-white/60')}>
-                  <Icon className={'w-3.5 h-3.5 flex-shrink-0 ' + (isCurrent ? m.color : 'text-white/15')} />
+                  <Icon className={'w-3.5 h-3.5 flex-shrink-0 ' + (isCurrent ? m.color : 'text-white/50')} />
                   <span className={'text-xs font-medium ' + (isCurrent ? '' : 'text-white/60')}>{m.label}</span>
                   {isCurrent && <span className="ml-auto text-[9px] font-mono text-white/60">CURRENT</span>}
                 </div>
@@ -253,7 +253,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
 
       {/* Actions */}
       {allowed.length > 0 && (
-        <div className="flex-shrink-0 border-t border-white/8 p-4 space-y-2">
+        <div className="flex-shrink-0 border-t border-white/[0.08] p-4 space-y-2">
           <p className="text-[10px] text-white/60 uppercase tracking-wider font-mono mb-2">Transition to</p>
           {allowed.map((next) => (
             <Button key={next} size="sm" variant="outline" onClick={() => transition(next)}
@@ -333,13 +333,13 @@ export function AdminMatches(): React.ReactElement {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
-              className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/25 text-sm w-40" />
+              className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm w-40" />
           </div>
           <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/60 hover:text-white h-9 w-9 p-0">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </Button>
           <Button size="sm" onClick={() => setShowNew(true)}
-            className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold h-9 gap-2">
+            className="bg-primary text-white text-xs font-bold h-9 gap-2">
             <Plus className="w-3.5 h-3.5" />New Match
           </Button>
         </div>
@@ -352,7 +352,7 @@ export function AdminMatches(): React.ReactElement {
             className={'px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ' +
               (statusFilter === s
                 ? (s === 'all' ? 'bg-white/15 border-white/20 text-white' : STATUS_META[s as MatchStatus].bg + ' ' + STATUS_META[s as MatchStatus].color)
-                : 'border-white/8 text-white/60 hover:border-white/15 hover:text-white/60')}>
+                : 'border-white/[0.08] text-white/60 hover:border-white/15 hover:text-white/60')}>
             {s === 'all' ? `All (${matches.length})` : `${STATUS_META[s as MatchStatus].label} (${counts[s] ?? 0})`}
           </button>
         ))}
@@ -363,11 +363,11 @@ export function AdminMatches(): React.ReactElement {
         <div className="space-y-2">{[1,2,3,4].map(i => <div key={i} className="h-16 rounded-xl bg-white/5 animate-pulse" />)}</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
-          <Layers className="w-12 h-12 mx-auto text-white/15 mb-4" />
+          <Layers className="w-12 h-12 mx-auto text-white/50 mb-4" />
           <p className="text-white/60 text-sm mb-4">{search ? 'No matches found.' : 'No matches yet. Schedule the first one.'}</p>
           {!search && (
             <Button size="sm" onClick={() => setShowNew(true)}
-              className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold gap-2">
+              className="bg-primary text-white text-xs font-bold gap-2">
               <Plus className="w-3.5 h-3.5" />Schedule Match
             </Button>
           )}
@@ -381,7 +381,7 @@ export function AdminMatches(): React.ReactElement {
               <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
                 onClick={() => setSelected(m)}
-                className="p-4 rounded-xl bg-white/3 border border-white/8 hover:border-white/15 hover:bg-white/5 transition-all cursor-pointer group flex items-center gap-4">
+                className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/15 hover:bg-white/5 transition-all cursor-pointer group flex items-center gap-4">
                 <div className={'w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ' + meta.bg}>
                   <StatusIcon className={'w-4 h-4 ' + meta.color} />
                 </div>
@@ -473,7 +473,7 @@ export function EvidenceUploadModal(p: {
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.16 }}
         className="w-full max-w-md bg-card border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
           <h2 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
             <FileText className="w-4 h-4 text-blue-400" />Submit Evidence
           </h2>
@@ -518,10 +518,10 @@ export function EvidenceUploadModal(p: {
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/8">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/[0.08]">
           <Button variant="ghost" size="sm" onClick={p.onClose} className="text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={upload} disabled={uploading || !file}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
             Submit Evidence
           </Button>

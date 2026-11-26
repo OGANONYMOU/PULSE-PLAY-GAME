@@ -49,11 +49,11 @@ export function SignIn(): React.ReactElement {
       <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
             <Gamepad2 className="w-7 h-7 text-white" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
-            Welcome back to <span className="gradient-text">PulsePlay</span>
+            Welcome back to <span className="text-primary">PulsePlay</span>
           </h1>
           <p className="text-muted-foreground text-sm">Sign in to your account</p>
         </div>
@@ -123,7 +123,7 @@ export function SignIn(): React.ReactElement {
           </div>
 
           <Button onClick={handleSubmit} disabled={loading}
-            className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-10">
+            className="w-full bg-primary text-white h-10">
             {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Signing In…</> : 'Sign In'}
           </Button>
 

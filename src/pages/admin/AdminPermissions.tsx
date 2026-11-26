@@ -478,7 +478,7 @@ export function AdminPermissions(): React.ReactElement {
                           />
                           <Avatar className="w-10 h-10">
                             <AvatarImage src={u.avatar_url || ''} alt="" />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
+                            <AvatarFallback className="bg-primary text-white">
                               {u.username[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
@@ -649,7 +649,7 @@ export function AdminPermissions(): React.ReactElement {
             <Button
               onClick={handleSaveUser}
               disabled={saving}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
               Save Changes
@@ -708,7 +708,7 @@ export function AdminPermissions(): React.ReactElement {
             <Button
               onClick={handleBulkSave}
               disabled={bulkSaving || selectedUserIds.size === 0}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               {bulkSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
               Apply to {selectedUserIds.size} user{selectedUserIds.size === 1 ? '' : 's'}

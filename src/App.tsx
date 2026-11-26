@@ -8,7 +8,6 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
-import { ParticleBackground } from '@/components/ui-custom/ParticleBackground';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { AppLoader } from '@/components/AppLoader';
 import { Toaster } from '@/components/ui/sonner';
@@ -197,10 +196,12 @@ function AppContent(): React.ReactElement {
 
   if (isLoading) return <AppLoader />;
 
+  // /admin is a self-contained app shell (own sidebar + topbar): no public navbar/footer on top of it
+  const inAdmin = location.pathname.startsWith('/admin');
+
   return (
     <div className="relative min-h-screen">
-      <ParticleBackground />
-      <Navbar />
+      {!inAdmin && <Navbar />}
       <main className="relative z-10">
         <PageTransition>
           <Suspense fallback={<PageSkeleton />}>
@@ -254,8 +255,8 @@ function AppContent(): React.ReactElement {
           </Suspense>
         </PageTransition>
       </main>
-      <Footer />
-      <MobileBottomNav />
+      {!inAdmin && <Footer />}
+      {!inAdmin && <MobileBottomNav />}
     </div>
   );
 }

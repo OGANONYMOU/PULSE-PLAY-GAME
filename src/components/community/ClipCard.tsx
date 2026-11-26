@@ -58,7 +58,7 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
           onEnded={() => setPlaying(false)} />
       ) : (
         thumbnailUrl ? <img src={thumbnailUrl} alt={title} className="w-full h-full object-cover" />
-          : <div className="w-full h-full flex items-center justify-center"><Play className="w-16 h-16 text-white/15" /></div>
+          : <div className="w-full h-full flex items-center justify-center"><Play className="w-16 h-16 text-white/50" /></div>
       )}
 
       {/* Gradient overlay */}
@@ -121,16 +121,16 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
   };
 
   return (
-    <div className="space-y-3 pt-3 border-t border-white/6">
+    <div className="space-y-3 pt-3 border-t border-white/[0.06]">
       {loading ? <div className="h-8 bg-white/5 rounded-lg animate-pulse" /> :
         comments.slice(0, 5).map(c => (
           <div key={c.id} className="flex gap-2.5">
             <Avatar className="h-7 w-7 flex-shrink-0">
-              <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-[9px] font-bold">
+              <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
                 {c.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 bg-white/5 border border-white/8 rounded-xl px-3 py-2">
+            <div className="flex-1 bg-white/5 border border-white/[0.08] rounded-xl px-3 py-2">
               <span className="text-[11px] font-semibold text-white/70">{c.profiles?.username}</span>
               <span className="text-[11px] text-white/55 ml-2">{c.content}</span>
             </div>
@@ -141,7 +141,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
           <input value={text} onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') submit(); }}
             placeholder="Add a comment…"
-            className="flex-1 bg-white/5 border border-white/10 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500/40 placeholder:text-white/25" />
+            className="flex-1 bg-white/5 border border-white/10 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500/40 placeholder:text-white/50" />
           <button onClick={submit} disabled={busy || !text.trim()}
             className="px-3 py-2 rounded-xl bg-pink-500/20 border border-pink-500/30 text-pink-400 hover:bg-pink-500/30 transition-all disabled:opacity-40">
             <Send className="w-3.5 h-3.5" />
@@ -190,14 +190,14 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
     <>
       <motion.article initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
         transition={{ delay: index * 0.04 }}
-        className="rounded-2xl bg-white/3 border border-white/8 hover:border-white/14 overflow-hidden transition-all">
+        className="rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.14] overflow-hidden transition-all">
 
         <VideoPlayer objectKey={clip.object_key} thumbnailKey={clip.thumbnail_key} title={clip.title} />
 
         <div className="p-3.5">
           {/* Game + tournament tags */}
           <div className="flex items-center gap-2 mb-2.5">
-            {clip.games && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/8 text-white/50 font-semibold">{clip.games.icon} {clip.games.name}</span>}
+            {clip.games && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.08] text-white/50 font-semibold">{clip.games.icon} {clip.games.name}</span>}
             {clip.tournaments && (
               <Link to="/tournaments" className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/20 text-purple-400 font-semibold hover:bg-purple-500/25 transition-all">
                 🏆 {clip.tournaments.name}
@@ -210,7 +210,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
           <div className="flex items-start gap-2.5 mb-3">
             <Avatar className="h-7 w-7 flex-shrink-0">
               <AvatarImage src={clip.profiles?.avatar_url ?? undefined} alt="" />
-              <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-[9px] font-bold">
+              <AvatarFallback className="bg-primary text-white text-[9px] font-bold">
                 {clip.profiles?.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -223,7 +223,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
             </div>
             <div className="relative flex-shrink-0">
               <button onClick={() => setMenuOpen(v => !v)}
-                className="w-7 h-7 rounded-full hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white/60 transition-all">
+                className="w-7 h-7 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white/60 transition-all">
                 <MoreHorizontal className="w-4 h-4" />
               </button>
               <AnimatePresence>

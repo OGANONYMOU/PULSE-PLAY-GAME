@@ -99,7 +99,7 @@ export function PostCard({
       <div className="flex items-start gap-3 mb-3">
         <Avatar className="w-9 h-9 flex-shrink-0">
           {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-          <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
+          <AvatarFallback className="bg-primary text-white text-xs font-bold">
             {initials}
           </AvatarFallback>
         </Avatar>
@@ -164,7 +164,7 @@ export function PostCard({
             <div key={c.id} className="flex gap-2 group">
               <Avatar className="w-7 h-7 flex-shrink-0">
                 {c.profiles?.avatar_url && <AvatarImage src={c.profiles.avatar_url} alt="" />}
-                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-[10px] font-bold">
+                <AvatarFallback className="bg-primary text-white text-[10px] font-bold">
                   {c.profiles?.username?.[0]?.toUpperCase() ?? '?'}
                 </AvatarFallback>
               </Avatar>
@@ -201,7 +201,7 @@ export function PostCard({
               <button
                 onClick={handleSubmitComment}
                 disabled={!commentText.trim() || submitting}
-                className="rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 px-3 py-2 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed sm:self-auto"
+                className="rounded-xl bg-primary px-3 py-2 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed sm:self-auto"
               >
                 {submitting ? '…' : 'Post'}
               </button>

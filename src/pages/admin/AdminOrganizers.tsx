@@ -30,7 +30,7 @@ const VERIFIED_CLS = {
   featured:   'bg-purple-500/20 text-purple-400 border-purple-500/30',
 };
 const ROLE_CLS = {
-  member:    'bg-white/8 text-white/50',
+  member:    'bg-white/[0.08] text-white/50',
   moderator: 'bg-blue-500/15 text-blue-400',
   manager:   'bg-purple-500/15 text-purple-400',
   co_host:   'bg-cyan-500/15 text-cyan-400',
@@ -126,7 +126,7 @@ function OrganizerFormDialog({
             <label className="text-xs text-white/50 uppercase tracking-wider block mb-1.5">Description</label>
             <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
               rows={3} placeholder="Brief description of your organization…"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/25 resize-none focus:outline-none focus:border-cyan-500/40" />
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/50 resize-none focus:outline-none focus:border-cyan-500/40" />
           </div>
 
           <div>
@@ -149,7 +149,7 @@ function OrganizerFormDialog({
           <DialogFooter className="pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="border-white/15">Cancel</Button>
             <Button type="submit" disabled={loading || !form.name.trim() || !form.slug.trim()}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+              className="bg-primary text-white">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : isEdit ? 'Save Changes' : 'Create Organizer'}
             </Button>
           </DialogFooter>
@@ -241,7 +241,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
       {/* Add member */}
       {canManage && (
-        <div className="p-4 rounded-xl bg-white/3 border border-white/8 space-y-3">
+        <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-3">
           <p className="text-xs font-bold text-white/60 uppercase tracking-wider">Add Member</p>
           <div className="flex gap-2">
             <Input value={searchUser} onChange={e => setSearchUser(e.target.value)}
@@ -257,7 +257,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
               <div className="flex items-center gap-2">
                 <Avatar className="w-8 h-8">
                   <AvatarImage src={foundUser.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">{foundUser.username[0].toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white text-xs font-bold">{foundUser.username[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span className="font-bold text-sm">{foundUser.username}</span>
               </div>
@@ -289,7 +289,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
               </div>
 
               <Button onClick={handleAdd} disabled={adding} size="sm"
-                className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+                className="w-full bg-primary text-white">
                 {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <UserPlus className="w-3.5 h-3.5 mr-1" />}
                 Add {foundUser.username}
               </Button>
@@ -310,10 +310,10 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
             const isMe = m.user_id === profile?.id;
             const isOrgOwner = m.user_id === organizer.owner_id;
             return (
-              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/3 border border-white/8">
+              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
                 <Avatar className="w-8 h-8 flex-shrink-0">
                   <AvatarImage src={m.profile?.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">{uname[0].toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white text-xs font-bold">{uname[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -370,7 +370,7 @@ function OrganizerCard({
       <div className="flex items-start gap-4">
         <Avatar className="w-14 h-14 rounded-2xl border-2 border-white/10 flex-shrink-0">
           <AvatarImage src={organizer.avatar_url ?? undefined} alt="" />
-          <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl">
+          <AvatarFallback className="bg-primary rounded-2xl">
             <Building2 className="w-6 h-6 text-white" />
           </AvatarFallback>
         </Avatar>
@@ -416,7 +416,7 @@ function OrganizerCard({
       {/* Actions */}
       <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/5 flex-wrap">
         <Link to={`/tournaments/create?organizer=${organizer.id}`} className="flex-1">
-          <Button size="sm" className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs h-8 gap-1.5 font-bold">
+          <Button size="sm" className="w-full bg-primary text-white text-xs h-8 gap-1.5 font-bold">
             <Zap className="w-3.5 h-3.5" />Create Tournament
           </Button>
         </Link>
@@ -492,7 +492,7 @@ export function AdminOrganizers() {
           </p>
         </div>
         <Button onClick={() => setCreateDialogOpen(true)}
-          className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2">
+          className="bg-primary text-white font-bold gap-2">
           <Plus className="w-4 h-4" />Create Organizer
         </Button>
       </div>
@@ -548,7 +548,7 @@ export function AdminOrganizers() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="gaming-card p-12 text-center">
-          <Building2 className="w-14 h-14 mx-auto text-white/15 mb-4" />
+          <Building2 className="w-14 h-14 mx-auto text-white/50 mb-4" />
           <h3 className="font-orbitron text-lg font-semibold text-white mb-2">
             {searchQuery ? 'No organizers found' : 'No organizers yet'}
           </h3>
@@ -558,7 +558,7 @@ export function AdminOrganizers() {
               : 'Create your first organizer to start hosting tournaments under a branded identity.'}
           </p>
           {!searchQuery && (
-            <Button onClick={() => setCreateDialogOpen(true)} className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+            <Button onClick={() => setCreateDialogOpen(true)} className="bg-primary text-white">
               <Plus className="w-4 h-4 mr-2" />Create Organizer
             </Button>
           )}

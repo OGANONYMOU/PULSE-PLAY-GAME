@@ -141,7 +141,7 @@ export function BRGameResultModal({
           className="w-full sm:max-w-md bg-[#0b0b18] border border-white/10 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-orange-500/15 flex items-center justify-center">
                 <Crosshair className="w-4 h-4 text-orange-400" />
@@ -154,7 +154,7 @@ export function BRGameResultModal({
                 </p>
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/60 hover:text-white transition-colors">
+            <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -186,12 +186,12 @@ export function BRGameResultModal({
                 </div>
                 {gameNum <= config.games_per_session && (
                   <button onClick={resetForm}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-sm">
+                    className="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm">
                     Submit Game {gameNum}
                   </button>
                 )}
                 <button onClick={onClose}
-                  className="w-full py-2.5 rounded-xl border border-white/12 text-white/50 text-sm hover:bg-white/5 transition-all">
+                  className="w-full py-2.5 rounded-xl border border-white/[0.12] text-white/50 text-sm hover:bg-white/5 transition-all">
                   Done
                 </button>
               </div>
@@ -237,7 +237,7 @@ export function BRGameResultModal({
                       type="number" min="0" max="99" value={kills}
                       onChange={e => setKills(e.target.value)}
                       placeholder="0"
-                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-red-500/40 placeholder:text-white/20"
+                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-red-500/40 placeholder:text-white/50"
                     />
                   </div>
                   <div>
@@ -248,7 +248,7 @@ export function BRGameResultModal({
                       type="number" min="1" max="100" value={placement}
                       onChange={e => setPlacement(e.target.value)}
                       placeholder="#"
-                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-blue-500/40 placeholder:text-white/20"
+                      className="w-full h-10 bg-white/5 border border-white/10 text-white rounded-xl px-3 text-sm focus:outline-none focus:border-blue-500/40 placeholder:text-white/50"
                     />
                   </div>
                 </div>
@@ -257,7 +257,7 @@ export function BRGameResultModal({
                 {preview && (
                   <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
                     className={`flex items-center justify-between p-3 rounded-xl border ${
-                      parseInt(placement) === 1 ? 'bg-yellow-500/8 border-yellow-500/25' : 'bg-white/4 border-white/10'
+                      parseInt(placement) === 1 ? 'bg-yellow-500/8 border-yellow-500/25' : 'bg-white/[0.04] border-white/10'
                     }`}>
                     {parseInt(placement) === 1 && <span className="text-yellow-400 font-bold text-sm">{victoryLabel}</span>}
                     {parseInt(placement) !== 1 && <span className="text-[10px] text-white/60">#{placement} · {kills} kills</span>}
@@ -296,7 +296,7 @@ export function BRGameResultModal({
                 <button
                   onClick={handleSubmit}
                   disabled={uploading || !kills || !placement}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all hover:opacity-90"
+                  className="w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all hover:opacity-90"
                 >
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
                   {uploading ? 'Submitting…' : `Submit Game ${gameNum}`}

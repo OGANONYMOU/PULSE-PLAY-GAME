@@ -68,7 +68,7 @@ function Section(p: {
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: p.delay }}
-      className="p-5 rounded-2xl bg-white/4 border border-white/8"
+      className="p-5 rounded-2xl bg-white/[0.04] border border-white/[0.08]"
     >
       <div className="flex items-center justify-between mb-5">
         <div>
@@ -173,7 +173,7 @@ export function AdminAnalytics(): React.ReactElement {
         </div>
         <Button
           variant="ghost" size="sm" onClick={load} disabled={loading}
-          className="text-white/60 hover:text-white hover:bg-white/8 h-8 gap-2 text-xs"
+          className="text-white/60 hover:text-white hover:bg-white/[0.08] h-8 gap-2 text-xs"
         >
           <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />Refresh
         </Button>
@@ -292,9 +292,9 @@ export function AdminAnalytics(): React.ReactElement {
                           {g.players.toLocaleString()}
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-white/8 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all duration-700"
+                          className="h-full rounded-full bg-primary transition-all duration-700"
                           style={{ width: pct + '%' }}
                         />
                       </div>

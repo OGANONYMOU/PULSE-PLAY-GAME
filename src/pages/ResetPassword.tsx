@@ -52,7 +52,7 @@ export function ResetPassword(): React.ReactElement {
       <SEO title="Reset password" noindex />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
             <Gamepad2 className="w-7 h-7 text-white" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">Choose a new password</h1>
@@ -66,7 +66,7 @@ export function ResetPassword(): React.ReactElement {
             <div className="text-center space-y-4">
               <AlertCircle className="w-8 h-8 text-red-400 mx-auto" />
               <p className="text-sm text-white/80">This reset link is invalid or has expired.</p>
-              <Button asChild className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+              <Button asChild className="w-full bg-primary text-white">
                 <Link to="/forgot-password">Request a new link</Link>
               </Button>
             </div>
@@ -88,7 +88,7 @@ export function ResetPassword(): React.ReactElement {
                   </div>
                 </div>
               ))}
-              <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-10">
+              <Button type="submit" disabled={loading} className="w-full bg-primary text-white h-10">
                 {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Saving…</> : 'Update password'}
               </Button>
             </form>

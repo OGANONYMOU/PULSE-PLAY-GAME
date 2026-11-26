@@ -28,7 +28,7 @@ export function Wallet(): React.ReactElement {
           <User className="w-16 h-16 mx-auto text-cyan-400 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Sign In Required</h2>
           <p className="text-white/50 text-sm mb-6">Please sign in to view your wallet.</p>
-          <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white w-full"><Link to="/signin">Sign In</Link></Button>
+          <Button asChild className="bg-primary text-white w-full"><Link to="/signin">Sign In</Link></Button>
         </div>
       </div>
     );
@@ -40,13 +40,13 @@ export function Wallet(): React.ReactElement {
         {/* Header / balance */}
         <div className="gaming-card p-6 sm:p-8 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
               <WalletIcon className="w-5 h-5 text-white" />
             </div>
             <h1 className="font-orbitron text-xl sm:text-2xl font-bold text-white">Wallet</h1>
           </div>
           <p className="text-white/60 text-xs uppercase tracking-wider mb-1">PulsePoints Balance</p>
-          <p className="font-orbitron text-4xl sm:text-5xl font-black gradient-text mb-1">
+          <p className="font-orbitron text-4xl sm:text-5xl font-black text-primary mb-1">
             {loading ? '—' : balance.toLocaleString()} <span className="text-lg font-bold text-white/50">PP</span>
           </p>
           <p className="text-white/60 text-sm">Use PulsePoints to enter tournaments.</p>
@@ -79,7 +79,7 @@ export function Wallet(): React.ReactElement {
               </div>
             ) : transactions.length === 0 ? (
               <div className="text-center py-10">
-                <WalletIcon className="w-10 h-10 mx-auto text-white/15 mb-3" />
+                <WalletIcon className="w-10 h-10 mx-auto text-white/50 mb-3" />
                 <p className="text-white/60 text-sm">No transactions yet — your entry fees and prize payouts will show up here.</p>
               </div>
             ) : (
@@ -87,7 +87,7 @@ export function Wallet(): React.ReactElement {
                 {transactions.map((txn) => {
                   const isCredit = txn.amount >= 0;
                   return (
-                    <div key={txn.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/3 border border-white/8">
+                    <div key={txn.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isCredit ? 'bg-green-500/15' : 'bg-red-500/15'}`}>
                         {isCredit
                           ? <ArrowDownRight className="w-4 h-4 text-green-400" />

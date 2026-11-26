@@ -54,7 +54,7 @@ function AvatarBlock({
   return (
     <Avatar className={`${sz} flex-shrink-0`}>
       {url && <AvatarImage src={url} alt="" />}
-      <AvatarFallback className={`bg-gradient-to-br from-cyan-500 to-purple-600 text-white ${txt} font-bold`}>
+      <AvatarFallback className={`bg-primary text-white ${txt} font-bold`}>
         {username[0]?.toUpperCase()}
       </AvatarFallback>
     </Avatar>
@@ -208,10 +208,10 @@ export function Community() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto mb-10">
         <div className="gaming-card p-5 sm:p-8 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10" />
+          <div className="absolute inset-0 bg-foreground/[0.04]" />
           <div className="relative z-10">
             <h1 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3">
-              The <span className="gradient-text">PulsePlay</span> Community
+              The <span className="text-primary">PulsePlay</span> Community
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-5">
               Share highlights, drop knowledge, and connect with competitors across Africa.
@@ -279,7 +279,7 @@ export function Community() {
                         )}
                         <Button
                           disabled={!newPostContent.trim() || isSubmitting}
-                          className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white gap-2 text-xs h-8"
+                          className="bg-primary text-white gap-2 text-xs h-8"
                           onClick={handleSubmitPost}>
                           {isSubmitting
                             ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -296,7 +296,7 @@ export function Community() {
                     <Lock className="w-4 h-4" />Sign in to join the conversation
                   </div>
                   <Link to="/signin">
-                    <Button size="sm" className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs">
+                    <Button size="sm" className="bg-primary text-white text-xs">
                       Sign In
                     </Button>
                   </Link>
@@ -310,7 +310,7 @@ export function Community() {
                 <button onClick={() => setActiveFilter('all')}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                     activeFilter === 'all'
-                      ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white border-0'
+                      ? 'bg-primary text-white border-0'
                       : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
                   }`}>
                   All Posts
@@ -336,7 +336,7 @@ export function Community() {
                   <button key={value} onClick={() => setSortBy(value)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                       sortBy === value
-                        ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white'
+                        ? 'bg-primary text-white'
                         : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}>
                     <Icon className="w-3.5 h-3.5" />{label}
@@ -372,7 +372,7 @@ export function Community() {
             ) : sortedPosts.length === 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="gaming-card p-12 text-center">
-                <MessageSquare className="w-12 h-12 mx-auto text-white/15 mb-4" />
+                <MessageSquare className="w-12 h-12 mx-auto text-white/50 mb-4" />
                 <h3 className="font-orbitron text-base mb-2">Nothing here yet</h3>
                 <p className="text-muted-foreground text-sm">
                   {activeFilter !== 'all'
@@ -507,7 +507,7 @@ export function Community() {
             {/* CTA for guests */}
             {!isAuthenticated && (
               <div className="gaming-card p-5 text-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-pink-500/5" />
+                <div className="absolute inset-0 bg-foreground/[0.04]" />
                 <div className="relative z-10">
                   <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
                     <Lock className="w-5 h-5 text-muted-foreground" />
@@ -518,7 +518,7 @@ export function Community() {
                   </p>
                   <div className="space-y-2">
                     <Link to="/register">
-                      <Button className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-sm">
+                      <Button className="w-full bg-primary text-white text-sm">
                         Create Account
                       </Button>
                     </Link>
@@ -593,7 +593,7 @@ export function Community() {
                     </div>
                   ) : postComments.length === 0 ? (
                     <div className="text-center py-6">
-                      <MessageSquare className="w-8 h-8 mx-auto text-white/15 mb-2" />
+                      <MessageSquare className="w-8 h-8 mx-auto text-white/50 mb-2" />
                       <p className="text-muted-foreground text-sm">No comments yet — start the conversation.</p>
                     </div>
                   ) : (
@@ -639,7 +639,7 @@ export function Community() {
                         onClick={handleSubmitComment}
                         disabled={!commentText.trim() || submittingComment}
                         size="sm"
-                        className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-9 px-3 mb-0.5 flex-shrink-0">
+                        className="bg-primary text-white h-9 px-3 mb-0.5 flex-shrink-0">
                         {submittingComment
                           ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           : <Send className="w-3.5 h-3.5" />}

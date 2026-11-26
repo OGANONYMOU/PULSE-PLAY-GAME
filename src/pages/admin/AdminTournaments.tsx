@@ -803,7 +803,7 @@ function TournamentDetailSheet({
               <div className="flex items-center gap-3">
                 <Avatar className="w-10 h-10">
                   <AvatarImage src={tournament.profiles?.avatar_url || ''} alt="" />
-                  <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
+                  <AvatarFallback className="bg-primary text-white">
                     {tournament.profiles?.username?.[0]?.toUpperCase() || '?'}
                   </AvatarFallback>
                 </Avatar>
@@ -902,7 +902,7 @@ function TournamentDetailSheet({
                     <span className="text-xs text-slate-400 w-6">{i + 1}</span>
                     <Avatar className="w-8 h-8">
                       <AvatarImage src={p.profiles?.avatar_url || ''} alt="" />
-                      <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs">
+                      <AvatarFallback className="bg-primary text-white text-xs">
                         {p.profiles?.username?.[0]?.toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
@@ -1587,7 +1587,7 @@ export function AdminTournaments(): React.ReactElement {
             <Button
               size="sm"
               onClick={() => setCreateModalOpen(true)}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               <Plus className="w-4 h-4 mr-1" />
               Create Tournament
@@ -1920,7 +1920,7 @@ export function AdminTournaments(): React.ReactElement {
             <Button
               onClick={handleCreate}
               disabled={actionInProgress}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               {actionInProgress ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-1" />
@@ -2111,7 +2111,7 @@ export function AdminTournaments(): React.ReactElement {
               Cancel
             </Button>
             <Button onClick={handleUpdate} disabled={actionInProgress}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90">
+              className="bg-primary hover:opacity-90">
               {actionInProgress ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Edit3 className="w-4 h-4 mr-1" />}
               Save Changes
             </Button>

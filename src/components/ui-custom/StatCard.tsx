@@ -17,7 +17,7 @@ export function StatCard({ value, label, delay = 0 }: StatCardProps) {
     >
       <div className="relative">
         <motion.div
-          className="font-orbitron text-3xl md:text-4xl font-bold gradient-text mb-2"
+          className="font-orbitron text-3xl md:text-4xl font-bold text-primary mb-2"
           whileHover={{ scale: 1.05 }}
         >
           {value}
@@ -28,7 +28,7 @@ export function StatCard({ value, label, delay = 0 }: StatCardProps) {
       </div>
       
       {/* Glow Effect */}
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-cyan-500/10 group-hover:via-purple-500/10 group-hover:to-pink-500/10 transition-all duration-500" />
+      <div className="absolute inset-0 rounded-2xl bg-foreground/[0.04] group-hover:from-cyan-500/10 group-hover:via-purple-500/10 group-hover:to-pink-500/10 transition-all duration-500" />
     </motion.div>
   );
 }

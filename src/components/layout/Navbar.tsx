@@ -63,7 +63,7 @@ function NotificationPanel({
       <div className="overflow-y-auto flex-1">
         {notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center px-4">
-            <Bell className="w-8 h-8 text-white/10 mb-3" />
+            <Bell className="w-8 h-8 text-white/50 mb-3" />
             <p className="text-sm text-white/60">No notifications yet</p>
             <p className="text-xs text-white/60 mt-1">You're all caught up!</p>
           </div>
@@ -140,19 +140,18 @@ export function Navbar(): React.ReactElement {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      <nav className="mx-2 sm:mx-3 mt-2 sm:mt-3">
-        <div className={`glass rounded-2xl px-3 sm:px-5 py-3 transition-all duration-300 ${scrolled ? 'shadow-lg shadow-black/30' : ''}`}>
+      <nav>
+        <div className={`bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b px-4 sm:px-6 py-3 transition-colors duration-300 ${scrolled ? 'border-border' : 'border-transparent'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-4">
 
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 group flex-shrink-0">
               <div className="relative">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                   <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 blur-lg opacity-40 group-hover:opacity-70 transition-opacity" />
               </div>
-              <span className="font-orbitron text-base sm:text-lg font-bold gradient-text hidden sm:block select-none">
+              <span className="text-base sm:text-lg font-semibold tracking-tight text-foreground hidden sm:block select-none">
                 PulsePlay
               </span>
             </Link>
@@ -173,7 +172,7 @@ export function Navbar(): React.ReactElement {
 
             {/* Mobile - just show page title instead of nav links */}
             <div className="flex-1 lg:hidden px-3">
-              <span className="font-orbitron text-sm font-bold text-white/80 truncate">
+              <span className="text-sm font-semibold text-foreground truncate">
                 {navLinks.find(n => location.pathname === n.href)?.label || 'PulsePlay'}
               </span>
             </div>
@@ -186,7 +185,7 @@ export function Navbar(): React.ReactElement {
                   {/* Wallet balance — desktop only */}
                   <Link
                     to="/wallet"
-                    className="hidden sm:flex items-center gap-1.5 rounded-full h-9 px-3 border border-white/10 hover:bg-white/10 transition-colors text-xs font-bold text-white/80"
+                    className="hidden sm:flex items-center gap-1.5 rounded-full h-9 px-3 border border-border hover:bg-accent transition-colors text-xs font-medium tabular-nums text-foreground"
                   >
                     <WalletIcon className="w-3.5 h-3.5 text-cyan-400" />
                     {ppBalance.toLocaleString()} PP
@@ -197,12 +196,12 @@ export function Navbar(): React.ReactElement {
                     <PopoverTrigger asChild>
                       <Button
                         variant="ghost" size="icon"
-                        className="hidden sm:flex rounded-full w-9 h-9 border border-white/10 hover:bg-white/10 relative"
+                        className="hidden sm:flex rounded-full w-9 h-9 hover:bg-accent relative"
                         aria-label="Notifications"
                       >
                         <Bell className="w-4 h-4 text-white/60" />
                         {unreadCount > 0 && (
-                          <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 flex items-center justify-center rounded-full bg-cyan-400 text-black text-[9px] font-bold leading-none">
+                          <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 flex items-center justify-center rounded-full bg-primary text-white text-[9px] font-bold leading-none">
                             {unreadCount > 9 ? '9+' : unreadCount}
                           </span>
                         )}
@@ -211,7 +210,7 @@ export function Navbar(): React.ReactElement {
                     <PopoverContent
                       align="end"
                       sideOffset={8}
-                      className="p-0 w-80 glass border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+                      className="p-0 w-80 bg-popover/95 backdrop-blur-xl border-border rounded-xl overflow-hidden shadow-float"
                     >
                       <NotificationPanel
                         notifications={notifications}
@@ -225,20 +224,20 @@ export function Navbar(): React.ReactElement {
                   {/* Avatar dropdown */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button aria-label="Account menu" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 border-cyan-500/50 overflow-hidden hover:border-cyan-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex-shrink-0">
+                      <button aria-label="Account menu" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border overflow-hidden hover:border-foreground/40 transition-colors flex-shrink-0">
                         <Avatar className="h-full w-full">
                           <AvatarImage src={avatarSrc} alt={profile?.username ?? "Your avatar"} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
+                          <AvatarFallback className="bg-primary text-white text-xs font-bold">
                             {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                           </AvatarFallback>
                         </Avatar>
                       </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-52 sm:w-56 glass border-white/10" align="end" forceMount>
+                    <DropdownMenuContent className="w-52 sm:w-56 bg-popover/95 backdrop-blur-xl border-border shadow-float" align="end" forceMount>
                       <div className="flex items-center gap-3 p-3">
                         <Avatar className="h-9 w-9 flex-shrink-0">
                           <AvatarImage src={avatarSrc} alt="" />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs">
+                          <AvatarFallback className="bg-primary text-white text-xs">
                             {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                           </AvatarFallback>
                         </Avatar>
@@ -279,11 +278,11 @@ export function Navbar(): React.ReactElement {
                 /* Desktop auth buttons — visible from md upward */
                 <div className="hidden md:flex items-center gap-2">
                   <Button asChild variant="ghost" size="sm"
-                    className="text-white/70 hover:text-white hover:bg-white/10 text-xs font-bold uppercase tracking-wider h-8 px-3">
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium h-8 px-3">
                     <Link to="/signin">Sign In</Link>
                   </Button>
                   <Button asChild size="sm"
-                    className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold uppercase tracking-wider text-xs px-3 h-8">
+                    className="rounded-full text-sm font-medium px-4 h-8">
                     <Link to="/register">Join Free</Link>
                   </Button>
                 </div>
@@ -312,7 +311,7 @@ export function Navbar(): React.ReactElement {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 top-[60px] bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+                className="fixed inset-0 top-[60px] bg-black/50 z-40 lg:hidden"
                 onClick={() => setMobileOpen(false)}
               />
               {/* Panel */}
@@ -323,7 +322,7 @@ export function Navbar(): React.ReactElement {
                 transition={{ duration: 0.18 }}
                 className="lg:hidden mt-2 relative z-50"
               >
-                <div className="glass rounded-2xl p-3 border border-white/10">
+                <div className="bg-popover/95 backdrop-blur-xl rounded-xl p-3 border border-border shadow-float mx-2 sm:mx-3">
                   {/* Nav links */}
                   <nav className="space-y-1">
                     {navLinks.map((link) => (
@@ -350,17 +349,17 @@ export function Navbar(): React.ReactElement {
                           <Link to="/signin">Sign In</Link>
                         </Button>
                         <Button asChild size="sm"
-                          className="flex-1 bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold uppercase h-10">
+                          className="flex-1 bg-primary text-white text-xs font-bold uppercase h-10">
                           <Link to="/register">Join Free</Link>
                         </Button>
                       </div>
                     ) : (
                       <div className="space-y-1">
                         {/* User info strip */}
-                        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/4">
+                        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.04]">
                           <Avatar className="h-8 w-8 flex-shrink-0">
                             <AvatarImage src={avatarSrc} alt="" />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
+                            <AvatarFallback className="bg-primary text-white text-xs font-bold">
                               {profile?.username?.[0]?.toUpperCase() ?? 'U'}
                             </AvatarFallback>
                           </Avatar>

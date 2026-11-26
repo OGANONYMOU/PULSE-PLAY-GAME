@@ -65,19 +65,19 @@ export function About() {
             transition={{ duration: 0.7 }}
             className="text-center mb-12 sm:mb-16"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 text-xs sm:text-sm font-medium mb-5 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-foreground/[0.04] border border-purple-500/30 text-xs sm:text-sm font-medium mb-5 sm:mb-6">
               Empowering Mobile Gamers Since 2024
             </div>
             <h1 className="font-orbitron text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-bold mb-5 leading-tight">
               We Live &amp;<br />
-              <span className="gradient-text">Breathe Gaming</span>
+              <span className="text-primary">Breathe Gaming</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-xl sm:max-w-2xl mx-auto mb-8 px-2">
               PulsePlay is the home of competitive mobile gaming in Nigeria and beyond.
               We build community-first experiences for players who are hungry to compete, connect, and win.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center px-4 sm:px-0">
-              <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold h-12 px-6">
+              <Button asChild size="lg" className="bg-primary text-white font-bold h-12 px-6">
                 <Link to="/register">
                   Join PulsePlay<ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
@@ -98,7 +98,7 @@ export function About() {
             {stats.map((s) => (
               <div key={s.label} className="gaming-card p-4 sm:p-6 text-center">
                 <s.icon className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 sm:mb-3 text-cyan-400" />
-                <div className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold gradient-text">{s.value}</div>
+                <div className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold text-primary">{s.value}</div>
                 <div className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-tight">{s.label}</div>
               </div>
             ))}
@@ -270,14 +270,14 @@ export function About() {
             viewport={{ once: true }}
             className="gaming-card p-7 sm:p-10 text-center relative overflow-hidden"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/8 via-purple-500/8 to-pink-500/8 pointer-events-none" />
+            <div className="absolute inset-0 bg-foreground/[0.04] pointer-events-none" />
             <div className="relative z-10">
               <h2 className="font-orbitron text-2xl sm:text-3xl font-bold mb-3">Get in Touch</h2>
               <p className="text-muted-foreground text-sm sm:text-base mb-7 max-w-md mx-auto">
                 Questions? Partnerships? We'd love to hear from you.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2 h-11 px-6">
+                <Button asChild className="bg-primary text-white font-bold gap-2 h-11 px-6">
                   <a href="mailto:hello@pulseplay.gg">
                     <Mail className="w-4 h-4" />Email Us
                   </a>

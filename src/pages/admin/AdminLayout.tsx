@@ -73,7 +73,7 @@ export function AdminLayout(): React.ReactElement {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background gap-4 flex-col">
         <div className="relative">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-cyan-500/30 flex items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-foreground/[0.04] border border-cyan-500/30 flex items-center justify-center">
             <Shield className="w-7 h-7 text-cyan-400" />
           </div>
           <div className="absolute inset-0 rounded-2xl border-2 border-cyan-500/40 animate-ping" />
@@ -105,9 +105,9 @@ export function AdminLayout(): React.ReactElement {
   const SidebarInner = ({ mobile = false }) => (
     <>
       {/* Brand */}
-      <div className={`flex items-center p-5 border-b border-white/8 ${collapsed && !mobile ? 'justify-center' : 'gap-3'}`}>
+      <div className={`flex items-center p-5 border-b border-white/[0.08] ${collapsed && !mobile ? 'justify-center' : 'gap-3'}`}>
         <Link to="/" className="flex items-center gap-3 group flex-shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center group-hover:scale-105 transition-transform flex-shrink-0">
             <Shield className="w-5 h-5 text-white" />
           </div>
           {(!collapsed || mobile) && (
@@ -119,12 +119,12 @@ export function AdminLayout(): React.ReactElement {
         </Link>
         {!mobile && (
           <button onClick={() => setCollapsed(p => !p)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/60 hover:text-white/60 transition-all flex-shrink-0">
+            className="ml-auto p-1.5 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white/60 transition-all flex-shrink-0">
             {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
           </button>
         )}
         {mobile && (
-          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="ml-auto p-1.5 rounded-lg hover:bg-white/8 text-white/60 hover:text-white/70 transition-all">
+          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="ml-auto p-1.5 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white/70 transition-all">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -136,10 +136,10 @@ export function AdminLayout(): React.ReactElement {
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
             <Input placeholder="Quick search…" value={searchQ} onChange={e => setSearchQ(e.target.value)}
-              className="pl-8 h-8 text-xs bg-white/5 border-white/8 text-white placeholder:text-white/20 focus:border-cyan-500/40" />
+              className="pl-8 h-8 text-xs bg-white/5 border-white/[0.08] text-white placeholder:text-white/50 focus:border-cyan-500/40" />
           </div>
           {searchQ.length >= 2 && filtered.length > 0 && (
-            <div className="absolute left-3 right-3 top-full mt-0.5 z-50 rounded-xl bg-card border border-white/12 overflow-hidden shadow-2xl">
+            <div className="absolute left-3 right-3 top-full mt-0.5 z-50 rounded-xl bg-card border border-white/[0.12] overflow-hidden shadow-2xl">
               {filtered.map(n => (
                 <Link key={n.href} to={n.href} onClick={() => { setSearchQ(''); setMobileOpen(false); }}
                   className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-white/5 text-sm text-white/55 hover:text-white transition-colors border-b border-white/5 last:border-0">
@@ -156,7 +156,7 @@ export function AdminLayout(): React.ReactElement {
         {NAV_GROUPS.map(group => (
           <div key={group.label}>
             {(!collapsed || mobile) && (
-              <p className="text-[10px] text-white/18 font-mono uppercase tracking-widest px-3 pb-1.5 pt-0.5">{group.label}</p>
+              <p className="text-[10px] text-white/50 font-mono uppercase tracking-widest px-3 pb-1.5 pt-0.5">{group.label}</p>
             )}
             <div className="space-y-0.5">
               {group.items.map(item => {
@@ -169,8 +169,8 @@ export function AdminLayout(): React.ReactElement {
                     title={collapsed && !mobile ? item.label : undefined}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group relative ${
                       isActive
-                        ? 'bg-gradient-to-r from-cyan-500/15 to-purple-500/10 border border-cyan-500/22 text-cyan-400'
-                        : 'text-white/38 hover:bg-white/5 hover:text-white/70 border border-transparent'
+                        ? 'bg-foreground/[0.04] border border-cyan-500/22 text-cyan-400'
+                        : 'text-white/50 hover:bg-white/5 hover:text-white/70 border border-transparent'
                     }`}>
                     <item.Icon className={`w-4 h-4 flex-shrink-0 ${!isActive ? 'group-hover:scale-110 transition-transform' : ''}`} />
                     {(!collapsed || mobile) && (
@@ -193,13 +193,13 @@ export function AdminLayout(): React.ReactElement {
       </nav>
 
       {/* Profile */}
-      <div className="p-4 border-t border-white/8">
+      <div className="p-4 border-t border-white/[0.08]">
         {(!collapsed || mobile) ? (
           <>
             <div className="flex items-center gap-3 px-2 mb-3">
               {profile?.avatar_url
                 ? <img src={profile.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
-                : <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-white text-xs font-black font-orbitron flex-shrink-0">{initial}</div>
+                : <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-black font-orbitron flex-shrink-0">{initial}</div>
               }
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-bold text-white truncate">{profile?.username}</div>
@@ -239,13 +239,13 @@ export function AdminLayout(): React.ReactElement {
       </AnimatePresence>
 
       {/* Desktop sidebar */}
-      <aside className={`hidden lg:flex fixed top-0 left-0 h-full z-40 flex-col border-r border-white/8 bg-card/98 backdrop-blur-2xl transition-all duration-300 ${collapsed ? 'w-16' : 'w-64'}`}>
+      <aside className={`hidden lg:flex fixed top-0 left-0 h-full z-40 flex-col border-r border-white/[0.08] bg-card/98 backdrop-blur-2xl transition-all duration-300 ${collapsed ? 'w-16' : 'w-64'}`}>
         {/* eslint-disable-next-line react-hooks/static-components */}
         <SidebarInner />
       </aside>
 
       {/* Mobile sidebar */}
-      <aside className={`fixed top-0 left-0 h-full w-72 z-40 flex flex-col lg:hidden border-r border-white/8 bg-card/98 backdrop-blur-2xl transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed top-0 left-0 h-full w-72 z-40 flex flex-col lg:hidden border-r border-white/[0.08] bg-card/98 backdrop-blur-2xl transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         {/* eslint-disable-next-line react-hooks/static-components */}
         <SidebarInner mobile />
       </aside>
@@ -253,15 +253,15 @@ export function AdminLayout(): React.ReactElement {
       {/* Main */}
       <div className={`flex-1 min-h-screen flex flex-col transition-all duration-300 ${collapsed ? 'lg:ml-16' : 'lg:ml-64'}`}>
         {/* Topbar */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 px-4 lg:px-6 py-3 border-b border-white/8 bg-card/90 backdrop-blur-xl">
+        <div className="sticky top-0 z-20 flex items-center gap-3 px-4 lg:px-6 py-3 border-b border-white/[0.08] bg-card/90 backdrop-blur-xl">
           <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-all">
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-white/22 hidden sm:block font-mono text-xs">Admin</span>
+            <span className="text-white/50 hidden sm:block font-mono text-xs">Admin</span>
             {currentPage && (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-white/15 hidden sm:block" />
+                <ChevronRight className="w-3.5 h-3.5 text-white/50 hidden sm:block" />
                 <span className="font-medium text-white/65 text-sm">{currentPage.label}</span>
               </>
             )}
@@ -271,7 +271,7 @@ export function AdminLayout(): React.ReactElement {
               <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               <span className="text-xs text-green-400 font-mono">Live</span>
             </div>
-            <Link to="/" className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/8 text-white/38 hover:text-white/65 transition-all text-xs border border-white/8">
+            <Link to="/" className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/[0.08] text-white/50 hover:text-white/65 transition-all text-xs border border-white/[0.08]">
               <Zap className="w-3.5 h-3.5" /><span>View App</span>
             </Link>
           </div>

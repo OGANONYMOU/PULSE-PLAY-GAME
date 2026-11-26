@@ -177,7 +177,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               value={inGameId}
               onChange={e => setInGameId(e.target.value)}
               placeholder="e.g. Pulse_Killer99"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/25"
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
           <Button
             onClick={handleCreate}
             disabled={!canCreate || creating}
-            className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold disabled:opacity-50"
+            className="w-full h-11 bg-primary text-white font-bold disabled:opacity-50"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create Tournament'}
           </Button>

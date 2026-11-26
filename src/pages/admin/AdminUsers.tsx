@@ -209,7 +209,7 @@ function UserAvatar({ user, size = 'md' }: { user: ExtendedUser; size?: 'sm' | '
     <div className="relative">
       <Avatar className={cn(sizes[size], "border-2", user.verified ? "border-cyan-500" : "border-slate-700")}>
         <AvatarImage src={user.avatarUrl || ''} alt="" />
-        <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white font-bold">
+        <AvatarFallback className="bg-primary text-white font-bold">
           {user.username[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -955,7 +955,7 @@ export function AdminUsers(): React.ReactElement {
                 transition={{ delay: i * 0.02 }}
                 className={cn(
                   "rounded-2xl border overflow-hidden transition-all",
-                  user.isBanned ? 'bg-red-500/5 border-red-500/15' : 'bg-white/4 border-white/8 hover:border-white/14',
+                  user.isBanned ? 'bg-red-500/5 border-red-500/15' : 'bg-white/[0.04] border-white/[0.08] hover:border-white/[0.14]',
                   user.riskProfile.level === 'critical' && "border-orange-500/30"
                 )}
               >
@@ -997,7 +997,7 @@ export function AdminUsers(): React.ReactElement {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-white/8 px-4 pb-4 pt-3">
+                  <div className="border-t border-white/[0.08] px-4 pb-4 pt-3">
                     {isPrimary ? (
                       <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 rounded-xl px-3 py-2">
                         <Shield className="w-3.5 h-3.5" />Protected primary admin — cannot be modified

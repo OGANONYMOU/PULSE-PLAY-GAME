@@ -187,7 +187,7 @@ function StepIndicator({ currentStep }: { currentStep: number }) {
             <div className={`flex flex-col items-center gap-1 ${index > 0 ? 'ml-1' : ''}`}>
               <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all ${
                 isComplete ? 'bg-green-500/20 border border-green-500/40 text-green-400' :
-                isActive ? 'bg-gradient-to-br from-cyan-500 to-purple-600 text-white shadow-lg shadow-cyan-500/20' :
+                isActive ? 'bg-primary text-white' :
                 'bg-white/5 border border-white/10 text-white/60'
               }`}>
                 {isComplete ? <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" /> : <Icon className="w-4 h-4 sm:w-5 sm:h-5" />}
@@ -227,7 +227,7 @@ function FieldLabel({ label, required, hint }: { label: string; required?: boole
   );
 }
 
-const inputCls = 'bg-white/5 border-white/10 text-white placeholder:text-white/25 focus:border-cyan-500/50 h-10 text-sm rounded-xl';
+const inputCls = 'bg-white/5 border-white/10 text-white placeholder:text-white/50 focus:border-cyan-500/50 h-10 text-sm rounded-xl';
 
 // ── Step 1: Organizer Selection ──────────────────────────────────────────────
 function StepOrganizer({
@@ -302,7 +302,7 @@ function StepOrganizer({
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => setShowCreate(false)} className="border-white/15">Cancel</Button>
             <Button size="sm" onClick={handleCreateInline} disabled={creating || !newName.trim() || !newSlug.trim()}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white flex-1">
+              className="bg-primary text-white flex-1">
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Building2 className="w-3.5 h-3.5 mr-1" />}
               Create & Select
             </Button>
@@ -311,13 +311,13 @@ function StepOrganizer({
       )}
 
       {organizers.length === 0 && !showCreate ? (
-        <div className="text-center py-8 rounded-xl bg-white/3 border border-white/8">
-          <Building2 className="w-12 h-12 mx-auto text-white/15 mb-3" />
+        <div className="text-center py-8 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+          <Building2 className="w-12 h-12 mx-auto text-white/50 mb-3" />
           <p className="text-sm font-bold text-white mb-1">No organizers yet</p>
           <p className="text-xs text-white/60 mb-4 max-w-xs mx-auto">
             Create an organizer to host tournaments under a branded identity.
           </p>
-          <Button size="sm" onClick={() => setShowCreate(true)} className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+          <Button size="sm" onClick={() => setShowCreate(true)} className="bg-primary text-white">
             <Plus className="w-3.5 h-3.5 mr-1.5" />Create My Organizer
           </Button>
         </div>
@@ -328,11 +328,11 @@ function StepOrganizer({
               className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${
                 form.organizer_id === org.id
                   ? 'border-cyan-500/50 bg-cyan-500/10'
-                  : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
+                  : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/5'
               }`}>
               <Avatar className="w-12 h-12 rounded-xl flex-shrink-0">
                 <AvatarImage src={org.avatar_url ?? undefined} alt="" />
-                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl">
+                <AvatarFallback className="bg-primary rounded-xl">
                   <Building2 className="w-5 h-5 text-white" />
                 </AvatarFallback>
               </Avatar>
@@ -381,11 +381,11 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
               className={`relative p-4 rounded-xl border text-left transition-all ${
                 form.game_id === g.id
                   ? 'border-cyan-500/50 bg-cyan-500/10'
-                  : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
+                  : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/5'
               }`}
             >
               {form.game_id === g.id && <CheckCircle className="absolute top-2 right-2 w-4 h-4 text-cyan-400" />}
-              <div className="w-10 h-10 rounded-xl overflow-hidden mb-3 bg-white/8">
+              <div className="w-10 h-10 rounded-xl overflow-hidden mb-3 bg-white/[0.08]">
                 {resolveGameImage(g.name, g.logo_url)
                   ? <img src={resolveGameImage(g.name, g.logo_url)!} alt={g.name} className="w-full h-full object-cover" />
                   : <div className="w-full h-full flex items-center justify-center text-2xl">{g.icon}</div>}
@@ -411,7 +411,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
               className={`p-4 rounded-xl border text-left transition-all ${
                 form.tournament_family === 'esports'
                   ? 'border-cyan-500/50 bg-cyan-500/10'
-                  : 'border-white/10 bg-white/3 hover:border-white/20'
+                  : 'border-white/10 bg-white/[0.03] hover:border-white/20'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -432,7 +432,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
               className={`p-4 rounded-xl border text-left transition-all ${
                 form.tournament_family === 'football'
                   ? 'border-green-500/50 bg-green-500/10'
-                  : 'border-white/10 bg-white/3 hover:border-white/20'
+                  : 'border-white/10 bg-white/[0.03] hover:border-white/20'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -463,7 +463,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
               className={`p-4 rounded-xl border text-left transition-all ${
                 form.tournament_family === 'battle_royale'
                   ? 'border-orange-500/50 bg-orange-500/10'
-                  : 'border-white/10 bg-white/3 hover:border-white/20'
+                  : 'border-white/10 bg-white/[0.03] hover:border-white/20'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -803,7 +803,7 @@ export function TournamentCreateNew() {
         <div>
           <Shield className="w-14 h-14 mx-auto text-white/60 mb-4" />
           <p className="text-white/50 text-lg mb-4">Sign in to create tournaments</p>
-          <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+          <Button asChild className="bg-primary text-white">
             <Link to="/signin">Sign In</Link>
           </Button>
         </div>
@@ -879,7 +879,7 @@ export function TournamentCreateNew() {
                     value={form.description}
                     onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))}
                     placeholder="Describe your tournament..."
-                    className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none h-20 focus:outline-none focus:border-cyan-500/40 placeholder:text-white/25"
+                    className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none h-20 focus:outline-none focus:border-cyan-500/40 placeholder:text-white/50"
                   />
                 </div>
 
@@ -930,7 +930,7 @@ export function TournamentCreateNew() {
                         key={String(o.val)}
                         onClick={() => setForm(prev => ({ ...prev, is_public: o.val }))}
                         className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-all ${
-                          form.is_public === o.val ? 'bg-white/8 border-white/20' : 'border-white/8 hover:border-white/15'
+                          form.is_public === o.val ? 'bg-white/[0.08] border-white/20' : 'border-white/[0.08] hover:border-white/15'
                         }`}
                       >
                         <o.icon className="w-4 h-4 text-white/50 flex-shrink-0" />
@@ -950,7 +950,7 @@ export function TournamentCreateNew() {
                     onChange={(e) => setForm(prev => ({ ...prev, rules: e.target.value }))}
                     placeholder="Match rules, format details, code of conduct..."
                     rows={6}
-                    className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:border-cyan-500/40 placeholder:text-white/25"
+                    className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:border-cyan-500/40 placeholder:text-white/50"
                   />
                 </div>
               </div>
@@ -1068,11 +1068,11 @@ export function TournamentCreateNew() {
               <div className="space-y-5">
                 <h2 className="font-orbitron font-bold text-lg text-white">Review & Create</h2>
                 
-                <div className="p-5 rounded-2xl bg-white/4 border border-white/10 space-y-4">
+                <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-4">
                   <div className="flex items-center gap-3 pb-4 border-b border-white/10">
                     <Avatar className="w-12 h-12 rounded-xl">
                       <AvatarImage src={selectedOrganizer?.avatar_url || undefined} alt="" />
-                      <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl">
+                      <AvatarFallback className="bg-primary rounded-xl">
                         <Building2 className="w-5 h-5 text-white" />
                       </AvatarFallback>
                     </Avatar>
@@ -1118,7 +1118,7 @@ export function TournamentCreateNew() {
           {step > 0 && (
             <button
               onClick={() => setStep(s => s - 1)}
-              className="flex items-center gap-1.5 px-5 py-3 rounded-xl border border-white/12 text-white/55 text-sm hover:bg-white/5 transition-all"
+              className="flex items-center gap-1.5 px-5 py-3 rounded-xl border border-white/[0.12] text-white/55 text-sm hover:bg-white/5 transition-all"
             >
               <ArrowLeft className="w-4 h-4" />Back
             </button>
@@ -1127,7 +1127,7 @@ export function TournamentCreateNew() {
           {step < STEPS.length - 1 ? (
             <button
               onClick={nextStep}
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-sm hover:opacity-90 transition-all"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-90 transition-all"
             >
               Next <ChevronRight className="w-4 h-4" />
             </button>
@@ -1135,7 +1135,7 @@ export function TournamentCreateNew() {
             <button
               onClick={createTournament}
               disabled={saving}
-              className="flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-sm hover:opacity-90 transition-all disabled:opacity-60"
+              className="flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-90 transition-all disabled:opacity-60"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trophy className="w-4 h-4" />}
               Create Tournament

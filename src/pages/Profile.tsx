@@ -53,7 +53,7 @@ function AvatarDisplay(p: { url: string | null; username: string }): React.React
   return p.url ? (
     <img src={p.url} alt={p.username} className="w-full h-full object-cover rounded-full" />
   ) : (
-    <div className="w-full h-full rounded-full flex items-center justify-center bg-gradient-to-br from-cyan-500 to-purple-600 font-orbitron font-bold text-white text-2xl sm:text-3xl">
+    <div className="w-full h-full rounded-full flex items-center justify-center bg-primary font-orbitron font-bold text-white text-2xl sm:text-3xl">
       {letter}
     </div>
   );
@@ -102,7 +102,7 @@ function EditBtn(p: { show: boolean; onClick: () => void }): React.ReactElement 
   ) : <span />;
 }
 function BannerBg(p: { url: string | null }): React.ReactElement {
-  return p.url ? <img src={p.url} alt="banner" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gradient-to-r from-cyan-900/40 via-purple-900/40 to-pink-900/40" />;
+  return p.url ? <img src={p.url} alt="banner" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-foreground/[0.04]" />;
 }
 function BannerUploadBtn(p: { show: boolean; uploading: boolean; onClick: () => void }): React.ReactElement {
   return p.show ? (
@@ -127,23 +127,23 @@ function EditPanel(p: { show: boolean; form: EditForm; saving: boolean; onChange
       </div>
       <Separator className="bg-white/10" />
       <div className="grid grid-cols-2 gap-3">
-        <div><label className="text-xs text-white/50 block mb-1.5">First Name</label><Input value={p.form.first_name} onChange={(e) => p.onChange({ ...p.form, first_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="First name" /></div>
-        <div><label className="text-xs text-white/50 block mb-1.5">Last Name</label><Input value={p.form.last_name} onChange={(e) => p.onChange({ ...p.form, last_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="Last name" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">First Name</label><Input value={p.form.first_name} onChange={(e) => p.onChange({ ...p.form, first_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="First name" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">Last Name</label><Input value={p.form.last_name} onChange={(e) => p.onChange({ ...p.form, last_name: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="Last name" /></div>
       </div>
       <div>
         <label className="text-xs text-white/50 block mb-1.5">Bio</label>
-        <Textarea value={p.form.bio} onChange={(e) => p.onChange({ ...p.form, bio: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm resize-none" rows={3} placeholder="Tell the community about yourself..." maxLength={300} />
+        <Textarea value={p.form.bio} onChange={(e) => p.onChange({ ...p.form, bio: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm resize-none" rows={3} placeholder="Tell the community about yourself..." maxLength={300} />
         <span className="text-xs text-white/60 mt-1 block">{p.form.bio.length}/300</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div><label className="text-xs text-white/50 block mb-1.5">Twitter</label>
-          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="username" /></div>
+          <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span><Input value={p.form.twitter_username} onChange={(e) => p.onChange({ ...p.form, twitter_username: e.target.value })} className="pl-7 bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="username" /></div>
         </div>
-        <div><label className="text-xs text-white/50 block mb-1.5">Discord</label><Input value={p.form.discord_username} onChange={(e) => p.onChange({ ...p.form, discord_username: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-9 text-sm" placeholder="user#0000" /></div>
+        <div><label className="text-xs text-white/50 block mb-1.5">Discord</label><Input value={p.form.discord_username} onChange={(e) => p.onChange({ ...p.form, discord_username: e.target.value })} className="bg-white/5 border-white/10 text-white placeholder:text-white/50 h-9 text-sm" placeholder="user#0000" /></div>
       </div>
       <div className="flex gap-2 justify-end pt-1">
         <Button variant="ghost" size="sm" onClick={p.onCancel} disabled={p.saving} className="text-white/60 hover:text-white hover:bg-white/10 h-8 text-xs">Cancel</Button>
-        <Button size="sm" onClick={p.onSave} disabled={p.saving} className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-8 text-xs font-bold">
+        <Button size="sm" onClick={p.onSave} disabled={p.saving} className="bg-primary text-white h-8 text-xs font-bold">
           <Save className="w-3.5 h-3.5 mr-1.5" />{p.saving ? 'Saving...' : 'Save'}
         </Button>
       </div>
@@ -157,7 +157,7 @@ function TabPosts(p: { active: boolean; posts: PostItem[]; isOwn: boolean }): Re
         <MessageSquare className="w-12 h-12 mx-auto text-white/60 mb-3" />
         <p className="text-white/60 text-sm">No posts yet.</p>
         {p.isOwn ? (
-          <Button asChild size="sm" className="mt-4 bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+          <Button asChild size="sm" className="mt-4 bg-primary text-white">
             <Link to="/community">Write your first post</Link>
           </Button>
         ) : null}
@@ -224,7 +224,7 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
           <Link 
             key={e.id} 
             to={`/tournaments?id=${t.id}`}
-            className="flex items-center gap-3 p-3 rounded-xl bg-white/4 border border-white/8 hover:border-cyan-500/30 hover:bg-white/8 transition-all group"
+            className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-cyan-500/30 hover:bg-white/[0.08] transition-all group"
           >
             <span className="text-xl flex-shrink-0">{t.games?.icon ?? '🎮'}</span>
             <div className="flex-1 min-w-0">
@@ -258,7 +258,7 @@ function TabAchievements(p: { active: boolean; joinedAt: string | null; postCoun
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {items.map((a) => (
-        <div key={a.label} className={'p-4 rounded-xl border text-center transition-all ' + (a.unlocked ? 'bg-white/5 border-white/15' : 'bg-white/2 border-white/5 opacity-35')}>
+        <div key={a.label} className={'p-4 rounded-xl border text-center transition-all ' + (a.unlocked ? 'bg-white/5 border-white/15' : 'bg-white/[0.02] border-white/5 opacity-35')}>
           <div className={'w-10 h-10 rounded-xl bg-gradient-to-br ' + (a.unlocked ? a.color : 'from-white/10 to-white/5') + ' flex items-center justify-center mx-auto mb-2.5'}>
             <a.icon className={`w-5 h-5 ${a.unlocked ? 'text-white' : 'text-white/60'}`} />
           </div>
@@ -388,7 +388,7 @@ export function Profile(): React.ReactElement {
           <X className="w-12 h-12 mx-auto text-red-400 mb-4" />
           <h2 className="font-orbitron text-xl font-bold text-white mb-2">Failed to Load</h2>
           <p className="text-white/50 text-sm mb-6">{fetchError}</p>
-          <Button onClick={loadProfile} className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">Try Again</Button>
+          <Button onClick={loadProfile} className="bg-primary text-white">Try Again</Button>
         </div>
       </div>
     );
@@ -401,7 +401,7 @@ export function Profile(): React.ReactElement {
           <User className="w-16 h-16 mx-auto text-cyan-400 mb-4" />
           <h2 className="font-orbitron text-2xl font-bold text-white mb-2">Sign In Required</h2>
           <p className="text-white/50 text-sm mb-6">Please sign in to view your profile.</p>
-          <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white w-full"><Link to="/signin">Sign In</Link></Button>
+          <Button asChild className="bg-primary text-white w-full"><Link to="/signin">Sign In</Link></Button>
         </div>
       </div>
     );
@@ -478,7 +478,7 @@ export function Profile(): React.ReactElement {
                 <Button
                   size="sm"
                   onClick={() => setShowQuickTournament(true)}
-                  className="h-8 text-xs bg-gradient-to-r from-cyan-500 to-purple-600 text-white"
+                  className="h-8 text-xs bg-primary text-white"
                 >
                   <Zap className="w-3.5 h-3.5 mr-1.5" />Quick Tournament
                 </Button>
@@ -520,9 +520,9 @@ export function Profile(): React.ReactElement {
               <span>Level {level} → {level + 1}</span>
               <span>{levelMeta.progressPct}% · {levelMeta.xpRemaining > 0 ? `${levelMeta.xpRemaining} XP to go` : 'Max!'}</span>
             </div>
-            <div className="h-2 rounded-full bg-white/8 overflow-hidden">
+            <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all duration-700"
+                className="h-full rounded-full bg-primary transition-all duration-700"
                 style={{ width: `${levelMeta.progressPct}%` }}
               />
             </div>
@@ -559,7 +559,7 @@ export function Profile(): React.ReactElement {
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-orbitron font-bold text-sm text-white/80">{activeTab === 'posts' ? postsLabel : activeTab === 'tournaments' ? 'Tournament History' : 'Achievements'}</h2>
               {activeTab === 'posts' && isOwnProfile ? (
-                <Button asChild size="sm" className="h-7 text-xs bg-gradient-to-r from-cyan-500 to-purple-600 text-white"><Link to="/community">New Post</Link></Button>
+                <Button asChild size="sm" className="h-7 text-xs bg-primary text-white"><Link to="/community">New Post</Link></Button>
               ) : null}
             </div>
             <TabPosts active={activeTab === 'posts'} posts={posts} isOwn={isOwnProfile} />

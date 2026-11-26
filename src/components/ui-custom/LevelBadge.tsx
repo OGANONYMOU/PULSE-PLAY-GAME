@@ -32,7 +32,7 @@ export function LevelBadge({ level, xp, size = 'md', showProgress = false, showX
 
       {showProgress && (
         <div className="space-y-0.5">
-          <div className="h-1.5 rounded-full bg-white/8 overflow-hidden w-full">
+          <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden w-full">
             <motion.div
               className={`h-full rounded-full bg-gradient-to-r ${progressGradient(level)}`}
               initial={{ width: 0 }}

@@ -3,34 +3,38 @@
 @tailwind utilities;
 
 @layer base {
+  /* Design tokens. Dark is the default; .light overrides. Surfaces layer: background < card < muted. */
   :root {
-    --background: 240 20% 4%;
-    --foreground: 0 0% 100%;
-    --card: 240 15% 8%;
-    --card-foreground: 0 0% 100%;
-    --popover: 240 15% 8%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 187 100% 50%;
-    --primary-foreground: 240 20% 4%;
-    --secondary: 270 60% 55%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 10% 15%;
-    --muted-foreground: 0 0% 70%;
-    --accent: 330 100% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --background: 240 6% 6%;
+    --foreground: 0 0% 96%;
+    --card: 240 5% 10%;
+    --card-foreground: 0 0% 96%;
+    --popover: 240 5% 12%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 211 100% 45%;            /* #0071e3, white text passes AA */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 240 4% 14%;
+    --muted-foreground: 240 5% 66%;
+    --accent: 240 4% 18%;               /* neutral hover surface */
+    --accent-foreground: 0 0% 98%;
+    --destructive: 4 100% 61%;
     --destructive-foreground: 0 0% 100%;
-    --border: 270 30% 20%;
-    --input: 240 10% 15%;
-    --ring: 187 100% 50%;
-    --radius: 0.75rem;
-    --cyan: 187 100% 50%;
-    --purple: 270 60% 55%;
-    --pink: 330 100% 50%;
-    --green: 150 100% 50%;
-    --glow-cyan: 0 0 20px hsl(var(--cyan) / 0.5);
-    --glow-purple: 0 0 20px hsl(var(--purple) / 0.5);
-    --glow-pink: 0 0 20px hsl(var(--pink) / 0.5);
+    --border: 240 4% 20%;
+    --input: 240 4% 18%;
+    --ring: 211 100% 55%;
+    --radius: 0.625rem;
+    --success: 142 62% 50%;
+    --warning: 38 100% 58%;
+    --cyan: 211 100% 55%;
+    --purple: 211 100% 55%;
+    --pink: 4 100% 61%;
+    --green: 142 62% 50%;
+    --glow-cyan: 0 0 0 1px hsl(var(--primary) / 0.5);
+    --glow-purple: 0 0 0 1px hsl(var(--primary) / 0.5);
+    --glow-pink: 0 0 0 1px hsl(var(--destructive) / 0.5);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     /* Safe area insets for notched phones */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -39,25 +43,27 @@
   }
 
   .light {
-    --background: 0 0% 96%;
-    --foreground: 240 20% 10%;
+    --background: 240 10% 97%;
+    --foreground: 240 10% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 240 20% 10%;
+    --card-foreground: 240 10% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 20% 10%;
-    --primary: 270 60% 45%;
+    --popover-foreground: 240 10% 8%;
+    --primary: 211 100% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 187 100% 45%;
-    --secondary-foreground: 240 20% 10%;
-    --muted: 240 5% 90%;
-    --muted-foreground: 240 5% 40%;
-    --accent: 330 100% 45%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 50%;
+    --secondary: 240 6% 93%;
+    --secondary-foreground: 240 10% 8%;
+    --muted: 240 6% 94%;
+    --muted-foreground: 240 4% 38%;
+    --accent: 240 6% 92%;
+    --accent-foreground: 240 10% 8%;
+    --destructive: 4 80% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 270 20% 85%;
-    --input: 240 5% 90%;
-    --ring: 270 60% 45%;
+    --border: 240 6% 86%;
+    --input: 240 6% 90%;
+    --ring: 211 100% 45%;
+    --success: 142 70% 32%;
+    --warning: 32 95% 38%;
   }
 }
 
@@ -76,7 +82,8 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Space Mono', 'Courier New', monospace;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -86,9 +93,17 @@
     padding-bottom: var(--safe-bottom);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Orbitron', sans-serif;
+  h1, h2, h3, h4, h5, h6, .font-orbitron {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
+  /* Numbers line up in stats, tables and wallets */
+  .tabular, table, .font-mono { font-variant-numeric: tabular-nums; }
+
+  /* One consistent, visible keyboard focus ring */
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  ::selection { background: hsl(var(--primary) / 0.35); }
 
   /* Prevent images from overflowing their containers */
   img {
@@ -98,90 +113,44 @@
 }
 
 @layer components {
-  /* ── Gaming Card ──────────────────────────────────────────────────────────── */
+  /* Surface: flat, hairline border, no hover lift/glow (kept class name: used on 19 pages) */
   .gaming-card {
-    @apply relative bg-card/80 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    contain: layout style;
+    @apply relative bg-card border border-border rounded-2xl overflow-hidden;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
   }
-
-  /* Hover lift only on devices that support hover (not touch) */
   @media (hover: hover) and (pointer: fine) {
-    .gaming-card:hover {
-      @apply border-primary/50;
-      transform: translateY(-4px);
-      box-shadow: var(--glow-cyan);
+    a.gaming-card:hover, button.gaming-card:hover, .gaming-card.cursor-pointer:hover {
+      border-color: hsl(var(--foreground) / 0.24);
     }
   }
 
-  /* ── Gradient Text ────────────────────────────────────────────────────────── */
-  .gradient-text {
-    @apply bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent;
-  }
+  /* Was a cyan/purple/pink gradient; now solid brand text so hierarchy comes from type, not colour */
+  .gradient-text { @apply text-primary; }
+  .light .gradient-text { @apply text-primary; }
 
-  /* ── Glow Button ──────────────────────────────────────────────────────────── */
-  .btn-glow {
-    @apply relative overflow-hidden;
-  }
+  .btn-glow { @apply relative; }
 
-  .btn-glow::before {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: radial-gradient(circle at center, rgba(0, 255, 255, 0.15), transparent 70%);
-  }
+  /* Floating layer (menus, nav): translucent with blur */
+  .glass { @apply bg-card/80 backdrop-blur-xl border border-border shadow-float; }
 
-  .btn-glow:hover::before {
-    @apply opacity-100;
-  }
-
-  /* ── Glass Morphism ───────────────────────────────────────────────────────── */
-  .glass {
-    @apply bg-card/90 backdrop-blur-2xl border border-white/10 shadow-xl;
-  }
-
-  /* ── Nav Link ─────────────────────────────────────────────────────────────── */
   .nav-link {
     @apply text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-150 relative;
   }
+  .nav-link.active { @apply text-foreground; }
 
-  .nav-link::after {
-    content: '';
-    @apply absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-400 to-purple-500 scale-x-0 transition-transform duration-200 origin-left;
-  }
+  .section-title { @apply text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight; }
 
-  .nav-link:hover::after,
-  .nav-link.active::after {
-    @apply scale-x-100;
-  }
-
-  .nav-link.active {
-    @apply text-foreground;
-  }
-
-  /* ── Section Title ────────────────────────────────────────────────────────── */
-  .section-title {
-    @apply font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold;
-  }
-
-  /* ── Scrollbar ────────────────────────────────────────────────────────────── */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-  /* ── Animate Gradient ─────────────────────────────────────────────────────── */
-  .animate-gradient {
-    animation: gradient 8s linear infinite;
-    background-size: 200% 200%;
-  }
+  .animate-gradient { animation: none; }
 }
 
 /* ── Custom Scrollbar ────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: hsl(var(--muted)); }
-::-webkit-scrollbar-thumb { background: hsl(var(--purple) / 0.4); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: hsl(var(--purple) / 0.65); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--foreground) / 0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--foreground) / 0.35); }
 
 /* ── Keyframes ───────────────────────────────────────────────────────────────── */
 @keyframes float {
@@ -190,8 +159,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px hsl(var(--cyan) / 0.4); }
-  50%       { box-shadow: 0 0 36px hsl(var(--cyan) / 0.7); }
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
 }
 
 @keyframes gradient {
@@ -208,9 +177,9 @@
 /* ── Skeleton ─────────────────────────────────────────────────────────────────── */
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(255,255,255,0.04) 25%,
-    rgba(255,255,255,0.08) 50%,
-    rgba(255,255,255,0.04) 75%
+    hsl(var(--foreground) / 0.05) 25%,
+    hsl(var(--foreground) / 0.10) 50%,
+    hsl(var(--foreground) / 0.05) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;

@@ -38,7 +38,7 @@ const footerLinks = [
 export function Footer() {
   return (
     <footer className="relative mt-16 sm:mt-20 border-t border-border/50">
-      <div className="absolute inset-0 bg-gradient-to-t from-purple-500/5 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-foreground/[0.03] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative">
         {/* Main grid */}
@@ -47,10 +47,10 @@ export function Footer() {
           {/* Brand — full width on mobile, 2 cols on lg */}
           <div className="col-span-2 lg:col-span-2">
             <Link to="/" className="inline-flex items-center gap-3 group mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
                 <Gamepad2 className="w-5 h-5 text-white" />
               </div>
-              <span className="font-orbitron text-lg font-bold gradient-text">PulsePlay</span>
+              <span className="font-orbitron text-lg font-bold text-primary">PulsePlay</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs mb-5 leading-relaxed">
               Nigeria's ultimate mobile gaming community. Compete in tournaments, connect with players, and win real prizes.

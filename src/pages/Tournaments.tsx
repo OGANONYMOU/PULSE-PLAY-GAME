@@ -121,7 +121,7 @@ function TSkel() {
     <div className="gaming-card overflow-hidden">
       <div className="h-44 bg-white/5 animate-pulse" />
       <div className="p-5 space-y-3">
-        <div className="h-4 bg-white/8 rounded w-3/4 animate-pulse" />
+        <div className="h-4 bg-white/[0.08] rounded w-3/4 animate-pulse" />
         <div className="grid grid-cols-2 gap-2">{[1,2,3,4].map(i=><div key={i} className="h-3 bg-white/5 rounded animate-pulse"/>)}</div>
         <div className="h-1.5 bg-white/5 rounded animate-pulse" />
         <div className="h-9 bg-white/5 rounded-xl animate-pulse" />
@@ -236,7 +236,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
               { icon: Users,      val: `${t.current_players}/${t.max_players}`, color: 'text-purple-400' },
               { icon: Clock,      val: t.duration, color: 'text-pink-400' },
             ].map(({ icon: Icon, val, color }, i) => (
-              <div key={i} className="flex items-center gap-1.5 bg-white/3 rounded-lg px-2.5 py-2">
+              <div key={i} className="flex items-center gap-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">
                 <Icon className={`w-3.5 h-3.5 ${color} flex-shrink-0`} />
                 <span className="truncate">{val}</span>
               </div>
@@ -249,7 +249,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
               <span className={isFull ? 'text-red-400 font-bold' : 'text-white/50'}>{isFull ? 'FULL' : `${pct}%`}</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-              <motion.div className={`h-full rounded-full ${isFull ? 'bg-red-500' : 'bg-gradient-to-r from-cyan-500 to-purple-500'}`}
+              <motion.div className={`h-full rounded-full ${isFull ? 'bg-red-500' : 'bg-primary'}`}
                 initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: 0.2 }} />
             </div>
           </div>
@@ -267,7 +267,7 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
             </Button>
             {t.status === 'upcoming' && !isReg && (
               <Button size="sm" disabled={registering || isFull}
-                className="flex-1 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs h-9 gap-1.5 font-bold"
+                className="flex-1 bg-primary  text-white text-xs h-9 gap-1.5 font-bold"
                 onClick={onRegister}>
                 {registering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                 {isFull ? 'Full' : 'Register'}
@@ -548,7 +548,7 @@ export function Tournaments(): React.ReactElement {
                 <div className="flex flex-wrap gap-3">
                   {heroT.status === 'upcoming' && !myRegs.has(heroT.id) && (
                     <Button onClick={() => handleRegister(heroT)} disabled={registering || heroT.current_players >= heroT.max_players}
-                      className="h-12 px-8 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold gap-2 rounded-2xl shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all btn-glow">
+                      className="h-12 px-8 bg-primary  text-white font-bold gap-2 rounded-2xl hover:shadow-cyan-500/40 transition-all">
                       {registering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}Register Now
                     </Button>
                   )}
@@ -564,11 +564,11 @@ export function Tournaments(): React.ReactElement {
                     </Button>
                   )}
                   <Button variant="outline" onClick={() => navigate(`/tournaments/${heroT.id}`)}
-                    className="h-12 px-6 border-white/15 text-white hover:bg-white/8 rounded-2xl gap-2 font-bold">
+                    className="h-12 px-6 border-white/15 text-white hover:bg-white/[0.08] rounded-2xl gap-2 font-bold">
                     <Info className="w-4 h-4" />Tournament Details
                   </Button>
                   <button onClick={() => handleShare(heroT)}
-                    className="h-12 w-12 flex items-center justify-center rounded-2xl border border-white/15 text-white/60 hover:text-white hover:bg-white/8 transition-all">
+                    className="h-12 w-12 flex items-center justify-center rounded-2xl border border-white/15 text-white/60 hover:text-white hover:bg-white/[0.08] transition-all">
                     <Share2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -576,12 +576,12 @@ export function Tournaments(): React.ReactElement {
             ) : !loading ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <h1 className="font-orbitron font-black text-4xl sm:text-5xl md:text-6xl text-white mb-4">
-                  Tournament <span className="gradient-text">Arena</span>
+                  Tournament <span className="text-primary">Arena</span>
                 </h1>
                 <p className="text-white/50 text-lg max-w-xl mb-6">Africa's premier esports tournament platform.</p>
                 {isAuthenticated && (
                   <Link to="/tournaments/create">
-                    <Button className="h-12 px-8 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2 rounded-2xl">
+                    <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
                       <Zap className="w-4 h-4" />Create Tournament
                     </Button>
                   </Link>
@@ -635,11 +635,11 @@ export function Tournaments(): React.ReactElement {
       <motion.section className="max-w-7xl mx-auto px-4 sm:px-6 mb-20 content-section">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h2 className="font-orbitron font-bold text-2xl sm:text-3xl">All <span className="gradient-text">Tournaments</span></h2>
+            <h2 className="font-orbitron font-bold text-2xl sm:text-3xl">All <span className="text-primary">Tournaments</span></h2>
             <p className="text-muted-foreground text-sm mt-1">Find your next challenge</p>
           </div>
           <Link to="/tournaments/create">
-            <Button className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white gap-2 font-bold btn-glow">
+            <Button className="bg-primary text-white gap-2 font-bold">
               <Zap className="w-4 h-4" />Create Tournament
             </Button>
           </Link>
@@ -652,8 +652,8 @@ export function Tournaments(): React.ReactElement {
               <button key={value} onClick={() => setActiveFilter(value)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                   activeFilter === value
-                    ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white border-0 shadow-lg shadow-cyan-500/20'
-                    : 'bg-white/5 border-white/10 text-white/50 hover:text-white hover:bg-white/8'
+                    ? 'bg-primary text-white border-0'
+                    : 'bg-white/5 border-white/10 text-white/50 hover:text-white hover:bg-white/[0.08]'
                 }`}>
                 <Icon className="w-3.5 h-3.5" />{label}
                 <span className="ml-1 text-xs">({counts[value]})</span>
@@ -686,7 +686,7 @@ export function Tournaments(): React.ReactElement {
               </div>
             ) : filtered.length === 0 ? (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
-                <Trophy className="w-16 h-16 mx-auto text-white/10 mb-4" />
+                <Trophy className="w-16 h-16 mx-auto text-white/50 mb-4" />
                 <h3 className="font-orbitron text-xl text-white/60 mb-2">No tournaments found</h3>
                 <p className="text-muted-foreground text-sm mb-6">{search ? `No results for "${search}"` : 'Try a different filter'}</p>
                 <Button onClick={() => { setActiveFilter('all'); setSearch(''); }} variant="outline" size="sm">Clear Filters</Button>
@@ -712,15 +712,15 @@ export function Tournaments(): React.ReactElement {
       <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
         className="max-w-7xl mx-auto px-4 sm:px-6 mt-20 mb-8 content-section">
         <div className="relative gaming-card p-8 sm:p-12 text-center overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/8 via-purple-500/6 to-pink-500/8" />
+          <div className="absolute inset-0 bg-foreground/[0.04]" />
           <div className="absolute top-0 left-1/4 w-64 h-64 bg-cyan-500/8 rounded-full -translate-y-1/2 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-purple-500/8 rounded-full translate-y-1/2 blur-3xl pointer-events-none" />
           <div className="relative z-10">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-cyan-500/30">
+            <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-5">
               <Swords className="w-8 h-8 text-white" />
             </div>
             <h2 className="font-orbitron font-black text-2xl sm:text-3xl md:text-4xl text-white mb-3">
-              Ready to <span className="gradient-text">Compete?</span>
+              Ready to <span className="text-primary">Compete?</span>
             </h2>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-8">
               Join Africa's most competitive esports platform. Prove your skills, climb the ranks, and claim your prize.
@@ -728,19 +728,19 @@ export function Tournaments(): React.ReactElement {
             <div className="flex items-center justify-center gap-4 flex-wrap">
               {isAuthenticated ? (
                 <Link to="/tournaments/create">
-                  <Button className="h-12 px-8 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2 rounded-2xl shadow-lg shadow-cyan-500/25 btn-glow">
+                  <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
                     <Zap className="w-4 h-4" />Create a Tournament
                   </Button>
                 </Link>
               ) : (
                 <Link to="/register">
-                  <Button className="h-12 px-8 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2 rounded-2xl shadow-lg shadow-cyan-500/25 btn-glow">
+                  <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
                     <Zap className="w-4 h-4" />Join PulsePlay Free
                   </Button>
                 </Link>
               )}
               <Link to="/community">
-                <Button variant="outline" className="h-12 px-6 border-white/15 text-white hover:bg-white/8 rounded-2xl gap-2">
+                <Button variant="outline" className="h-12 px-6 border-white/15 text-white hover:bg-white/[0.08] rounded-2xl gap-2">
                   <Globe className="w-4 h-4" />Join Community
                 </Button>
               </Link>

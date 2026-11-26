@@ -130,10 +130,10 @@ export function AuthCallback(): React.ReactElement {
         transition={{ duration: 0.3 }}
         className="gaming-card p-8 sm:p-12 text-center max-w-md w-full"
       >
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center mx-auto mb-5">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-5">
           <Gamepad2 className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
         </div>
-        <div className="font-orbitron text-lg sm:text-xl font-bold gradient-text mb-5">PulsePlay</div>
+        <div className="font-orbitron text-lg sm:text-xl font-bold text-primary mb-5">PulsePlay</div>
 
         {status === 'loading' && (
           <>
@@ -158,7 +158,7 @@ export function AuthCallback(): React.ReactElement {
             <p className="text-muted-foreground text-sm mb-6 break-words">{errorMsg}</p>
             <Button
               onClick={() => navigate('/signin', { replace: true })}
-              className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white"
+              className="w-full bg-primary text-white"
             >
               Back to Sign In
             </Button>

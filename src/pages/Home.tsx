@@ -21,26 +21,26 @@ const ecosystemFeatures = [
     icon: Trophy,
     title: 'Elite Tournaments',
     description: 'Compete in skill-based tournaments with verified brackets, real-time scoring, and instant prize distribution.',
-    color: 'from-amber-500 to-orange-500',
+    color: 'from-blue-500 to-blue-600',
     highlight: true,
   },
   {
     icon: Video,
     title: 'Clip Culture',
     description: 'Share your best moments. Build your reputation through gameplay highlights and community recognition.',
-    color: 'from-purple-500 to-pink-500',
+    color: 'from-blue-500 to-blue-600',
   },
   {
     icon: Users,
     title: 'Rivalries & Clubs',
     description: 'Form squads, challenge rivals, and build lasting gaming relationships that go beyond the match.',
-    color: 'from-cyan-500 to-blue-500',
+    color: 'from-blue-500 to-blue-600',
   },
   {
     icon: Crown,
     title: 'GamerCred System',
     description: 'Earn reputation through consistent performance. Your skill speaks louder than words.',
-    color: 'from-emerald-500 to-teal-500',
+    color: 'from-blue-500 to-blue-600',
   },
 ];
 
@@ -176,7 +176,7 @@ export default function Home() {
               className="font-orbitron text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-5 leading-[1.05] tracking-tight"
             >
               <span className="block">Compete at</span>
-              <span className="block bg-gradient-to-r from-purple-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
+              <span className="block bg-primary bg-clip-text text-transparent">
                 Your Peak
               </span>
             </motion.h1>
@@ -204,7 +204,7 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:opacity-90 text-white font-semibold text-base px-8 h-12 rounded-lg shadow-lg shadow-purple-500/20 hover:shadow-purple-500/30 transition-all duration-300"
+                    className="bg-primary hover:opacity-90 text-white font-semibold text-base px-8 h-12 rounded-lg hover:shadow-purple-500/30 transition-all duration-300"
                   >
                     <Link to="/tournaments">
                       Browse Tournaments
@@ -289,7 +289,7 @@ export default function Home() {
               rotateY: [0, 3, 0],
             }}
             transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 right-[15%] w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500/15 to-cyan-500/15 border border-white/5 hidden lg:block"
+            className="absolute top-1/4 right-[15%] w-20 h-20 rounded-2xl bg-foreground/[0.04] border border-white/5 hidden lg:block"
           />
           <motion.div
             animate={{ 
@@ -297,7 +297,7 @@ export default function Home() {
               rotateY: [0, -4, 0],
             }}
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/3 left-[10%] w-16 h-16 rounded-full bg-gradient-to-br from-amber-500/15 to-orange-500/15 border border-white/5 hidden lg:block"
+            className="absolute bottom-1/3 left-[10%] w-16 h-16 rounded-full bg-foreground/[0.04] border border-white/5 hidden lg:block"
           />
           <motion.div
             animate={{ 
@@ -326,7 +326,7 @@ export default function Home() {
               The Complete Platform
             </span>
             <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
-              More Than Just <span className="gradient-text">Tournaments</span>
+              More Than Just <span className="text-primary">Tournaments</span>
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               PulsePlay is a full gaming ecosystem where competition meets community. 
@@ -367,8 +367,8 @@ export default function Home() {
       <section className="py-20 sm:py-28 relative overflow-hidden">
         {/* Background accent */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-border" />
+          <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -384,7 +384,7 @@ export default function Home() {
               </span>
               <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-6 leading-tight">
                 Build and Host{' '}
-                <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                <span className="bg-primary bg-clip-text text-transparent">
                   Elite Competitions
                 </span>
               </h2>
@@ -428,7 +428,7 @@ export default function Home() {
                 <div className="absolute -top-16 -right-16 w-32 h-32 bg-cyan-500/15 rounded-full blur-2xl" />
                 
                 <div className="relative z-10">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 p-3.5 mb-5 shadow-lg shadow-cyan-500/20">
+                  <div className="w-14 h-14 rounded-xl bg-primary p-3.5 mb-5">
                     <Crown className="w-7 h-7 text-white" />
                   </div>
                   
@@ -442,7 +442,7 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-90 text-white font-semibold h-12 rounded-lg"
+                    className="w-full bg-primary hover:opacity-90 text-white font-semibold h-12 rounded-lg"
                   >
                     <Link to="/about">
                       Learn About Hosting
@@ -475,7 +475,7 @@ export default function Home() {
               </div>
               <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
                 Trust Built on{' '}
-                <span className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                <span className="bg-emerald-600 bg-clip-text text-transparent">
                   Transparency
                 </span>
               </h2>
@@ -525,7 +525,7 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="relative p-8 sm:p-10 rounded-2xl bg-gradient-to-br from-cyan-500/10 to-blue-500/5 border border-cyan-500/20 overflow-hidden">
+                <div className="relative p-8 sm:p-10 rounded-2xl bg-foreground/[0.04] border border-cyan-500/20 overflow-hidden">
                   <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl" />
                   
                   <div className="relative z-10">
@@ -539,7 +539,7 @@ export default function Home() {
                     <Button
                       asChild
                       size="lg"
-                      className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-90 text-white font-semibold h-12 rounded-lg"
+                      className="w-full bg-primary hover:opacity-90 text-white font-semibold h-12 rounded-lg"
                     >
                       <Link to="/signin">
                         Sign In
@@ -557,7 +557,7 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="relative p-8 sm:p-10 rounded-2xl bg-gradient-to-br from-purple-500/10 to-pink-500/5 border border-purple-500/20 overflow-hidden">
+                <div className="relative p-8 sm:p-10 rounded-2xl bg-foreground/[0.04] border border-purple-500/20 overflow-hidden">
                   <div className="absolute top-0 left-0 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl" />
                   
                   <div className="relative z-10">
@@ -593,7 +593,7 @@ export default function Home() {
                       <Button
                         asChild
                         size="lg"
-                        className="w-full bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 text-white font-semibold h-12 rounded-lg"
+                        className="w-full bg-primary hover:opacity-90 text-white font-semibold h-12 rounded-lg"
                       >
                         <Link to="/register">
                           Create Account with Email
@@ -635,14 +635,14 @@ export default function Home() {
                   whileInView={{ scale: 1, opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: 0.15 }}
-                  className="w-16 h-16 mx-auto mb-6 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 p-4 shadow-lg shadow-purple-500/25"
+                  className="w-16 h-16 mx-auto mb-6 rounded-xl bg-primary p-4"
                 >
                   <Gem className="w-8 h-8 text-white" />
                 </motion.div>
 
                 <h2 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3">
                   Your Legacy{' '}
-                  <span className="gradient-text">Starts Here</span>
+                  <span className="text-primary">Starts Here</span>
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   Join Nigeria's best mobile gamers. Build your reputation. Claim your victories.
@@ -651,7 +651,7 @@ export default function Home() {
                 <Button
                   asChild
                   size="lg"
-                  className="bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 text-white font-semibold px-8 h-12 rounded-lg shadow-lg shadow-purple-500/20 hover:shadow-purple-500/30 transition-all duration-300"
+                  className="bg-primary hover:opacity-90 text-white font-semibold px-8 h-12 rounded-lg hover:shadow-purple-500/30 transition-all duration-300"
                 >
                   <Link to="/register">
                     Create Free Account

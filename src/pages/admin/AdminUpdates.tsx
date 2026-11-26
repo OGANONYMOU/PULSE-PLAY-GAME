@@ -113,7 +113,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
           <div className="w-10 h-1 rounded-full bg-white/20" />
         </div>
         {/* Header */}
-        <div className={'flex items-start gap-4 p-5 border-b border-white/8 flex-shrink-0 ' + s.bg}>
+        <div className={'flex items-start gap-4 p-5 border-b border-white/[0.08] flex-shrink-0 ' + s.bg}>
           <div className={'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ' + s.bg + ' border ' + s.border}>
             <Icon className={'w-5 h-5 ' + s.accent} />
           </div>
@@ -121,7 +121,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
             <div className="flex items-center gap-2 mb-1">
               <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{s.label}</span>
               <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
-              {!entry.is_published && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/8 text-white/60 border border-white/10">Draft</span>}
+              {!entry.is_published && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/[0.08] text-white/60 border border-white/10">Draft</span>}
             </div>
             <h2 className="font-orbitron font-black text-base text-white leading-snug">{entry.title}</h2>
             {entry.games && <p className="text-[11px] text-white/60 mt-1 flex items-center gap-1"><Gamepad2 className="w-3 h-3" />{entry.games.icon} {entry.games.name}</p>}
@@ -142,7 +142,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
           </div>
         </div>
         {/* Footer actions */}
-        <div className="flex items-center gap-2 p-4 border-t border-white/8 flex-shrink-0">
+        <div className="flex items-center gap-2 p-4 border-t border-white/[0.08] flex-shrink-0">
           <Button size="sm" onClick={onEdit} className="flex-1 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/25 gap-1.5 text-xs">
             <Pencil className="w-3.5 h-3.5" />Edit
           </Button>
@@ -202,7 +202,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
     setSaving(false);
   };
 
-  const inp = 'bg-white/5 border-white/10 text-white placeholder:text-white/25 focus:border-cyan-500/50 text-sm';
+  const inp = 'bg-white/5 border-white/10 text-white placeholder:text-white/50 focus:border-cyan-500/50 text-sm';
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm">
@@ -213,7 +213,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           <div className="w-10 h-1 rounded-full bg-white/20" />
         </div>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className={'w-8 h-8 rounded-xl flex items-center justify-center ' + s.bg + ' border ' + s.border}>
               <s.icon className={'w-4 h-4 ' + s.accent} />
@@ -238,7 +238,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
                 return (
                   <button key={t} onClick={() => { set('type', t); set('tag', t === 'update' ? 'Patch' : 'Announcement'); }}
                     className={'flex items-center justify-center gap-2 py-2.5 rounded-xl border font-bold text-xs transition-all ' +
-                      (form.type === t ? ts.bg + ' ' + ts.border + ' ' + ts.accent : 'bg-white/4 border-white/10 text-white/60 hover:bg-white/8 hover:text-white')}>
+                      (form.type === t ? ts.bg + ' ' + ts.border + ' ' + ts.accent : 'bg-white/[0.04] border-white/10 text-white/60 hover:bg-white/[0.08] hover:text-white')}>
                     <ts.icon className="w-3.5 h-3.5" />{ts.label}
                   </button>
                 );
@@ -270,7 +270,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
               {tagPresets.map(t => (
                 <button key={t} onClick={() => set('tag', t)}
                   className={'text-[11px] px-2.5 py-1 rounded-full border font-bold transition-all ' +
-                    (form.tag === t ? s.tag + ' ' + s.tagBorder : 'bg-white/4 border-white/10 text-white/60 hover:text-white hover:bg-white/8')}>
+                    (form.tag === t ? s.tag + ' ' + s.tagBorder : 'bg-white/[0.04] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.08]')}>
                   {t}
                 </button>
               ))}
@@ -286,7 +286,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           </div>
 
           {/* Published toggle */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-white/4 border border-white/8">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
             <div>
               <p className="text-xs font-semibold text-white">Published</p>
               <p className="text-[10px] text-white/60">Visible to all users on the Games page</p>
@@ -299,10 +299,10 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-white/8 flex-shrink-0">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-white/[0.08] flex-shrink-0">
           <Button variant="ghost" size="sm" onClick={onClose} className="text-white/50 hover:text-white text-xs">Cancel</Button>
           <Button size="sm" onClick={save} disabled={saving}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             {isEdit ? 'Save Changes' : 'Publish'}
           </Button>
@@ -357,7 +357,7 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.035 }}
       className={'group flex items-start gap-3 p-4 rounded-xl border transition-all cursor-pointer ' +
-        (entry.is_published ? 'bg-white/3 border-white/8 hover:border-white/18 hover:bg-white/5' : 'bg-white/[0.015] border-white/5 opacity-55 hover:opacity-80')}
+        (entry.is_published ? 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.18] hover:bg-white/5' : 'bg-white/[0.015] border-white/5 opacity-55 hover:opacity-80')}
       onClick={onClick}>
       {/* Type dot */}
       <div className={'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ' + s.bg + ' border ' + s.border}>
@@ -369,7 +369,7 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
         <div className="flex items-center gap-1.5 flex-wrap mb-1">
           <span className={'text-[9px] px-1.5 py-0.5 rounded-full font-bold border ' + s.tag + ' ' + s.tagBorder}>{entry.tag}</span>
           {entry.games && <span className="text-[10px] text-white/60">{entry.games.icon} {entry.games.name}</span>}
-          {!entry.is_published && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/8 text-white/60 border border-white/10 font-bold">Draft</span>}
+          {!entry.is_published && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-white/60 border border-white/10 font-bold">Draft</span>}
         </div>
         <h3 className="font-semibold text-sm text-white truncate leading-snug group-hover:text-white/90">{entry.title}</h3>
         <p className="text-[11px] text-white/60 line-clamp-1 mt-0.5 leading-relaxed">{entry.content}</p>
@@ -389,7 +389,7 @@ function EntryRow({ entry, index, onClick, onEdit, onDelete, onTogglePublish }: 
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       </div>
-      <ChevronRight className="w-4 h-4 text-white/15 flex-shrink-0 self-center" />
+      <ChevronRight className="w-4 h-4 text-white/50 flex-shrink-0 self-center" />
     </motion.div>
   );
 }
@@ -464,7 +464,7 @@ export function AdminUpdates(): React.ReactElement {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="ghost" size="sm" onClick={load} disabled={loading}
-            className="text-white/60 hover:text-white hover:bg-white/8 h-9 w-9 p-0">
+            className="text-white/60 hover:text-white hover:bg-white/[0.08] h-9 w-9 p-0">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </Button>
           <Button size="sm" onClick={() => setModal('new-news')}
@@ -472,7 +472,7 @@ export function AdminUpdates(): React.ReactElement {
             <Newspaper className="w-3.5 h-3.5" />Add News
           </Button>
           <Button size="sm" onClick={() => setModal('new-update')}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold h-9 gap-1.5">
+            className="bg-primary text-white text-xs font-bold h-9 gap-1.5">
             <Plus className="w-3.5 h-3.5" />Add Update
           </Button>
         </div>
@@ -483,17 +483,17 @@ export function AdminUpdates(): React.ReactElement {
 
       {/* Tab bar + search */}
       <div className="flex items-center gap-3 mb-5">
-        <div className="flex rounded-xl border border-white/8 overflow-hidden flex-shrink-0">
+        <div className="flex rounded-xl border border-white/[0.08] overflow-hidden flex-shrink-0">
           {(['update', 'news'] as EntryType[]).map(t => {
             const ts = TYPE_STYLE[t];
             const active = tab === t;
             return (
               <button key={t} onClick={() => setTab(t)}
                 className={'flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold transition-all ' +
-                  (active ? ts.bg + ' ' + ts.accent : 'text-white/60 hover:text-white/65 hover:bg-white/4')}>
+                  (active ? ts.bg + ' ' + ts.accent : 'text-white/60 hover:text-white/65 hover:bg-white/[0.04]')}>
                 <ts.icon className="w-3.5 h-3.5" />
                 <span>{ts.label}s</span>
-                <span className={'ml-0.5 text-[9px] px-1 rounded-full ' + (active ? ts.tag : 'bg-white/8 text-white/60')}>
+                <span className={'ml-0.5 text-[9px] px-1 rounded-full ' + (active ? ts.tag : 'bg-white/[0.08] text-white/60')}>
                   {counts[t]}
                 </span>
               </button>
@@ -503,24 +503,24 @@ export function AdminUpdates(): React.ReactElement {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
           <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search ${tab}s…`}
-            className="pl-9 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/25 text-sm" />
+            className="pl-9 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/50 text-sm" />
           {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"><X className="w-3.5 h-3.5" /></button>}
         </div>
       </div>
 
       {/* List */}
       {loading ? (
-        <div className="space-y-2">{[1,2,3,4].map(i => <div key={i} className="h-20 rounded-xl bg-white/4 animate-pulse" />)}</div>
+        <div className="space-y-2">{[1,2,3,4].map(i => <div key={i} className="h-20 rounded-xl bg-white/[0.04] animate-pulse" />)}</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
           {tab === 'update'
-            ? <Activity className="w-12 h-12 mx-auto text-white/15 mb-4" />
-            : <Newspaper className="w-12 h-12 mx-auto text-white/15 mb-4" />}
+            ? <Activity className="w-12 h-12 mx-auto text-white/50 mb-4" />
+            : <Newspaper className="w-12 h-12 mx-auto text-white/50 mb-4" />}
           <p className="text-white/60 text-sm mb-4">
             {search ? `No ${tab}s match your search.` : `No ${tab}s yet.`}
           </p>
           <Button size="sm" onClick={() => setModal(tab === 'update' ? 'new-update' : 'new-news')}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             <Plus className="w-3.5 h-3.5" />Add First {TYPE_STYLE[tab].label}
           </Button>
         </div>

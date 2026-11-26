@@ -60,7 +60,7 @@ export function AdminSettings() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="font-orbitron text-3xl font-bold mb-1">
-            Platform <span className="gradient-text">Settings</span>
+            Platform <span className="text-primary">Settings</span>
           </h1>
           <p className="text-muted-foreground">Database overview and platform management</p>
         </div>
@@ -77,7 +77,7 @@ export function AdminSettings() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           <div className="gaming-card p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
               <Users className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export function AdminSettings() {
             </div>
           </div>
           <div className="gaming-card p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
               <Gamepad2 className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -95,7 +95,7 @@ export function AdminSettings() {
             </div>
           </div>
           <div className="gaming-card p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-yellow-600 flex items-center justify-center">
               <Trophy className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -104,7 +104,7 @@ export function AdminSettings() {
             </div>
           </div>
           <div className="gaming-card p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center">
               <MessageSquare className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -113,7 +113,7 @@ export function AdminSettings() {
             </div>
           </div>
           <div className="gaming-card p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center">
               <Megaphone className="w-6 h-6 text-white" />
             </div>
             <div>

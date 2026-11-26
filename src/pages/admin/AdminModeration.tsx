@@ -305,7 +305,7 @@ function ModerationCaseSheet({
             <div className="flex items-center gap-3">
               <Avatar className="w-10 h-10">
                 <AvatarImage src={report.reporter?.avatar_url || ''} alt="" />
-                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
+                <AvatarFallback className="bg-primary text-white">
                   {report.reporter?.username?.[0]?.toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>
@@ -431,7 +431,7 @@ function ModerationCaseSheet({
 
               {/* Submit Button */}
               <Button
-                className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+                className="w-full bg-primary hover:opacity-90"
                 disabled={!selectedAction}
                 onClick={() => {
                   onAction(selectedAction, { note: moderatorNote });

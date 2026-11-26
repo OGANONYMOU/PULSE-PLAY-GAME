@@ -282,7 +282,7 @@ function GameModal({ game, onClose, onSaved }: {
       <DialogContent className="bg-slate-950 border-slate-800 max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-slate-700 flex items-center justify-center text-lg">
+            <div className="w-8 h-8 rounded-lg bg-foreground/[0.04] border border-slate-700 flex items-center justify-center text-lg">
               {form.icon}
             </div>
             {isEdit ? 'Edit Game' : 'Add New Game'}
@@ -435,7 +435,7 @@ function GameModal({ game, onClose, onSaved }: {
           <Button
             onClick={save}
             disabled={saving}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+            className="bg-primary hover:opacity-90"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
             {isEdit ? 'Save Changes' : 'Add Game'}
@@ -649,7 +649,7 @@ export function AdminGames(): React.ReactElement {
           {canManageGames && (
             <Button
               onClick={handleAddGame}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               <Plus className="w-4 h-4 mr-1" />
               Add Game

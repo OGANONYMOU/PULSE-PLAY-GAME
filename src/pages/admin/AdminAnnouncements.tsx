@@ -93,11 +93,11 @@ export function AdminAnnouncements() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-orbitron text-3xl font-bold mb-1">
-              <span className="gradient-text">Announcements</span>
+              <span className="text-primary">Announcements</span>
             </h1>
             <p className="text-muted-foreground">Broadcast messages to all users</p>
           </div>
-          <Button onClick={() => setIsOpen(true)} className="bg-gradient-to-r from-cyan-500 to-purple-600">
+          <Button onClick={() => setIsOpen(true)} className="bg-primary">
             <Plus className="w-4 h-4 mr-2" /> New Announcement
           </Button>
         </div>
@@ -191,7 +191,7 @@ export function AdminAnnouncements() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={isSaving} className="bg-gradient-to-r from-cyan-500 to-purple-600">
+            <Button onClick={handleSave} disabled={isSaving} className="bg-primary">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
               Publish
             </Button>
