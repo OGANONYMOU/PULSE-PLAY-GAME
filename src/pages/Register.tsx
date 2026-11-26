@@ -14,7 +14,7 @@ type FormData = {
   first_name: string; last_name: string; username: string;
   email: string; phone: string; password: string; confirm_password: string;
 };
-type Errors = Partial<Record<keyof FormData, string>>;
+type Errors = Partial<Record<keyof FormData | 'terms', string>>;
 
 function pwStrength(pw: string): { label: string; color: string; pct: string } {
   if (!pw) return { label: '', color: 'bg-muted', pct: '0%' };
@@ -40,6 +40,7 @@ export function Register(): React.ReactElement {
   const [loading, setLoading]     = useState(false);
   const [showPw, setShowPw]       = useState(false);
   const [success, setSuccess]     = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const set = (k: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(prev => ({ ...prev, [k]: e.target.value }));
@@ -54,6 +55,7 @@ export function Register(): React.ReactElement {
     if (!form.password)           e.password = 'Password is required.';
     else if (form.password.length < 8) e.password = 'Minimum 8 characters.';
     if (form.password !== form.confirm_password) e.confirm_password = 'Passwords do not match.';
+    if (!acceptedTerms) e.terms = 'You must accept the Terms and Privacy Policy to continue.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -66,6 +68,7 @@ export function Register(): React.ReactElement {
       first_name: form.first_name,
       last_name: form.last_name,
       phone: form.phone,
+      terms_accepted_at: new Date().toISOString(),
     });
     if (error) {
       const msg = error.message ?? '';
@@ -219,11 +222,21 @@ export function Register(): React.ReactElement {
             {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Creating Account…</> : 'Create Account →'}
           </Button>
 
-          <p className="text-center text-xs text-muted-foreground">
-            By signing up you agree to our{' '}
-            <Link to="/terms" className="text-cyan-400 hover:underline">Terms of Service</Link> and{' '}
-            <Link to="/privacy" className="text-cyan-400 hover:underline">Privacy Policy</Link>.
-          </p>
+          <div className="space-y-1">
+            <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox" checked={acceptedTerms}
+                onChange={e => setAcceptedTerms(e.target.checked)}
+                aria-describedby={errors.terms ? 'terms-error' : undefined}
+                className="mt-0.5 h-4 w-4 accent-cyan-500" />
+              <span>
+                I am at least 13 years old (and 18 or older to enter paid tournaments or receive prizes), and I agree to the{' '}
+                <Link to="/terms" className="text-cyan-400 hover:underline">Terms of Service</Link> and{' '}
+                <Link to="/privacy" className="text-cyan-400 hover:underline">Privacy Policy</Link>.
+              </span>
+            </label>
+            {errors.terms && <p id="terms-error" role="alert" className="text-xs text-red-400">{errors.terms}</p>}
+          </div>
         </div>
 
         <p className="text-center text-sm text-muted-foreground">

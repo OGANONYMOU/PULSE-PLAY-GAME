@@ -37,6 +37,7 @@ interface AuthContextType {
     first_name?: string;
     last_name?: string;
     phone?: string;
+    terms_accepted_at?: string;
   }) => Promise<{ error: Error | null }>;
   signInWithOAuth: (provider: 'google' | 'twitter' | 'discord' | 'facebook') => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -188,6 +189,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     first_name?: string;
     last_name?: string;
     phone?: string;
+    terms_accepted_at?: string;
   }) => {
     const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
     return { error: error as Error | null };

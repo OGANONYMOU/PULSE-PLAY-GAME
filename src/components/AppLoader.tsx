@@ -30,7 +30,7 @@ export function AppLoader(): React.ReactElement {
           {/* Logo image */}
           <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10"
             style={{ boxShadow: '0 0 30px rgba(0,217,255,0.25), 0 0 60px rgba(157,78,221,0.15)' }}>
-            <img src="/pulseplay-logo.jpg" alt="PulsePlay" className="w-full h-full object-cover object-center" />
+            <img src="/pulseplay-logo-256.jpg" alt="PulsePlay" className="w-full h-full object-cover object-center" />
           </div>
         </div>
 

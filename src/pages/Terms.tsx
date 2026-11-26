@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, FileText } from 'lucide-react';
+import { SUPPORT_EMAIL } from '@/lib/siteConfig';
 
 export function Terms() {
   return (
@@ -20,7 +21,7 @@ export function Terms() {
             Terms of Service
           </h1>
           <p className="text-slate-400 max-w-2xl mx-auto text-lg">
-            Last Updated: June 24, 2026. Please read these terms carefully before participating in PulsePlay tournaments.
+            Last Updated: November 26, 2026. Please read these terms carefully before participating in PulsePlay tournaments.
           </p>
         </motion.div>
 
@@ -33,7 +34,7 @@ export function Terms() {
 
           <Section title="2. Eligibility">
             <p>
-              PulsePlay is designed for users across Africa. You must be at least 13 years of age to use the platform. If you are under 18, you must have permission from a parent or legal guardian to participate in tournaments with monetary prizes. You must also comply with all local laws regarding competitive gaming and prize eligibility in your jurisdiction (e.g., Nigeria, Kenya, South Africa).
+              PulsePlay is designed for users across Africa. You must be at least 13 years old to create an account and play free tournaments. You must be at least 18 years old to enter any tournament that has an entry fee, to win or receive prizes, and to use any cash redemption feature if one becomes available. You must also comply with all local laws regarding competitive gaming and prize eligibility in your jurisdiction (e.g., Nigeria, Kenya, South Africa). We may ask you to verify your age or identity, and we may suspend accounts that misstate their age.
             </p>
           </Section>
 
@@ -54,7 +55,7 @@ export function Terms() {
 
           <Section title="5. Payouts and Withdrawals">
             <p>
-              Prize pools are distributed according to the tournament's specific payout structure. Withdrawals are processed via our local fintech partners (such as Paystack or Flutterwave). You must provide accurate banking or mobile money details. PulsePlay is not responsible for delayed payouts due to incorrect information provided by the user.
+              Entry fees and prizes are denominated in PulsePoints and distributed according to each tournament's published payout structure. PulsePoints currently have no cash value and can be used only on PulsePlay. Cash redemption is not available yet. If we launch it, we will publish the conversion rate, any minimum, our payment partners and any identity or age verification required, and update these Terms before it opens. Once available, you must provide accurate payout details, and PulsePlay is not responsible for delays caused by incorrect information.
             </p>
           </Section>
 
@@ -72,7 +73,9 @@ export function Terms() {
         </div>
 
         <div className="mt-12 text-center text-slate-500 text-sm">
-          If you have any questions about these Terms, please contact support@pulseplay.gg
+          {SUPPORT_EMAIL
+            ? <>If you have any questions about these Terms, please contact <a className="text-cyan-400 hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</>
+            : <>If you have any questions about these Terms, please contact the PulsePlay team through the support channel listed on our website.</>}
         </div>
       </div>
     </div>

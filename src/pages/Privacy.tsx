@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { PRIVACY_EMAIL } from '@/lib/siteConfig';
 
 export function Privacy() {
   return (
@@ -20,7 +21,7 @@ export function Privacy() {
             Privacy Policy
           </h1>
           <p className="text-slate-400 max-w-2xl mx-auto text-lg">
-            Last Updated: June 24, 2026. Your privacy and data security are our top priorities.
+            Last Updated: November 26, 2026. Your privacy and data security are our top priorities.
           </p>
         </motion.div>
 
@@ -30,7 +31,7 @@ export function Privacy() {
             <ul className="list-disc pl-5 space-y-2">
               <li><strong>Account Information:</strong> Username, email address, password (hashed), and optional profile details.</li>
               <li><strong>Gaming Data:</strong> In-game usernames, match statistics, tournament history, and uploaded clips.</li>
-              <li><strong>Payment Information:</strong> For prize payouts, we collect necessary banking or mobile money details. We do not store full credit card numbers; transactions are processed securely by our partners (e.g., Paystack).</li>
+              <li><strong>Payout Information:</strong> Cash payouts are not available yet. If they launch, we will collect the banking or mobile-money details needed to pay you, and we will update this policy first. We do not store full card numbers.</li>
               <li><strong>Device & Usage Data:</strong> IP addresses, browser types, and interaction metrics to improve our platform and detect fraud.</li>
             </ul>
           </Section>
@@ -39,7 +40,7 @@ export function Privacy() {
             <ul className="list-disc pl-5 space-y-2">
               <li>To create and manage your PulsePlay account.</li>
               <li>To organize tournaments, generate brackets, and process match disputes.</li>
-              <li>To process payouts for tournament winnings securely.</li>
+              <li>To administer PulsePoints balances, entry fees and prizes (and payouts, if they launch).</li>
               <li>To communicate with you regarding updates, security alerts, and support messages.</li>
               <li>To enforce our Terms of Service and prevent cheating or fraudulent activity.</li>
             </ul>
@@ -65,13 +66,13 @@ export function Privacy() {
 
           <Section title="6. Cookies">
             <p>
-              PulsePlay uses cookies to maintain your session, remember your preferences, and analyze site traffic. You can control cookie preferences through your browser settings, but disabling cookies may limit your ability to use certain features of the platform.
+              PulsePlay stores a sign-in session token and your display preferences (such as theme) in your browser's local storage. We also use Vercel Web Analytics and Speed Insights to measure traffic and performance; these are designed not to use cookies or track you across sites. You can clear this data in your browser settings, but you will then be signed out and lose saved preferences.
             </p>
           </Section>
 
           <Section title="7. Contact Us">
             <p>
-              If you have any questions or concerns about this Privacy Policy or our data practices, please contact our Data Protection Officer at privacy@pulseplay.gg.
+              If you have any questions or concerns about this Privacy Policy or our data practices, please contact us{PRIVACY_EMAIL ? <> at <a className="text-cyan-400 hover:underline" href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a></> : <> through the support channel listed on our website</>}.
             </p>
           </Section>
         </div>
