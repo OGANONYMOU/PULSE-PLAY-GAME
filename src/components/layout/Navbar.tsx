@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Sun, Moon, Gamepad2, User, LogOut, Shield, Bell, CheckCheck, Trophy, MessageSquare, Star, Zap, Info, Wallet as WalletIcon } from 'lucide-react';
+import { Menu, X, Gamepad2, User, LogOut, Shield, Bell, CheckCheck, Trophy, MessageSquare, Star, Zap, Info, Wallet as WalletIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { prefetchRoute } from '@/App';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useWallet } from '@/hooks/useWallet';
@@ -111,7 +110,6 @@ export function Navbar(): React.ReactElement {
   const [scrolled, setScrolled]         = useState(false);
   const [notifOpen, setNotifOpen]       = useState(false);
   const { profile, isAuthenticated, isAdmin, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const location  = useLocation();
   const navigate  = useNavigate();
   const { notifications, unreadCount, markRead } = useNotifications();
@@ -182,20 +180,6 @@ export function Navbar(): React.ReactElement {
 
             {/* Right actions */}
             <div className="flex items-center gap-1.5 sm:gap-2">
-
-              {/* Theme toggle */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleTheme}
-                className="rounded-full w-8 h-8 sm:w-9 sm:h-9 border border-white/10 hover:bg-white/10"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark'
-                  ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-400" />
-                  : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400" />
-                }
-              </Button>
 
               {isAuthenticated ? (
                 <>

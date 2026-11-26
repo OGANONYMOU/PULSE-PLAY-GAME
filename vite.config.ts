@@ -59,13 +59,16 @@ export default defineConfig(({ mode }) => {
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (id.includes('@supabase'))                       return 'supabase';
-          if (id.includes('framer-motion'))                  return 'framer';
-          if (id.includes('recharts') || id.includes('d3-')) return 'charts';
-          if (id.includes('@radix-ui'))                      return 'radix';
-          if (id.includes('lucide-react'))                   return 'icons';
-          if (id.includes('date-fns'))                       return 'datefns';
-          return 'vendor';
+          // Group only the big, always-needed libraries. Everything else (notably recharts
+          // and its d3 dependencies, used only by admin pages) is left to automatic
+          // splitting so it loads lazily with the admin routes instead of being preloaded
+          // on every first visit.
+          if (id.includes('@supabase'))     return 'supabase';
+          if (id.includes('framer-motion')) return 'framer';
+          if (id.includes('@radix-ui'))     return 'radix';
+          if (id.includes('lucide-react'))  return 'icons';
+          if (id.includes('date-fns'))      return 'datefns';
+          return undefined;
         },
         entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',

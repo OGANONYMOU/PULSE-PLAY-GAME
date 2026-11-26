@@ -111,7 +111,8 @@ export function SignIn(): React.ReactElement {
                 className="pl-10 pr-10" autoComplete="current-password" />
               <button type="button"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
-                onClick={() => setShowPw(p => !p)}>
+                onClick={() => setShowPw(p => !p)}
+                aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}>
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>

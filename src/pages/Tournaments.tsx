@@ -130,44 +130,6 @@ function TSkel() {
   );
 }
 
-// ── Prize tier data ───────────────────────────────────────────────────────────
-const PRIZE_TIERS = [
-  { place: 1, label: '1st Place', icon: '🥇', pct: 50, color: 'from-yellow-500 to-amber-400', border: 'border-yellow-500/40', text: 'text-yellow-400' },
-  { place: 2, label: '2nd Place', icon: '🥈', pct: 30, color: 'from-slate-400 to-gray-300',   border: 'border-slate-400/40', text: 'text-slate-300' },
-  { place: 3, label: '3rd Place', icon: '🥉', pct: 15, color: 'from-amber-700 to-orange-600', border: 'border-amber-700/40', text: 'text-amber-600' },
-  { place: 4, label: 'MVP Award', icon: '🏅', pct: 5,  color: 'from-purple-500 to-pink-500',  border: 'border-purple-500/40', text: 'text-purple-400' },
-];
-
-function PrizeTierCard({ tier, totalStr }: { tier: typeof PRIZE_TIERS[0]; totalStr: string }) {
-  const total = prizeNumber(totalStr);
-  const currency = totalStr.replace(/[0-9,.\s]/g, '').trim() || '₦';
-  const amt = total > 0 ? `${currency}${(total * tier.pct / 100).toLocaleString()}` : '—';
-  return (
-    <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}
-      className={`p-5 rounded-2xl bg-card/60 border ${tier.border} group overflow-hidden relative`}>
-      <div className={`absolute inset-0 bg-gradient-to-br ${tier.color} opacity-0 group-hover:opacity-5 transition-opacity`} />
-      <div className="text-3xl mb-3">{tier.icon}</div>
-      <p className="text-xs text-muted-foreground mb-1">{tier.label}</p>
-      <p className={`font-orbitron font-black text-lg ${tier.text}`}>{amt}</p>
-      <p className="text-[10px] text-white/30 mt-1">{tier.pct}% of pool</p>
-      <div className="mt-3 h-1 rounded-full bg-white/5 overflow-hidden">
-        <motion.div initial={{ width: 0 }} animate={{ width: `${tier.pct}%` }} transition={{ duration: 1, delay: 0.3 }}
-          className={`h-full bg-gradient-to-r ${tier.color} rounded-full`} />
-      </div>
-    </motion.div>
-  );
-}
-
-// ── Sponsors ──────────────────────────────────────────────────────────────────
-const SPONSORS = [
-  { name: 'PulsePlay',   logo: '⚡', color: 'text-cyan-400',    tier: 'title' },
-  { name: 'GameFuel',    logo: '🔥', color: 'text-yellow-400', tier: 'gold' },
-  { name: 'NexusGear',   logo: '🎮', color: 'text-yellow-400', tier: 'gold' },
-  { name: 'StreamZone',  logo: '📺', color: 'text-slate-300',  tier: 'silver' },
-  { name: 'ProSetup',    logo: '🖥', color: 'text-slate-300',  tier: 'silver' },
-  { name: 'AfriEsports', logo: '🌍', color: 'text-purple-400', tier: 'partner' },
-];
-
 // ── Hall of Fame ──────────────────────────────────────────────────────────────
 function HallOfFame({ completed }: { completed: Tournament[] }) {
   const winners = completed.filter(t => t.winner).slice(0, 6);
@@ -694,7 +656,7 @@ export function Tournaments(): React.ReactElement {
                     : 'bg-white/5 border-white/10 text-white/50 hover:text-white hover:bg-white/8'
                 }`}>
                 <Icon className="w-3.5 h-3.5" />{label}
-                <span className="ml-1 text-xs opacity-50">({counts[value]})</span>
+                <span className="ml-1 text-xs">({counts[value]})</span>
               </button>
             ))}
           </div>
@@ -741,64 +703,6 @@ export function Tournaments(): React.ReactElement {
             )}
           </AnimatePresence>
         )}
-      </motion.section>
-
-      {/* ═══════════════════════ PRIZE SHOWCASE ══════════════════════════════ */}
-      {visibleTournaments.some(t => t.status !== 'completed') && (
-        <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="max-w-7xl mx-auto px-4 sm:px-6 mb-20 content-section">
-          <div className="gaming-card p-6 sm:p-10 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 via-amber-500/3 to-orange-500/5" />
-            <div className="absolute top-0 right-0 w-72 h-72 bg-yellow-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="w-10 h-10 rounded-xl bg-yellow-500/20 border border-yellow-500/30 flex items-center justify-center">
-                  <Trophy className="w-5 h-5 text-yellow-400" />
-                </div>
-                <div>
-                  <h2 className="font-orbitron font-bold text-xl sm:text-2xl">Prize Pool Breakdown</h2>
-                  <p className="text-sm text-muted-foreground">Standard distribution across all tournaments</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                {PRIZE_TIERS.map((tier, i) => (
-                  <motion.div key={tier.place} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-                    <PrizeTierCard tier={tier} totalStr={totalPrize} />
-                  </motion.div>
-                ))}
-              </div>
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-yellow-500/8 border border-yellow-500/15">
-                <div className="text-center sm:text-left">
-                  <p className="text-muted-foreground text-sm">Combined Prize Pool</p>
-                  <p className="font-orbitron font-black text-3xl text-yellow-400">{totalPrize}</p>
-                </div>
-                <Button onClick={() => { setActiveFilter('all'); window.scrollTo({ top: 600, behavior: 'smooth' }); }}
-                  className="bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-bold gap-2">
-                  <Trophy className="w-4 h-4" />View All Tournaments
-                </Button>
-              </div>
-            </div>
-          </div>
-        </motion.section>
-      )}
-
-      {/* ═══════════════════════ SPONSORS ════════════════════════════════════ */}
-      <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-        className="max-w-7xl mx-auto px-4 sm:px-6 mb-20 content-section">
-        <div className="gaming-card p-6 sm:p-8">
-          <p className="text-center text-xs text-muted-foreground uppercase tracking-widest mb-6">Powered By Our Partners</p>
-          <div className="flex items-center justify-center flex-wrap gap-6 sm:gap-10">
-            {SPONSORS.map(s => (
-              <motion.div key={s.name} whileHover={{ scale: 1.12, y: -2 }} transition={{ duration: 0.2 }}
-                className="flex items-center gap-2 opacity-35 hover:opacity-90 transition-opacity cursor-pointer">
-                <span className="text-2xl">{s.logo}</span>
-                <span className={`font-orbitron font-bold text-sm ${s.color}`}>{s.name}</span>
-                {s.tier === 'title' && <Crown className="w-3 h-3 text-yellow-400" />}
-              </motion.div>
-            ))}
-          </div>
-        </div>
       </motion.section>
 
       {/* ═══════════════════════ HALL OF FAME ════════════════════════════════ */}

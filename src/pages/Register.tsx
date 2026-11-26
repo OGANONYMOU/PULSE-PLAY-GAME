@@ -188,6 +188,7 @@ export function Register(): React.ReactElement {
               <Input type={showPw ? 'text' : 'password'} value={form.password} onChange={set('password')}
                 placeholder="Min. 8 characters" className="pl-9 pr-9 h-9" autoComplete="new-password" />
               <button type="button" onClick={() => setShowPw(p => !p)}
+                aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors">
                 {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -231,8 +232,8 @@ export function Register(): React.ReactElement {
                 className="mt-0.5 h-4 w-4 accent-cyan-500" />
               <span>
                 I am at least 13 years old (and 18 or older to enter paid tournaments or receive prizes), and I agree to the{' '}
-                <Link to="/terms" className="text-cyan-400 hover:underline">Terms of Service</Link> and{' '}
-                <Link to="/privacy" className="text-cyan-400 hover:underline">Privacy Policy</Link>.
+                <Link to="/terms" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">Terms of Service</Link> and{' '}
+                <Link to="/privacy" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">Privacy Policy</Link>.
               </span>
             </label>
             {errors.terms && <p id="terms-error" role="alert" className="text-xs text-red-400">{errors.terms}</p>}
