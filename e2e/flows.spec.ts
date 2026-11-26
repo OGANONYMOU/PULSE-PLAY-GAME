@@ -74,6 +74,35 @@ test.describe('auth flows', () => {
   });
 });
 
+test.describe('email links (/auth/callback)', () => {
+  test('a token_hash link is verified with the server and an invalid one explains itself', async ({ page }) => {
+    let verifyBody = '';
+    await mockSupabase(page, { user: null });
+    await page.route(/\/auth\/v1\/verify/, (r) => { verifyBody = r.request().postData() ?? ''; return r.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 400, error_code: 'otp_expired', msg: 'Email link is invalid or has expired' }) }); });
+    await page.goto('/auth/callback?token_hash=abc123&type=signup');
+    await expect(page.getByText(/invalid or has expired/i).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /back to sign in/i })).toBeVisible();
+    expect(verifyBody).toContain('abc123');
+    expect(verifyBody).toContain('signup');
+  });
+
+  test('a code link opened in a browser without the original session says what to do instead of failing silently', async ({ page }) => {
+    await mockSupabase(page, { user: null });
+    await page.goto('/auth/callback?code=some-code-from-another-browser');
+    await expect(page.getByText(/different browser/i).first()).toBeVisible();
+    await expect(page.getByText(/just sign in|sign in/i).first()).toBeVisible();
+  });
+
+  test('unknown token types are ignored, not sent to the server', async ({ page }) => {
+    let verified = false;
+    await mockSupabase(page, { user: null });
+    await page.route(/\/auth\/v1\/verify/, (r) => { verified = true; return r.fulfill({ status: 400, body: '{}' }); });
+    await page.goto('/auth/callback?token_hash=abc&type=evil');
+    await page.waitForTimeout(800);
+    expect(verified).toBe(false);
+  });
+});
+
 test.describe('tournament join (money path)', () => {
   const base = { user: MEMBER, tables: { my_profile: [profileRow(MEMBER)], tournaments: [tournament()], tournament_participants: [] as any[] } };
 

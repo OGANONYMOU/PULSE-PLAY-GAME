@@ -1,5 +1,5 @@
 import json,sys
-ns={}; src=open('supabase/audit/.work/probe.py').read().split("R=[]\ndef probe")[0]; exec(src,ns)
+ns={}; src=open('supabase/audit/probe.py').read().split("R=[]\ndef probe")[0]; exec(src,ns)
 http,sql,U,uid,T=ns['http'],ns['sql'],ns['U'],ns['uid'],ns['T']
 R=[]
 def t(id,title,fn):
@@ -8,10 +8,11 @@ def t(id,title,fn):
     R.append(dict(id=id,title=title,pass_=bool(ok),evidence=str(ev)[:140])); print('PASS' if ok else 'FAIL',id,title,'|',str(ev)[:130])
 V,A,AM,MD,SAM=U['urs-victim'],U['urs-attacker'],U['am'],U['md'],U['sam']
 bal=lambda n: int(sql(f"select coalesce(sum(delta),0) from public.pulsepoints_ledger where user_id='{uid[n]}'"))
-sql(f"update public.tournaments set created_by='{uid['am']}', entry_fee=50, current_players=0 where id='{T}'")  # tournament owned by someone else
+sql(f"update public.tournaments set created_by='{uid['am']}', entry_fee=50, current_players=0, status='upcoming' where id='{T}'")  # tournament owned by someone else
 def join():
     s,d=http('POST','/rest/v1/rpc/join_tournament',V,{'p_tournament_id':T,'p_in_game_username':'vic'}); n=sql(f"select count(*) from public.tournament_participants where user_id='{uid['urs-victim']}' and status<>'withdrawn'"); return s in(200,204) and n=='1' and bal('urs-victim')==60,f'(100 -50 fee +10 one-time join bonus) status {s} {str(d)[:60]} participant rows {n} balance {bal("urs-victim")}'
 t('F-01','USER joins paid tournament via join_tournament: fee charged once, +10 join bonus',join)
+t('F-01b','current_players is exactly 1 after one join (no double counting)',lambda:(lambda c:(c=='1',f'current_players={c}'))(sql(f"select current_players from public.tournaments where id='{T}'")))
 def join_again():
     s,d=http('POST','/rest/v1/rpc/join_tournament',V,{'p_tournament_id':T}); return s>=400 and bal('urs-victim')==60,f'second join status {s}; balance still {bal("urs-victim")} (expect 60)'
 t('F-02','duplicate join does not double-charge',join_again)
@@ -21,6 +22,7 @@ t('F-03','USER with 0 balance cannot join a paid tournament',broke)
 def wd():
     s,d=http('POST','/rest/v1/rpc/withdraw_from_tournament',V,{'p_tournament_id':T}); return s in(200,204) and bal('urs-victim')==110,f'status {s} {str(d)[:70]} (fee refunded, bonus kept) balance {bal("urs-victim")}'
 t('F-04','withdraw refunds the net fee',wd)
+t('F-04b','current_players returns to 0 after withdrawal',lambda:(lambda c:(c=='0',f'current_players={c}'))(sql(f"select current_players from public.tournaments where id='{T}'")))
 def rejoin_wd_no_double():
     http('POST','/rest/v1/rpc/join_tournament',V,{'p_tournament_id':T}); http('POST','/rest/v1/rpc/withdraw_from_tournament',V,{'p_tournament_id':T}); return bal('urs-victim')==110,f'balance after join/withdraw/join/withdraw = {bal("urs-victim")} (expect 110: no repeat bonus, no double refund)'
 t('F-05','join/withdraw/rejoin cycle is money-neutral',rejoin_wd_no_double)
@@ -49,6 +51,7 @@ def sam_role():
     http('PATCH',f"/rest/v1/profiles?id=eq.{uid['urs-attacker']}",SAM,{'role':'MODERATOR'},'return=minimal'); b=sql(f"select role from public.profiles where id='{uid['urs-attacker']}'"); sql(f"update public.profiles set role='USER' where id='{uid['urs-attacker']}'"); return b=='MODERATOR',f'SUPER_ADMIN changing a role -> {b}'
 t('F-13','SUPER_ADMIN can change roles',sam_role)
 def sam_rls():
+    sql(f"insert into public.audit_logs(actor_id,action,severity) values ('{uid['am']}','seed.action','info')")
     s,d=http('GET','/rest/v1/audit_logs?select=id&limit=5',SAM); s2,d2=http('GET','/rest/v1/audit_logs?select=id&limit=5',A); return s==200 and len(d)>0 and d2==[],f'SUPER_ADMIN sees {len(d) if isinstance(d,list) else d} audit rows; USER sees {len(d2) if isinstance(d2,list) else d2}'
 t('F-14','SUPER_ADMIN reads audit log (policy gap fixed); USER cannot',sam_rls)
 def xp_self():

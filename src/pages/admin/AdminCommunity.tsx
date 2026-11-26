@@ -526,19 +526,11 @@ export function AdminCommunity(): React.JSX.Element {
       // Build base query for posts, clips, and comments
       let postsQuery = supabase
         .from('posts')
-        .select('*, profiles!user_id(username, avatar_url, role), post_likes(count), post_comments(count), post_reports!inner(*)')
+        .select('*, profiles!author_id(username, avatar_url, role)')
         .order('created_at', { ascending: false });
 
-      // Apply filters
-      if (filters.type !== 'all' && filters.type !== 'comment') {
-        postsQuery = postsQuery.eq('type', filters.type);
-      }
-      if (filters.status !== 'all') {
-        postsQuery = postsQuery.eq('status', filters.status);
-      }
-      if (filters.flaggedOnly) {
-        postsQuery = postsQuery.not('post_reports', 'is', null);
-      }
+      // `posts` has no type/status columns (everything here is a post); those filters apply client-side below,
+      // and report data comes from content_reports.
       if (filters.search) {
         postsQuery = postsQuery.ilike('content', containsPattern(filters.search));
       }
@@ -561,15 +553,30 @@ export function AdminCommunity(): React.JSX.Element {
         toast.error('Failed to load content');
       }
 
+      // Pending reports per post, from the real content_reports table
+      const postIds = (postsData || []).map((p: Record<string, unknown>) => p.id as string);
+      const reportCounts: Record<string, number> = {};
+      if (postIds.length > 0) {
+        const { data: reports } = await supabase
+          .from('content_reports')
+          .select('content_id')
+          .eq('content_type', 'post')
+          .eq('status', 'pending')
+          .in('content_id', postIds);
+        for (const r of (reports ?? []) as { content_id: string }[]) {
+          reportCounts[r.content_id] = (reportCounts[r.content_id] ?? 0) + 1;
+        }
+      }
+
       // Transform posts to ContentItem format
       const transformedContent: ContentItem[] = (postsData || []).map((p: Record<string, unknown>) => {
-        const reportCount = (p.post_reports as unknown[])?.length ?? 0;
+        const reportCount = reportCounts[p.id as string] ?? 0;
         const contentType = (p.type as string) || 'post';
         return {
           id: p.id as string,
           type: contentType as ContentType,
           author: {
-            id: p.user_id as string,
+            id: p.author_id as string,
             username: (p.profiles as { username: string })?.username || 'Unknown',
             avatar_url: (p.profiles as { avatar_url: string | null })?.avatar_url || null,
             role: (p.profiles as { role: string })?.role || 'user',
@@ -581,8 +588,8 @@ export function AdminCommunity(): React.JSX.Element {
           status: (p.status as ContentStatus) || 'active',
           engagement: {
             views: (p.views as number) || 0,
-            likes: (p.post_likes as unknown[])?.length ?? 0,
-            comments: (p.post_comments as unknown[])?.length ?? 0,
+            likes: (p.likes as number) || 0,
+            comments: (p.comments as number) || 0,
             shares: (p.shares as number) || 0,
           },
           moderation: {
@@ -601,6 +608,9 @@ export function AdminCommunity(): React.JSX.Element {
 
       // Apply local filters (author role, date range)
       let filtered = transformedContent;
+      if (filters.type !== 'all') filtered = filtered.filter(c => c.type === filters.type);
+      if (filters.status !== 'all') filtered = filtered.filter(c => c.status === filters.status);
+      if (filters.flaggedOnly) filtered = filtered.filter(c => c.moderation.is_flagged);
       if (filters.authorRole !== 'all') {
         filtered = filtered.filter(c => c.author.role === filters.authorRole);
       }

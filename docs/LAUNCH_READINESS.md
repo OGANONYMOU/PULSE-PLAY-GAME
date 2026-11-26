@@ -20,19 +20,17 @@ join (paid, full, signed-out, server error) and withdraw through the RPCs with n
 and axe WCAG A/AA scans on public and signed-in pages. Supabase is faked in the browser (`e2e/fixtures/mockSupabase.ts`),
 so these tests prove the UI contract, not the database.
 
-## Blockers (must be done before launch)
-1. Verify the migrations against the real project (`vtvxbqxvbfbsnccraewq`): dump schema, run `supabase/tests/audit.sql`, back up, apply
-   `20261126000001` and `20261126000002` in order, re-run the audit. Deploy the frontend in the same release.
-2. Bootstrap the first SUPER_ADMIN via the SQL editor (the app can no longer self-promote anyone).
-3. Move any dispute evidence already stored in the public `avatars` bucket.
-4. Legal review of Terms and Privacy; payouts need KYC and a payment integration that does not exist.
-5. Supabase Auth settings: CAPTCHA, rate limits, email templates, redirect URLs, SMTP.
-6. Set `VITE_SITE_URL` (and optional contact emails, `VITE_ERROR_ENDPOINT`) in Vercel.
+## Blockers (must be done before launch): all are yours, see `supabase/release/README.md`
+1. Back up, then run `./supabase/release/apply.sh` (production fails 11 of 16 `verify.sql` checks today; after it, all pass).
+2. Deploy this frontend right after, with `VITE_SITE_URL` set in Vercel.
+3. Create your first SUPER_ADMIN (`supabase/release/bootstrap_super_admin.sql`).
+4. Supabase dashboard: email templates, Site/Redirect URLs, your own SMTP sender, CAPTCHA (`docs/EMAIL_TEMPLATES.md`).
+5. Delete or move two files in the public `avatars` bucket.
+6. Legal review of Terms and Privacy; real-money payouts would need identity checks and a payment provider (not built).
 
 ## Known gaps (not blockers)
-- No Paystack / payout backend (UI says payouts are unavailable).
-- `xp_events` / `profiles.xp` have no repo migration; `supabase/legacy/` should be replaced by a real baseline dump.
-- Regenerate DB types (about 87 `any`, 72 `(supabase as any)`).
-- Dead code: dispute / moderation / incident libs call RPCs and columns that do not exist; `Leaderboards.tsx` is unrouted.
-- AdminContext still seeds placeholder `system` metrics (no longer displayed; the dashboard now measures real DB latency).
-- Sybil farming of the capped join bonus is possible; no uptime/error-rate monitoring.
+- Unstarted tournaments never expire (cancelling needs refunds: your decision).
+- Realtime, real SMTP delivery, Safari/Firefox and load are untested (see `docs/AUDIT_FINAL.md`).
+- Types: regenerate the database types to remove ~87 `any`; 132 lint warnings, 0 errors.
+- Dead code: some dispute/moderation helper libraries; `Leaderboards.tsx` is unrouted.
+- A sybil farmer can still collect the capped join bonus with many accounts.

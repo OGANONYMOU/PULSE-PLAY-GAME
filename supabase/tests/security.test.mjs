@@ -13,6 +13,11 @@ await db.exec(`create table if not exists public.xp_events(id uuid primary key d
  alter table public.profiles add column if not exists xp int not null default 0, add column if not exists level int not null default 1, add column if not exists gamercred_score int not null default 0;
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
  alter table public.profiles add column if not exists ban_reason text;
+ -- production recounts participants after every change (trg_sync_player_count); mirror it so double counting would show
+ create or replace function public.sync_tournament_player_count() returns trigger language plpgsql security definer as $$
+ begin update public.tournaments set current_players = (select count(*) from public.tournament_participants where tournament_id = coalesce(new.tournament_id, old.tournament_id) and status != 'withdrawn') where id = coalesce(new.tournament_id, old.tournament_id); return coalesce(new, old); end $$;
+ drop trigger if exists trg_sync_player_count on public.tournament_participants;
+ create trigger trg_sync_player_count after insert or delete or update on public.tournament_participants for each row execute function public.sync_tournament_player_count();
  create table if not exists public.organizers(id uuid primary key default gen_random_uuid(), owner_id uuid);
  alter table public.tournaments add column if not exists organizer_id uuid;
  create table if not exists public.tournament_staff(id uuid primary key default gen_random_uuid(), tournament_id uuid not null, user_id uuid not null, role text not null);

@@ -6,7 +6,7 @@ const sql=(q)=>execFileSync('docker',['exec','-e','PGPASSWORD=pp-local-only','pp
 const bal=(e)=>+sql(`select coalesce(sum(delta),0) from public.pulsepoints_ledger where user_id=(select id from auth.users where email='${e}')`);
 const res=[]; const ok=(n,c,d='')=>{res.push([n,c,d]);console.log(c?'PASS':'FAIL',n,d)};
 // fixtures
-sql(`delete from public.tournament_participants; delete from public.pulsepoints_ledger; update public.tournaments set entry_fee=50,current_players=0,status='upcoming' where id='${T}';
+sql(`delete from public.tournament_participants; delete from public.pulsepoints_ledger; update public.tournaments set entry_fee=50,current_players=0,status='upcoming',created_by=(select id from auth.users where email='am@test.local') where id='${T}';
  insert into public.pulsepoints_ledger(user_id,delta,reason,balance_after) select id,100,'seed',100 from auth.users where email='urs-victim@test.local'`);
 const b=await chromium.launch();
 async function login(email){const c=await b.newContext();const p=await c.newPage();p.on('pageerror',e=>console.log('  pageerror',e.message.slice(0,100)));

@@ -292,7 +292,11 @@ begin
     values (p_tournament_id, v_uid, v_ign, 'joined');
   end if;
 
-  update public.tournaments set current_players = current_players + 1 where id = p_tournament_id;
+  -- Recount instead of incrementing: production's trg_sync_player_count also recounts after every change, so
+  -- adding 1 here as well would count each join twice.
+  update public.tournaments set current_players =
+    (select count(*) from public.tournament_participants where tournament_id = p_tournament_id and status <> 'withdrawn')
+   where id = p_tournament_id;
 
   return jsonb_build_object('tournament_id', p_tournament_id, 'charged', coalesce(v_t.entry_fee, 0));
 end;
@@ -335,7 +339,9 @@ begin
   if v_p.status = 'withdrawn' then raise exception 'already withdrawn'; end if;
 
   update public.tournament_participants set status = 'withdrawn' where id = v_p.id;
-  update public.tournaments set current_players = greatest(0, current_players - 1) where id = p_tournament_id;
+  update public.tournaments set current_players =
+    (select count(*) from public.tournament_participants where tournament_id = p_tournament_id and status <> 'withdrawn')
+   where id = p_tournament_id;
 
   if not coalesce(v_t.bracket_generated, false) then
     perform pg_advisory_xact_lock(hashtextextended('pp:' || v_uid::text, 0));
@@ -493,6 +499,9 @@ begin
     raise exception 'event % cannot be claimed by the client', p_event using errcode = '42501';
   end if;
   v_points := (v_table ->> p_event)::int;
+
+  -- Serialize per user: the daily-cap check and the XP update must not interleave across parallel calls.
+  perform pg_advisory_xact_lock(hashtextextended('xp:' || v_uid::text, 0));
 
   select coalesce(xp, 0), coalesce(level, 1) into v_old_xp, v_old_level from public.profiles where id = v_uid;
 

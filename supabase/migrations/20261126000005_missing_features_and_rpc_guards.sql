@@ -225,7 +225,9 @@ create table if not exists public.incidents (
     resolved_by       UUID REFERENCES auth.users(id),
     resolved_at       TIMESTAMP WITH TIME ZONE,
     sla_deadline      TIMESTAMP WITH TIME ZONE,
-    automated_response BOOLEAN DEFAULT FALSE,
+    auto_response_triggered BOOLEAN DEFAULT FALSE,
+    auto_response_action TEXT,
+    assigned_username TEXT,
     created_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

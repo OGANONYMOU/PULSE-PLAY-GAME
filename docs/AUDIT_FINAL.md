@@ -73,18 +73,41 @@ Migrations applied on top of the baseline, in order: the six `20260711*` drift f
 ## Verification
 `tsc` clean, eslint 0 errors (132 warnings), vitest 20/20, `npm run test:db` 118/118, Playwright 96/96, build OK.
 
-## Not verified / limits
-- Storage uploads and Realtime (no local service); storage policies were read, not exercised.
-- Password reset and email verification (no mail server locally); the pages are covered only by mocked-browser tests.
-- Multi-tab concurrency, mobile viewport per role, and every admin write action by click.
-- Production data: not inspected, so existing rows (for example dispute evidence in the public bucket) are unchecked.
+## Second pass: items that were "not verified", now tested
+Added to the local replica: a real mail server (Mailpit), the real Storage service, and real concurrency.
 
-## Decisions needed from you
-1. **Tournaments never auto-complete.** The old function could not work; I made it a no-op rather than invent an end rule.
-2. **Eleven tables the app queries do not exist in production:** `br_game_results`, `tournament_room_codes`, `incidents`,
-   `incident_notes`, `moderation_cases`, `case_notes`, `dispute_evidence`, `system_alerts`, `user_permissions`,
-   `fraud_flags` (and `tournament_disputes`, now redirected to `disputes`). Those features (BR results, room codes, incidents,
-   moderation cases) cannot work until you either create the tables or remove the features.
-3. **Applying to production:** back up first, run the unapplied files in order (the six July files and the four new ones) through
-   the SQL editor or `supabase db query --linked -f`, and deploy this frontend in the same release. Avoid `supabase db push` until the
-   migration history is reconciled; it would try to re-apply earlier files. Then create your first SUPER_ADMIN in SQL.
+| Area | Result |
+|---|---|
+| Email: register, unconfirmed sign-in refused, confirmation email, forgot/reset password, sign in with the new password | 11/11, repeated 3x |
+| Links opened in a *different browser* from the one that asked (the common phone case) | broken with the default PKCE links; fixed with `token_hash` templates + friendly handling (`docs/EMAIL_TEMPLATES.md`) |
+| Storage (real service): own-folder scoping, no arbitrary paths, private proofs, signed URLs, file-type limits | 20/20 |
+| Concurrency: 12 parallel joins, racing two paid tournaments, 10 racing for 2 seats, 8 parallel withdrawals, 40 parallel XP claims | 5/5 after fixes |
+| Phone layout, 4 roles x 16 routes (64 loads) | 0 issues |
+| Admin write actions through the UI (ban, unban, moderator limits, moderation queue) | 6/6 |
+| New tables and functions (permissions, room-code privacy, BR scoring, auto-expire) | 31/31 |
+| Release script `supabase/release/apply.sh` run from the production baseline, then every suite | all pass; `verify.sql` 16/16 |
+
+### Bugs found by this pass (all fixed)
+| ID | Finding | Fix |
+|---|---|---|
+| B-1 | `join_tournament`/`withdraw` adjusted `current_players` by hand while production's trigger also recounts, so every join counted twice and tournaments looked full at half capacity | recount instead of increment (000001) |
+| B-2 | `award_gamercred` could exceed the daily cap and lose updates under parallel calls | per-user advisory lock (000001) |
+| B-3 | `match-proofs` bucket was never created; every proof upload would fail | created, private, images only (000002) |
+| B-4 | Any signed-in user could overwrite any tournament's BR scoring, add kills to anyone's standings, or wipe a tournament's round-robin fixtures | `can_manage_tournament` guards (000005) |
+| B-5 | `submit_br_game_result` (in the repo, never deployed) let anyone submit for anyone | rewritten with ownership checks (000005) |
+| B-6 | Confirmation/reset links silently failed when opened in another browser | `token_hash` support + clear message |
+| B-7 | `/admin/incidents` and `/admin/community` queried columns/tables that do not exist | schema aligned / queries fixed |
+| B-8 | 11 tables the app uses were missing in production | created with closed-by-default RLS (000005) |
+| B-9 | `auto_expire_tournaments` could never run | completes ONGOING tournaments past start + duration + 24h (000004) |
+
+## Still not verified
+- **Realtime** live updates (no Realtime service locally); the tournament page's live refresh is untested.
+- **Real email delivery:** tested with a local mail server; your SMTP provider, domain records (SPF/DKIM) and inbox placement are untested.
+- **Other browsers:** Chromium only (not Safari or Firefox); no real phone.
+- **Real production data:** only counts and bucket object names were read. Existing rows were not inspected.
+- **Load:** parallel correctness was tested, not throughput.
+- **Hosted Supabase settings** (CAPTCHA, rate limits, email templates, SMTP) can only be set in the dashboard: see `supabase/release/README.md`.
+
+## What only you can do
+See `supabase/release/README.md` (backup, run `apply.sh`, deploy, create the first SUPER_ADMIN, email/SMTP settings,
+clean two files from public storage, legal review).

@@ -566,7 +566,7 @@ export function AdminIncidents(): React.ReactElement {
     try {
       let query = supabase
         .from('incidents')
-        .select('*, incident_notes(*), incident_affected_entities(*)')
+        .select('*, incident_notes(*)')
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -596,10 +596,11 @@ export function AdminIncidents(): React.ReactElement {
         status: inc.status as IncidentStatus,
         title: inc.title as string,
         description: inc.description as string,
-        affectedEntities: (inc.incident_affected_entities as unknown[] || []).map((e) => ({
-          type: (e as Record<string, unknown>).entity_type as 'user' | 'tournament' | 'match' | 'post' | 'system',
-          id: (e as Record<string, unknown>).entity_id as string,
-          name: (e as Record<string, unknown>).entity_name as string,
+        // the incident library stores affected entities as jsonb [{ type, id, name }] on the incident row
+        affectedEntities: (inc.affected_entities as unknown[] || []).map((e) => ({
+          type: (e as Record<string, unknown>).type as 'user' | 'tournament' | 'match' | 'post' | 'system',
+          id: (e as Record<string, unknown>).id as string,
+          name: (e as Record<string, unknown>).name as string,
         })),
         metrics: inc.metrics as { label: string; value: number; change?: number }[] || [],
         createdAt: inc.created_at as string,
@@ -610,7 +611,7 @@ export function AdminIncidents(): React.ReactElement {
         notes: (inc.incident_notes as unknown[] || []).map((n) => ({
           id: (n as Record<string, unknown>).id as string,
           authorId: (n as Record<string, unknown>).author_id as string,
-          authorName: (n as Record<string, unknown>).author_name as string,
+          authorName: (n as Record<string, unknown>).author_username as string,
           content: (n as Record<string, unknown>).content as string,
           createdAt: (n as Record<string, unknown>).created_at as string,
           isSystemGenerated: (n as Record<string, unknown>).is_system_generated as boolean,

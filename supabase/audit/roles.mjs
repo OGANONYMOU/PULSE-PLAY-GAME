@@ -4,7 +4,7 @@ const BASE = process.env.APP || 'http://localhost:4174';
 const TAG = process.env.TAG || 'baseline';
 const T = 'bbbbbbbb-0000-4000-8000-000000000001';
 const ROLES = [['SAM(SUPER_ADMIN)', 'sam'], ['AM(ADMIN)', 'am'], ['MD(MODERATOR)', 'md'], ['URS(USER)', 'urs-victim']];
-const ROUTES = ['/', '/games', '/tournaments', `/tournaments/${T}`, '/community', '/clips', '/wallet', '/profile', '/admin', '/admin/users', '/admin/audit', '/admin/permissions', '/admin/settings', '/admin/tournaments', '/admin/moderation'];
+const ROUTES = ['/', '/games', '/tournaments', `/tournaments/${T}`, '/community', '/clips', '/wallet', '/profile', '/admin', '/admin/users', '/admin/audit', '/admin/permissions', '/admin/settings', '/admin/tournaments', '/admin/moderation','/admin/incidents','/admin/announcements','/admin/posts','/admin/community','/admin/loyalty','/admin/organizers','/admin/games','/admin/analytics'];
 const out = [];
 const browser = await chromium.launch();
 for (const [label, who] of ROLES) {
