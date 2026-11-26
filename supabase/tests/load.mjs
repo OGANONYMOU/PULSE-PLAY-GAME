@@ -16,6 +16,7 @@ export const MIGRATIONS = [
   '20261126000002_storage_and_economy_integrity.sql',
   '20261126000003_legacy_policy_cleanup.sql',
   '20261126000004_schema_drift_fixes.sql',
+  '20261126000005_missing_features_and_rpc_guards.sql',
 ].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [

@@ -13,6 +13,14 @@ await db.exec(`create table if not exists public.xp_events(id uuid primary key d
  alter table public.profiles add column if not exists xp int not null default 0, add column if not exists level int not null default 1, add column if not exists gamercred_score int not null default 0;
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
  alter table public.profiles add column if not exists ban_reason text;
+ create table if not exists public.organizers(id uuid primary key default gen_random_uuid(), owner_id uuid);
+ alter table public.tournaments add column if not exists organizer_id uuid;
+ create table if not exists public.tournament_staff(id uuid primary key default gen_random_uuid(), tournament_id uuid not null, user_id uuid not null, role text not null);
+ create table if not exists public.br_scoring_configs(id uuid primary key default gen_random_uuid(), tournament_id uuid unique not null, kill_points integer not null default 1, placement_points jsonb not null default '[]', preset_name text, game_mode text, games_per_session integer not null default 1);
+ create table if not exists public.tournament_br_standings(id uuid primary key default gen_random_uuid(), tournament_id uuid not null, participant_id uuid not null, matches_played int not null default 0, total_kills int not null default 0, placement_points int not null default 0, total_placements int not null default 0, chicken_dinners int not null default 0, updated_at timestamptz default now(), unique(tournament_id, participant_id));
+ create or replace function public.upsert_br_scoring_config(p_tournament_id uuid, p_kill_points integer, p_placement_points jsonb, p_preset_name text, p_game_mode text, p_games_per_session integer) returns public.br_scoring_configs language sql security definer as $$ select * from public.br_scoring_configs limit 1 $$;
+ create or replace function public.record_br_result(p_tournament_id uuid, p_participant_id uuid, p_kills integer, p_placement integer, p_total_players integer default 100) returns jsonb language sql security definer as $$ select '{}'::jsonb $$;
+ create or replace function public.generate_round_robin_fixtures(p_tournament_id uuid, p_start_date timestamptz default now(), p_interval_hours integer default 24) returns jsonb language sql security definer as $$ select '{}'::jsonb $$;
  -- production carries these legacy-named policies (found by the live audit); migration 000003 must remove them
  drop policy if exists "Authenticated users can register" on public.tournament_participants;
  create policy "Authenticated users can register" on public.tournament_participants for insert to public with check (auth.uid() = user_id);

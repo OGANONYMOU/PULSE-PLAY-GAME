@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Loader2, Gamepad2, CheckCircle, XCircle } from 'lucide-react';
+import type { EmailOtpType } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 
@@ -40,6 +41,26 @@ export function AuthCallback(): React.ReactElement {
             ? decodeURIComponent(oauthErrorDesc.replace(/\+/g, ' '))
             : oauthError;
           if (!cancelled) { setErrorMsg(msg); setStatus('error'); }
+          return;
+        }
+
+        // ── Email links using token_hash (confirmation / password reset) ─────
+        // Unlike ?code= (PKCE), this works when the link is opened in a different browser or device
+        // than the one that requested it, which is common on phones. Needs the email templates from
+        // docs/EMAIL_TEMPLATES.md; the default templates fall through to the PKCE branch below.
+        const tokenHash = params.get('token_hash');
+        const otpType = params.get('type');
+        const OTP_TYPES = ['signup', 'recovery', 'magiclink', 'email', 'invite', 'email_change'];
+        if (tokenHash && otpType && OTP_TYPES.includes(otpType)) {
+          const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType as EmailOtpType });
+          if (cancelled) return;
+          if (error) {
+            setErrorMsg('This link is invalid or has expired. Request a new one and open it straight away.');
+            setStatus('error');
+            return;
+          }
+          setStatus('success');
+          setTimeout(() => { if (!cancelled) navigate(otpType === 'recovery' ? '/reset-password' : '/', { replace: true }); }, 800);
           return;
         }
 
@@ -84,7 +105,9 @@ export function AuthCallback(): React.ReactElement {
         }
 
         // ── Nothing worked ───────────────────────────────────────────────────
-        setErrorMsg('Authentication could not be completed. Please try signing in again.');
+        setErrorMsg(params.get('code')
+          ? "We couldn't sign you in automatically: this link was probably opened in a different browser from the one you used. If you were confirming your email, it is confirmed, so just sign in. If you were resetting your password, request a new link and open it in the same browser."
+          : 'Authentication could not be completed. Please try signing in again.');
         setStatus('error');
 
       } catch (err) {

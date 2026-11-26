@@ -196,7 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     phone?: string;
     terms_accepted_at?: string;
   }) => {
-    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
+    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata, emailRedirectTo: window.location.origin + '/auth/callback' } });
     return { error: error as Error | null };
   };
 

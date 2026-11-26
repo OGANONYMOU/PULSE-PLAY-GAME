@@ -56,6 +56,13 @@ $$;
 revoke all on function public.can_view_proof(text) from public, anon;
 grant execute on function public.can_view_proof(text) to authenticated, service_role;
 
+-- The private evidence bucket. Without it every proof upload fails ("bucket not found"): production only has
+-- `avatars` and `clips`. Private (never public), images only, 10 MB.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('match-proofs', 'match-proofs', false, 10485760, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+                               allowed_mime_types = excluded.allowed_mime_types;
+
 do $$
 declare p text;
 begin

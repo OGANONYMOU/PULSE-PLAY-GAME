@@ -928,8 +928,14 @@ export function TournamentDetail() {
       setMyStaffRole(isOwner ? 'host' : ((staffRow as { role?: string } | null)?.role ?? (isAdmin ? 'admin' : null)));
     }
 
-    // `fraud_flags` has no table in the database yet; don't issue a request that always 404s.
-    const typedFraudFlags: FraudFlag[] = [];
+    // Fetch fraud flags for this tournament (staff-only table: others simply get none)
+    const { data: fraudData } = await supabase
+      .from('fraud_flags')
+      .select('*')
+      .eq('tournament_id', id)
+      .order('created_at', { ascending: false });
+
+    const typedFraudFlags = (fraudData ?? []) as FraudFlag[];
     setFraudFlags(typedFraudFlags);
 
     // Calculate risk score from flags
