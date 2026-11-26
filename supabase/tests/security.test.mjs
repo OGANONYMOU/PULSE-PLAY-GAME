@@ -8,9 +8,14 @@ const {db}=await buildBaseline();
 const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-0000-00000000000b',mod:'00000000-0000-0000-0000-0000000000a1',adm:'00000000-0000-0000-0000-0000000000a2',sup:'00000000-0000-0000-0000-0000000000a3',eve:'00000000-0000-0000-0000-0000000000e1',zed:'00000000-0000-0000-0000-0000000000f1'};
 const T='10000000-0000-0000-0000-000000000001', TFREE='10000000-0000-0000-0000-000000000002', TFULL='10000000-0000-0000-0000-000000000003';
 // fixtures the legacy files fail to create
-await db.exec(`create table if not exists public.gamercred_events(id uuid primary key default gen_random_uuid(), user_id uuid, event_type text, points int, meta jsonb, created_at timestamptz default now());
+await db.exec(`create table if not exists public.xp_events(id uuid primary key default gen_random_uuid(), user_id uuid not null, event_type text not null, xp_gained int not null, meta jsonb not null default '{}', created_at timestamptz not null default now());
+ create or replace function public.xp_to_level(p_xp integer) returns integer language sql immutable as $$ select greatest(1, floor(sqrt(greatest(0,p_xp)::float/100))::integer+1) $$;
+ alter table public.profiles add column if not exists xp int not null default 0, add column if not exists level int not null default 1, add column if not exists gamercred_score int not null default 0;
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
  alter table public.profiles add column if not exists ban_reason text;
+ -- production carries these legacy-named policies (found by the live audit); migration 000003 must remove them
+ drop policy if exists "Authenticated users can register" on public.tournament_participants;
+ create policy "Authenticated users can register" on public.tournament_participants for insert to public with check (auth.uid() = user_id);
  create policy "fixture: users create own tournaments" on public.tournaments for insert to authenticated with check (created_by = auth.uid());
  create table if not exists public.clip_comments(id uuid primary key default gen_random_uuid(), clip_id uuid references public.clips(id) on delete cascade, author_id uuid, content text, created_at timestamptz default now());
  alter table public.clips add column if not exists comments_count int not null default 0;
@@ -159,9 +164,9 @@ r=await tryq(U.alice,"select public.award_gamercred($1,'post_created',100000,'{}
 check('award_gamercred rejects targeting another user', !r.ok, JSON.stringify(r));
 r=await tryq(U.alice,"select public.award_gamercred($1,'post_created',100000,'{}')",[U.alice]);
 check('award_gamercred allows whitelisted self event', r.ok, r.err);
-check('  points come from server table (5), not client (100000)', (await sup("select points p from public.gamercred_events where user_id=$1 and event_type='post_created'",[U.alice]))[0].p===5);
+check('  points come from server table (5), not client (100000)', (await sup("select xp_gained p from public.xp_events where user_id=$1 and event_type='post_created'",[U.alice]))[0].p===5);
 for(let i=0;i<40;i++) await tryq(U.alice,"select public.award_gamercred($1,'post_created',1,'{}')",[U.alice]);
-check('  daily cap enforced (≤100)', (await sup("select coalesce(sum(points),0)::int s from public.gamercred_events where user_id=$1",[U.alice]))[0].s<=100);
+check('  daily cap enforced (≤100)', (await sup("select coalesce(sum(xp_gained),0)::int s from public.xp_events where user_id=$1",[U.alice]))[0].s<=100);
 
 // notifications
 r=await tryq(U.alice,"select public.create_notification($1,'follow','self note')",[U.alice]);
@@ -358,8 +363,9 @@ r=await tryq(U.sup,"select public.admin_delete_user($1)",[U.zed]);          chec
 check('  the profile is gone', (await sup("select count(*)::int c from public.profiles where id=$1",[U.zed]))[0].c===0);
 
 // -- award_gamercred returns the XP/level shape the client expects
-await sup("delete from public.gamercred_events where user_id=$1",[U.eve]);
-await sup("insert into public.gamercred_events(user_id,event_type,points,created_at) values($1,'seed',95,now()-interval '3 days')",[U.eve]);
+await sup("delete from public.xp_events where user_id=$1",[U.eve]);
+await sup("update public.profiles set xp=95, level=1 where id=$1",[U.eve]);
+await sup("insert into public.xp_events(user_id,event_type,xp_gained,created_at) values($1,'seed',95,now()-interval '3 days')",[U.eve]);
 r=await tryq(U.eve,"select public.award_gamercred($1,'post_created',0,'{}') as res",[U.eve]);
 check('award returns {xp, level, leveled_up, old_level, xp_gained}', r.ok && r.rows[0].res.xp_gained===5 && r.rows[0].res.xp===100 && r.rows[0].res.level===2 && r.rows[0].res.leveled_up===true && r.rows[0].res.old_level===1, JSON.stringify(r));
 r=await tryq(U.eve,"select public.award_gamercred($1,'daily_login',0,'{}') as res",[U.eve]);

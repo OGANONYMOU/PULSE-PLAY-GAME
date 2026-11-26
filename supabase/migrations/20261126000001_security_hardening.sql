@@ -475,10 +475,9 @@ declare
   v_uid       uuid := auth.uid();
   v_points    int;
   v_today     int;
-  v_prof      jsonb;
   v_old_xp    int;
-  v_new_xp    int;
   v_old_level int;
+  v_new_xp    int;
   v_new_level int;
   -- Events a client may claim for itself. Outcome events (tournament_won,
   -- match_won, dispute_won, account_verified …) must be awarded by the server.
@@ -495,43 +494,31 @@ begin
   end if;
   v_points := (v_table ->> p_event)::int;
 
-  select to_jsonb(p) into v_prof from public.profiles p where id = v_uid;
-  v_old_xp := coalesce((v_prof ->> 'xp')::int,
-                       (select coalesce(sum(points), 0) from public.gamercred_events where user_id = v_uid));
-  v_old_level := floor(sqrt(v_old_xp / 100.0))::int + 1;
+  select coalesce(xp, 0), coalesce(level, 1) into v_old_xp, v_old_level from public.profiles where id = v_uid;
 
   -- Nothing to award (one-shot already claimed, or daily cap reached): report 0 XP.
-  if p_event in ('daily_login', 'profile_completed', 'first_tournament')
-     and exists (select 1 from public.gamercred_events
-                  where user_id = v_uid and event_type = p_event
-                    and (p_event <> 'daily_login' or created_at > now() - interval '20 hours')) then
+  if (p_event in ('profile_completed', 'first_tournament')
+        and exists (select 1 from public.xp_events where user_id = v_uid and event_type = p_event))
+     or (p_event = 'daily_login'
+        and exists (select 1 from public.xp_events where user_id = v_uid and event_type = p_event
+                      and created_at > now() - interval '20 hours')) then
     return jsonb_build_object('xp', v_old_xp, 'level', v_old_level, 'leveled_up', false, 'old_level', v_old_level, 'xp_gained', 0);
   end if;
-  select coalesce(sum(points), 0) into v_today from public.gamercred_events
+  select coalesce(sum(xp_gained), 0) into v_today from public.xp_events
    where user_id = v_uid and created_at > now() - interval '24 hours';
   if v_today + v_points > c_daily_cap then
     return jsonb_build_object('xp', v_old_xp, 'level', v_old_level, 'leveled_up', false, 'old_level', v_old_level, 'xp_gained', 0);
   end if;
 
-  insert into public.gamercred_events (user_id, event_type, points, meta)
+  v_new_xp    := v_old_xp + v_points;
+  v_new_level := public.xp_to_level(v_new_xp);
+
+  update public.profiles
+     set xp = v_new_xp, level = v_new_level,
+         gamercred_score = coalesce(gamercred_score, 0) + v_points, updated_at = now()
+   where id = v_uid;
+  insert into public.xp_events (user_id, event_type, xp_gained, meta)
   values (v_uid, p_event, v_points, coalesce(p_meta, '{}'));
-
-  v_new_xp := v_old_xp + v_points;
-  v_new_level := floor(sqrt(v_new_xp / 100.0))::int + 1;
-
-  if v_prof ? 'gamercred_score' then
-    update public.profiles set gamercred_score = greatest(0, gamercred_score + v_points) where id = v_uid;
-  end if;
-  if v_prof ? 'xp' then
-    update public.profiles set xp = v_new_xp where id = v_uid;
-  end if;
-  if v_prof ? 'level' then
-    update public.profiles set level = v_new_level where id = v_uid;
-  end if;
-  if to_regclass('public.xp_events') is not null then
-    execute 'insert into public.xp_events (user_id, event_type, xp_gained, meta) values ($1, $2, $3, $4)'
-      using v_uid, p_event, v_points, coalesce(p_meta, '{}');
-  end if;
 
   return jsonb_build_object('xp', v_new_xp, 'level', v_new_level, 'leveled_up', v_new_level > v_old_level,
                             'old_level', v_old_level, 'xp_gained', v_points);
