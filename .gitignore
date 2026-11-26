@@ -37,3 +37,6 @@ playwright-report/
 test-results/
 lint-results.json
 lint.txt
+supabase/.temp/
+supabase/prod_schema.sql
+.audit/
