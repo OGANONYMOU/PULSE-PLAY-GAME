@@ -679,7 +679,15 @@ export function TournamentCreateNew() {
       .then(({ data }) => setGames((data as Game[]) ?? []));
   }, []);
 
+  // Community tournaments are fee-funded: the prize pool can't exceed the entry fees they can
+  // collect. Staff-created (sponsored) tournaments are exempt. The database enforces this too.
+  const isStaffUser = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN' || profile?.role === 'MODERATOR';
+  const maxPrize = isStaffUser ? Number.POSITIVE_INFINITY : form.entry_fee * form.max_players;
+
   const validateStep = (): string | null => {
+    if (form.prize_amount > maxPrize) {
+      return `Prize pool can't exceed total entry fees (${form.entry_fee} × ${form.max_players} = ${maxPrize} PP). Raise the entry fee or lower the prize.`;
+    }
     switch (step) {
       case 0: // Organizer
         if (!form.organizer_id) return 'Select an organizer';
@@ -707,6 +715,7 @@ export function TournamentCreateNew() {
 
   const createTournament = async () => {
     if (!user) return;
+    if (form.prize_amount > maxPrize) { toast.error('Prize pool exceeds the entry fees this tournament can collect.'); return; }
     setSaving(true);
 
     const { data, error } = await supabase.from('tournaments').insert({
@@ -1032,7 +1041,10 @@ export function TournamentCreateNew() {
                 </div>
 
                 <div>
-                  <FieldLabel label="Prize Pool (PulsePoints)" hint="Winner receives this amount" />
+                  <FieldLabel
+                    label="Prize Pool (PulsePoints)"
+                    hint={isStaffUser ? 'Winner receives this amount' : `Funded by entry fees — max ${maxPrize.toLocaleString()} PP (${form.entry_fee} × ${form.max_players} players)`}
+                  />
                   <Input
                     type="number"
                     min="0"
@@ -1046,8 +1058,7 @@ export function TournamentCreateNew() {
                 {form.entry_fee > 0 && form.prize_amount > 0 && (
                   <div className="p-4 rounded-xl bg-cyan-500/8 border border-cyan-500/15 space-y-1">
                     <p className="text-xs text-cyan-400 font-semibold">Prize breakdown</p>
-                    <p className="text-xs text-white/50">🥇 Winner: {form.prize_amount} PP + 150 GamerCred</p>
-                    <p className="text-xs text-white/35">🥈 Runner-up: 200 PP + 75 GamerCred</p>
+                    <p className="text-xs text-white/50">🥇 Winner: up to {form.prize_amount} PP (limited to the entry fees actually collected)</p>
                   </div>
                 )}
               </div>

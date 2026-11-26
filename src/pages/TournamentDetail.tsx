@@ -20,6 +20,7 @@ import { resolveGameImage } from '@/lib/gameImages';
 import { TournamentOrganizerPanel } from '@/components/tournament/Tournamentorganizerpanel';
 import { BRGameResultModal, type BRScoringConfig } from '@/components/tournament/BRGameResultModal';
 import { RoomCodePanel } from '@/components/tournament/RoomCodePanel';
+import { uploadProof, resolveProofUrl, safeExt } from '@/lib/proofs';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type TournamentFull = {
@@ -152,15 +153,9 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
     if (!proofFile) { toast.error('Screenshot proof is required'); return; }
     setUploading(true);
     try {
-      const path = `proofs/${match.id}/${myId}-${Date.now()}.${proofFile.name.split('.').pop()}`;
-      const { error: upErr } = await supabase.storage.from('match-proofs').upload(path, proofFile, { upsert: false });
-      if (upErr) {
-        // Fallback to avatars bucket if match-proofs doesn't exist yet
-        const { error: fbErr } = await supabase.storage.from('avatars').upload(`match-proofs/${path}`, proofFile, { upsert: false });
-        if (fbErr) throw new Error(fbErr.message);
-      }
-      const { data: urlData } = supabase.storage.from('match-proofs').getPublicUrl(path);
-      const proofUrl = urlData?.publicUrl ?? '';
+      // Private bucket only — evidence must never fall back to a public bucket.
+      const path = `proofs/${match.id}/${myId}-${Date.now()}.${safeExt(proofFile.name)}`;
+      const proofUrl = await uploadProof(path, proofFile);
 
       const { error } = await supabase.from('match_reports').insert({
         match_id: match.id,
@@ -276,10 +271,15 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
               <span>{match.player2?.username}</span>
             </div>
             {existingReport.proof_url && (
-              <a href={existingReport.proof_url} target="_blank" rel="noopener noreferrer"
+              <button type="button"
+                onClick={async () => {
+                  const url = await resolveProofUrl(existingReport.proof_url);
+                  if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                  else toast.error('Could not open the proof — you may not have access to it.');
+                }}
                 className="block w-full text-center text-xs text-cyan-400 hover:underline mb-3">
                 View screenshot proof →
-              </a>
+              </button>
             )}
             {!canConfirm ? null : (
               view === 'dispute' ? (

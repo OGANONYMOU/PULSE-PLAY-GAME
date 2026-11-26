@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ProfileSEO } from '@/components/SEO';
 import { QuickTournamentModal } from '@/components/tournament/QuickTournamentModal';
+import { safeExt } from '@/lib/proofs';
 
 type TabId = 'posts' | 'tournaments' | 'achievements';
 type PostItem = { id: string; title: string; content: string; tag: string; likes: number; comments: number; created_at: string };
@@ -342,8 +343,7 @@ export function Profile(): React.ReactElement {
   const uploadFile = async (file: File, suffix: string, field: 'avatar_url' | 'banner_url', setUploading: (v: boolean) => void) => {
     if (!user) return;
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = user.id + '/' + suffix + Date.now() + '.' + ext;
+    const path = `${user.id}/${suffix}${Date.now()}.${safeExt(file.name)}`;
     const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
     if (upErr) { toast.error('Upload failed: ' + upErr.message); setUploading(false); return; }
     const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);

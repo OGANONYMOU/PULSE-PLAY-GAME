@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { useAuth } from '@/contexts/AuthContext';
+import { uploadProof, safeExt, sha256Hex } from '@/lib/proofs';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type MatchStatus =
@@ -436,21 +437,22 @@ export function EvidenceUploadModal(p: {
   const upload = async () => {
     if (!file || !user) { toast.error('Select a file first.'); return; }
     setUploading(true);
-    const ext = file.name.split('.').pop() ?? 'bin';
-    const path = `evidence/${p.matchId}/${user.id}-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: false });
-    if (upErr) { toast.error('Upload failed: ' + upErr.message); setUploading(false); return; }
-
-    // Compute a simple client-side "hash" (pseudo — real SHA256 done server-side by a worker)
-    // We store the file size as a placeholder; real implementation uses a BFF worker
-    const sha256_placeholder = `client-${file.size}-${file.lastModified}`;
+    const path = `evidence/${p.matchId}/${user.id}-${Date.now()}.${safeExt(file.name, 'bin')}`;
+    try {
+      await uploadProof(path, file);            // private bucket only
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Upload failed');
+      setUploading(false);
+      return;
+    }
+    const sha256 = await sha256Hex(file);
 
     const { error: dbErr } = await supabase.from('evidence_objects').insert({
       match_id   : p.matchId,
       user_id    : user.id,
       kind,
       object_key : path,
-      sha256     : sha256_placeholder,
+      sha256,
     } as never);
 
     if (dbErr) {
@@ -512,7 +514,7 @@ export function EvidenceUploadModal(p: {
 
           <div className="p-3 rounded-xl bg-blue-500/8 border border-blue-500/15">
             <p className="text-[10px] text-blue-400/70">
-              ⚠ SHA-256 hashing is computed server-side after upload. The evidence record will be updated automatically once the worker processes the file.
+              A SHA-256 fingerprint of the file is computed in your browser and stored with the evidence record.
             </p>
           </div>
         </div>

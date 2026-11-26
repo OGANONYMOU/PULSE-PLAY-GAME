@@ -20,6 +20,7 @@ import { writeAuditLog } from '@/lib/auditLog';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { uploadProof, safeExt } from '@/lib/proofs';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -331,21 +332,13 @@ export function FixtureResultModal({
   // ── Upload evidence ───────────────────────────────────────────────────────
   const uploadEvidence = useCallback(async (fixtureId: string): Promise<string | null> => {
     if (!evidenceFile) return null;
-    const ext  = evidenceFile.name.split('.').pop() ?? 'jpg';
-    const path = `fixtures/${fixtureId}/${user!.id}-${Date.now()}.${ext}`;
-
-    // Try match-proofs bucket first, fall back to avatars
-    const { error: e1 } = await supabase.storage.from('match-proofs').upload(path, evidenceFile, { upsert: false });
-    if (!e1) {
-      const { data } = supabase.storage.from('match-proofs').getPublicUrl(path);
-      return data.publicUrl;
+    const path = `fixtures/${fixtureId}/${user!.id}-${Date.now()}.${safeExt(evidenceFile.name)}`;
+    try {
+      return await uploadProof(path, evidenceFile);   // private bucket only
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Evidence upload failed');
+      return null;
     }
-    const { error: e2 } = await supabase.storage.from('avatars').upload(`fixture-proofs/${path}`, evidenceFile, { upsert: false });
-    if (!e2) {
-      const { data } = supabase.storage.from('avatars').getPublicUrl(`fixture-proofs/${path}`);
-      return data.publicUrl;
-    }
-    return null;
   }, [evidenceFile, user]);
 
   // ── Submit result ─────────────────────────────────────────────────────────

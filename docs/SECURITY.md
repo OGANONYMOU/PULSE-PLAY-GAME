@@ -6,7 +6,7 @@ reachable by any visitor. Row Level Security (RLS), column privileges and functi
 grants are therefore the *only* security boundary. UI checks (`RequireAdmin`,
 `hasPermission`) are conveniences, not controls.
 
-## What `20261126000001_security_hardening.sql` enforces
+## What `20261126000001_security_hardening.sql` enforces (access control)
 | Area | Rule |
 |---|---|
 | `profiles` | Users edit only profile fields. `role`, ban/mute/suspend flags, counters, email are guarded by a trigger. Only a SUPER_ADMIN changes roles; moderators can't touch admins. |
@@ -20,10 +20,22 @@ grants are therefore the *only* security boundary. UI checks (`RequireAdmin`,
 | Functions | `REVOKE … FROM PUBLIC, anon, authenticated` on every public function, then an explicit allowlist. All `SECURITY DEFINER` functions get a pinned `search_path`. |
 | Realtime | `profiles` removed from the realtime publication. |
 
+## What `20261126000002_storage_and_economy_integrity.sql` enforces
+| Area | Rule |
+|---|---|
+| Storage uploads | `avatars`/`banners`/`clips` writes only into `<your uid>/…`. Previously any signed-in user could write anywhere in the bucket. |
+| Dispute evidence | `match-proofs` is private. Upload only as `<kind>/<ref>/<your uid>-…`; readable by the uploader, the match's players, the tournament host and staff (`can_view_proof`). The client no longer falls back to the public `avatars` bucket and stores `proof:<path>` references that are signed on demand. |
+| Community prizes | Non-staff tournaments cannot set a prize above `entry_fee × max_players`; creator and `current_players` can't be forged; entry fee / prize / currency freeze once anyone registers. |
+| Ledger guard | A `BEFORE INSERT` trigger clamps prize payouts to fees actually collected (sponsored staff tournaments exempt) and refunds to what the user paid. Defence in depth against payout-function bugs. |
+| Join bonus | No +10 PP for joining your own tournament; max 5 bonuses per 24h. |
+
+Residual risk: colluding alt accounts can still farm the capped join bonus; add email/phone
+verification or per-device limits if that appears in the data.
+
 ## Applying it
 1. **Back up** (Supabase → Database → Backups) or `supabase db dump`.
 2. Review the diff of grants: run the queries in `supabase/tests/audit.sql` before and after.
-3. `supabase db push` (or paste the file into the SQL editor). It is idempotent.
+3. `supabase db push` (or paste both migration files, in order, into the SQL editor). They are idempotent.
 4. Deploy the frontend **in the same release** — the old client reads `profiles.*`, calls
    `deduct_entry_fee` and `increment_clip_likes`, all of which are intentionally gone.
 5. Bootstrap the first SUPER_ADMIN in the SQL editor (it bypasses the guard):
@@ -42,6 +54,7 @@ the legitimate flows still work.
 ## Known follow-ups
 - Replace `supabase/legacy/` with a real baseline dumped from production.
 - The XP/level system (`xp_events`, `profiles.xp`, `profiles.level`) has no migration in the repo.
-- Storage bucket policies (`avatars`, `banners`, `clips`, `match-proofs`) need a dedicated review.
+- Existing dispute evidence already uploaded to the public `avatars` bucket (`fixture-proofs/`, `br-proofs/`, `match-proofs/`, `evidence/`) remains public; move or delete it after applying the migration.
+- The `clips` bucket is public by design (shareable content); unpublishing a clip does not revoke its direct URL.
 - Prize funding / payout: there is no server-side prize payout or Paystack integration.
 - Rate limiting and CAPTCHA belong in Supabase Auth settings, not in this repo.

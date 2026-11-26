@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { ShareModal } from './ShareModal';
 import { ReportModal } from './ReportModal';
 import { Link } from 'react-router-dom';
+import { getClipUrl } from '@/lib/clips/clipsService';
 
 export type Clip = {
   id: string;
@@ -38,11 +39,10 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
   const [muted, setMuted] = useState(true);
   const [loading, setLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const storageBase = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars`;
-
   const isVideo = objectKey.match(/\.(mp4|mov|webm|avi)$/i);
-  const thumbnailUrl = thumbnailKey ? `${storageBase}/${thumbnailKey}` : null;
-  const videoUrl = `${storageBase}/${objectKey}`;
+  // Same bucket the uploader writes to (see lib/clips/clipsService.ts).
+  const thumbnailUrl = thumbnailKey ? getClipUrl(thumbnailKey) : null;
+  const videoUrl = getClipUrl(objectKey);
 
   const toggle = () => {
     if (!videoRef.current || !isVideo) return;

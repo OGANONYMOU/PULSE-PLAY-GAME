@@ -2,16 +2,16 @@
 // schema (must succeed), applies the hardening migration twice, then proves every
 // exploit is blocked while legitimate flows keep working.   Run: npm run test:db
 import fs from 'node:fs';
-import { buildBaseline, MIGRATION } from './load.mjs';
-const MIG = MIGRATION;
+import { buildBaseline, MIGRATIONS } from './load.mjs';
 process.on('uncaughtException',e=>{console.log('FATAL:',e.message,e.detail||'');process.exit(2)});
 const {db}=await buildBaseline();
-const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-0000-00000000000b',mod:'00000000-0000-0000-0000-0000000000a1',adm:'00000000-0000-0000-0000-0000000000a2',sup:'00000000-0000-0000-0000-0000000000a3'};
+const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-0000-00000000000b',mod:'00000000-0000-0000-0000-0000000000a1',adm:'00000000-0000-0000-0000-0000000000a2',sup:'00000000-0000-0000-0000-0000000000a3',eve:'00000000-0000-0000-0000-0000000000e1'};
 const T='10000000-0000-0000-0000-000000000001', TFREE='10000000-0000-0000-0000-000000000002', TFULL='10000000-0000-0000-0000-000000000003';
 // fixtures the legacy files fail to create
 await db.exec(`create table if not exists public.gamercred_events(id uuid primary key default gen_random_uuid(), user_id uuid, event_type text, points int, meta jsonb, created_at timestamptz default now());
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
  alter table public.profiles add column if not exists ban_reason text;
+ create policy "fixture: users create own tournaments" on public.tournaments for insert to authenticated with check (created_by = auth.uid());
  create table if not exists public.global_permissions(id uuid primary key default gen_random_uuid(), user_id uuid, permission text, scope_type text default 'global', scope_id uuid, is_active boolean default true);
  create policy "Users can update own participation" on public.tournament_participants for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
  alter table public.profiles add column if not exists gamercred_score int not null default 0;
@@ -20,7 +20,7 @@ async function seed(){
   for(const [n,id] of Object.entries(U)){
     await db.query("insert into auth.users(id,email) values($1,$2) on conflict do nothing",[id,n+'@x.test']);
     await db.query("insert into public.profiles(id,username,email,phone,first_name,role) values($1,$2,$3,'0800','F',$4) on conflict (id) do update set role=excluded.role, username=excluded.username, email=excluded.email, phone='0800', first_name='F'",
-      [id,n,n+'@x.test',{alice:'USER',bob:'USER',mod:'MODERATOR',adm:'ADMIN',sup:'SUPER_ADMIN'}[n]]);
+      [id,n,n+'@x.test',{alice:'USER',bob:'USER',mod:'MODERATOR',adm:'ADMIN',sup:'SUPER_ADMIN',eve:'USER'}[n]]);
   }
   await db.query("delete from public.pulsepoints_ledger"); await db.query("delete from public.tournament_participants");
   await db.query("insert into public.pulsepoints_ledger(user_id,delta,reason,balance_after) values($1,500,'seed',500)",[U.alice]);
@@ -86,9 +86,8 @@ async function exploits(label){
 const before=await exploits('BEFORE migration');
 
 // ---- apply migration twice (idempotency)
-const sql=fs.readFileSync(MIG,'utf8');
-await db.exec(sql); console.log('\nmigration applied (1st)');
-await db.exec(sql); console.log('migration applied (2nd, idempotency)');
+for (const m of MIGRATIONS) { const sql=fs.readFileSync(m,'utf8'); await db.exec(sql); await db.exec(sql); }
+console.log('\nmigrations applied twice each (idempotency)');
 await seed();
 const after=await exploits('AFTER migration');
 for(const [n,v] of after) check('blocked: '+n, v===false);
@@ -202,6 +201,80 @@ check('staff cannot set a winner who is not a player', !r.ok && /must be one of/
 r=await tryq(U.adm,"select public.advance_match_winner($1,$2)",[M,U.bob]);
 check('admin can set a valid winner', r.ok, r.err);
 check('  winner persisted', (await sup("select winner_id w from public.matches where id=$1",[M]))[0].w===U.bob);
+
+
+// ════════ Migration 2: economy integrity ════════
+const tins = (uid, id, fee, max, prize, extra='') => tryq(uid,
+  `insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,current_players,entry_fee,prize_amount,created_by${extra?',':''}${extra.split('=')[0]}) values ($1,'T',now()+interval '1 day','0','2h','upcoming',$2,${extra?'99':'0'},$3,$4,$5${extra?','+extra.split('=')[1]:''})`,
+  [id,max,fee,prize,uid===null?null:(extra.startsWith('x')?U.bob:uid)]);
+const TC1='40000000-0000-0000-0000-000000000001', TC2='40000000-0000-0000-0000-000000000002', TS1='40000000-0000-0000-0000-000000000003', TC3='40000000-0000-0000-0000-000000000004';
+await sup("delete from public.tournaments where id in ($1,$2,$3,$4)",[TC1,TC2,TS1,TC3]);
+r=await tryq(U.alice,"insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,entry_fee,prize_amount,created_by) values($1,'Scam',now()+interval '1 day','0','2h','upcoming',8,0,1000000,$2)",[TC1,U.alice]);
+check('user cannot create a tournament whose prize exceeds the entry fees it collects', !r.ok && /cannot exceed total entry fees/.test(r.err), JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,current_players,entry_fee,prize_amount,created_by) values($1,'Fair',now()+interval '1 day','0','2h','upcoming',8,99,100,800,$2)",[TC2,U.bob]);
+check('fee-funded tournament (prize = fees × slots) is allowed', r.ok, r.err);
+const row=(await sup("select created_by,current_players from public.tournaments where id=$1",[TC2]))[0] ?? {};
+check('  creator is forced to the caller (cannot forge created_by)', row.created_by===U.alice, JSON.stringify(row));
+check('  current_players is forced to 0 (cannot be seeded)', row.current_players===0, JSON.stringify(row));
+r=await tryq(U.adm,"insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,entry_fee,prize_amount,created_by) values($1,'Sponsored',now()+interval '1 day','0','2h','upcoming',8,0,5000,$2)",[TS1,U.adm]);
+check('staff can create a platform-sponsored tournament above collected fees', r.ok, r.err);
+r=await tryq(U.alice,"update public.tournaments set entry_fee=150, prize_amount=1200 where id=$1",[TC2]);
+check('creator can still edit economics before anyone registers', r.ok && r.n===1, r.err);
+await sup("update public.tournaments set current_players=1 where id=$1",[TC2]);
+r=await tryq(U.alice,"update public.tournaments set entry_fee=200 where id=$1",[TC2]);
+check('entry fee is locked once players have registered', !r.ok && /locked/.test(r.err), JSON.stringify(r));
+r=await tryq(U.alice,"update public.tournaments set current_players=0 where id=$1",[TC2]);
+check('creator cannot rewrite current_players', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"update public.tournaments set created_by=$2 where id=$1",[TC2,U.bob]);
+check('creator cannot hand the tournament to someone else', !r.ok, JSON.stringify(r));
+
+// ledger clamps (inserted as the server/owner role, like the payout functions do)
+await sup("delete from public.pulsepoints_ledger where ref_id in ($1,$2)",[TC2,TS1]);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,-100,'fee','tournament_entry',$3,0),($2,-100,'fee','tournament_entry',$3,0)",[U.alice,U.bob,TC2]);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,100000,'win','tournament_win',$2,0)",[U.bob,TC2]);
+check('prize payout is clamped to fees actually collected (200, not 100000)', (await sup("select delta d from public.pulsepoints_ledger where ref_type='tournament_win' and ref_id=$1",[TC2]))[0].d===200);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,999,'win2','tournament_win',$2,0)",[U.alice,TC2]);
+check('  a second payout from an exhausted pool is clamped to 0', (await sup("select delta d from public.pulsepoints_ledger where reason='win2'"))[0].d===0);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,100000,'sponsored','tournament_win',$2,0)",[U.bob,TS1]);
+check('sponsored (staff-created) prizes are not clamped', (await sup("select delta d from public.pulsepoints_ledger where reason='sponsored'"))[0].d===100000);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,-100,'fee','tournament_entry',$2,0)",[U.eve,TC3]);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,5000,'refund1','tournament_refund',$2,0)",[U.eve,TC3]);
+check('refund is clamped to what the user paid (100)', (await sup("select delta d from public.pulsepoints_ledger where reason='refund1'"))[0].d===100);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,ref_type,ref_id,balance_after) values ($1,100,'refund2','tournament_refund',$2,0)",[U.eve,TC3]);
+check('  a second refund of the same fee is clamped to 0', (await sup("select delta d from public.pulsepoints_ledger where reason='refund2'"))[0].d===0);
+
+// join bonus farming
+await sup("delete from public.pulsepoints_ledger where ref_type='tournament_join'");
+await sup("delete from public.tournament_participants where user_id=$1",[U.eve]);
+await sup("update public.tournaments set created_by=$2 where id=$1",[TC2,U.eve]);
+await sup("insert into public.tournament_participants(tournament_id,user_id,status) values ($1,$2,'joined')",[TC2,U.eve]);
+check('no join bonus for joining your own tournament', (await sup("select count(*)::int c from public.pulsepoints_ledger where user_id=$1 and ref_type='tournament_join'",[U.eve]))[0].c===0);
+for(let i=0;i<8;i++){ const id=`50000000-0000-0000-0000-00000000000${i}`; await sup("insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,created_by) values($1,'F',now(),'0','2h','upcoming',8,$2) on conflict do nothing",[id,U.sup]); await sup("insert into public.tournament_participants(tournament_id,user_id,status) values ($1,$2,'joined') on conflict do nothing",[id,U.eve]); }
+check('join bonus is capped at 5 per 24h', (await sup("select count(*)::int c from public.pulsepoints_ledger where user_id=$1 and ref_type='tournament_join'",[U.eve]))[0].c===5);
+
+// ════════ Migration 2: storage ════════
+await sup("insert into storage.buckets(id,name,public) values ('avatars','avatars',true),('match-proofs','match-proofs',false),('clips','clips',true) on conflict do nothing");
+await sup("delete from storage.objects");
+const put=(uid,bucket,name)=>tryq(uid,"insert into storage.objects(bucket_id,name,owner) values($1,$2,$3)",[bucket,name,uid]);
+r=await put(U.alice,'avatars',`${U.alice}/avatar1.png`); check('user can upload an avatar into their own folder', r.ok, r.err);
+r=await put(U.alice,'avatars',`${U.bob}/avatar1.png`);   check("user cannot upload into another user's avatar folder", !r.ok, JSON.stringify(r));
+r=await put(U.alice,'avatars','evidence/x/anything.png'); check('avatars bucket is not a free dumping ground (no non-uid folder)', !r.ok, JSON.stringify(r));
+r=await put(U.alice,'clips',`${U.bob}/c.mp4`);            check("user cannot upload a clip under another user's folder", !r.ok, JSON.stringify(r));
+r=await put(U.alice,'clips',`${U.alice}/c.mp4`);          check('user can upload a clip to their own folder', r.ok, r.err);
+r=await put(U.alice,'match-proofs',`proofs/${M}/${U.alice}-1.png`); check('player can upload match proof named with their uid', r.ok, r.err);
+r=await put(U.alice,'match-proofs',`proofs/${M}/${U.bob}-1.png`);   check("cannot upload proof impersonating another uid", !r.ok, JSON.stringify(r));
+r=await put(U.alice,'match-proofs',`random/${M}/${U.alice}-1.png`); check('proof folder must be a known kind', !r.ok, JSON.stringify(r));
+const sel=(uid,name)=>tryq(uid,"select count(*)::int c from storage.objects where bucket_id='match-proofs' and name=$1",[name]);
+const P=`proofs/${M}/${U.alice}-1.png`;
+check('uploader can read their proof', (await sel(U.alice,P)).rows?.[0]?.c===1);
+check('opponent in the match can read the proof', (await sel(U.bob,P)).rows?.[0]?.c===1);
+check('staff can read the proof', (await sel(U.mod,P)).rows?.[0]?.c===1);
+check('an unrelated signed-in user CANNOT read the proof', (await sel(U.eve,P)).rows?.[0]?.c===0);
+check('anonymous visitors CANNOT read the proof', (await sel(null,P)).rows?.[0]?.c===0);
+r=await tryq(U.eve,"delete from storage.objects where name=$1",[P]);
+check("unrelated user cannot delete someone else's proof", r.ok && r.n===0, JSON.stringify(r));
+r=await tryq(U.alice,"delete from storage.objects where name=$1",[P]);
+check('uploader can delete their own proof', r.ok && r.n===1, JSON.stringify(r));
 
 // default privileges: no function executable by anon except allowlist
 const leak=await sup(`select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f'

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Upload, Crosshair, Target, Loader2, CheckCircle, ChevronDown } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { uploadProof, safeExt } from '@/lib/proofs';
 
 export interface BRScoringConfig {
   kill_points: number;
@@ -91,16 +92,8 @@ export function BRGameResultModal({
 
     try {
       if (proofFile) {
-        const path = `br-proofs/${tournamentId}/${myUserId}-s${session}g${gameNum}-${Date.now()}.${proofFile.name.split('.').pop()}`;
-        const { error: upErr } = await supabase.storage.from('match-proofs').upload(path, proofFile, { upsert: false });
-        if (!upErr) {
-          const { data: urlData } = supabase.storage.from('match-proofs').getPublicUrl(path);
-          proofUrl = urlData?.publicUrl ?? null;
-        } else {
-          // Fallback bucket
-          await supabase.storage.from('avatars').upload(`br-proofs/${path}`, proofFile, { upsert: false });
-          proofUrl = null;
-        }
+        const path = `br-proofs/${tournamentId}/${myUserId}-s${session}g${gameNum}-${Date.now()}.${safeExt(proofFile.name)}`;
+        proofUrl = await uploadProof(path, proofFile);   // private bucket only
       }
 
       const { data, error } = await (supabase as any).rpc('submit_br_game_result', {

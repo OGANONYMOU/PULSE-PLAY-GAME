@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const supabaseDir = path.resolve(here, '..');
-export const MIGRATION = path.join(supabaseDir, 'migrations', '20261126000001_security_hardening.sql');
+export const MIGRATIONS = [
+  '20261126000001_security_hardening.sql',
+  '20261126000002_storage_and_economy_integrity.sql',
+].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [
   'schema.sql', 'supabase_migration.sql', 'supabase_trust_migration.sql',
@@ -25,7 +28,7 @@ const LEGACY_ORDER = [
 /** Every migration that predates the hardening migration. */
 const priorMigrations = () =>
   fs.readdirSync(path.join(supabaseDir, 'migrations')).sort()
-    .filter((f) => f < '20261126000001')
+    .filter((f) => f < '20261126')
     .map((f) => path.join(supabaseDir, 'migrations', f));
 
 export async function buildBaseline({ verbose = false } = {}) {
