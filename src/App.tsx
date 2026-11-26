@@ -28,6 +28,8 @@ const Clubs        = lazy(() => import('@/pages/Clubs').then(m => ({ default: m.
 const About        = lazy(() => import('@/pages/About').then(m => ({ default: m.About })));
 const SignIn       = lazy(() => import('@/pages/SignIn').then(m => ({ default: m.SignIn })));
 const Register     = lazy(() => import('@/pages/Register').then(m => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('@/pages/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
+const ResetPassword  = lazy(() => import('@/pages/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const AuthCallback = lazy(() => import('@/pages/AuthCallback').then(m => ({ default: m.AuthCallback })));
 const Profile      = lazy(() => import('@/pages/Profile').then(m => ({ default: m.Profile })));
 const Wallet       = lazy(() => import('@/pages/Wallet').then(m => ({ default: m.Wallet })));
@@ -155,6 +157,19 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   }
 }
 
+// ── Auth route guard ──────────────────────────────────────────────────────────
+// Redirects signed-out visitors to /signin and returns them here afterwards.
+function RequireAuth({ children }: { children: React.ReactNode }): React.ReactElement {
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+  if (isLoading) return <AppLoader />;
+  if (!isAuthenticated) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/signin?next=${next}`} replace />;
+  }
+  return <>{children}</>;
+}
+
 // ── Admin route guard ─────────────────────────────────────────────────────────
 function RequireAdmin({ children }: { children: React.ReactNode }): React.ReactElement {
   const { isAdmin, isLoading } = useAuth();
@@ -183,19 +198,21 @@ function AppContent(): React.ReactElement {
               <Route path="/games"             element={<Games />} />
               <Route path="/games/:id"         element={<GameDetail />} />
               <Route path="/tournaments"         element={<Tournaments />} />
-              <Route path="/tournaments/create"  element={<TournamentCreate />} />
+              <Route path="/tournaments/create"  element={<RequireAuth><TournamentCreate /></RequireAuth>} />
               <Route path="/tournaments/:id"     element={<TournamentDetailPage />} />
               <Route path="/community"         element={<Community />} />
               <Route path="/clips"             element={<Clips />} />
-              <Route path="/clips/upload"      element={<ClipUpload />} />
+              <Route path="/clips/upload"      element={<RequireAuth><ClipUpload /></RequireAuth>} />
               <Route path="/clubs"             element={<Clubs />} />
               <Route path="/about"             element={<About />} />
               <Route path="/signin"            element={<SignIn />} />
               <Route path="/register"          element={<Register />} />
               <Route path="/auth/callback"     element={<AuthCallback />} />
-              <Route path="/profile"           element={<Profile />} />
+              <Route path="/forgot-password"   element={<ForgotPassword />} />
+              <Route path="/reset-password"    element={<ResetPassword />} />
+              <Route path="/profile"           element={<RequireAuth><Profile /></RequireAuth>} />
               <Route path="/profile/:username" element={<Profile />} />
-              <Route path="/wallet"            element={<Wallet />} />
+              <Route path="/wallet"            element={<RequireAuth><Wallet /></RequireAuth>} />
               <Route path="/rivalry/:playerA/:playerB" element={<RivalryPage />} />
               <Route path="/organizers"            element={<AdminOrganizers />} />
               <Route path="/terms"                 element={<Terms />} />

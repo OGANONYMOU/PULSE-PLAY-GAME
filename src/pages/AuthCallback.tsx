@@ -43,15 +43,18 @@ export function AuthCallback(): React.ReactElement {
           return;
         }
 
-        // ── PKCE flow: exchange the code for a session ───────────────────────
-        const code = params.get('code');
-        if (code) {
-          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        // ── PKCE flow ────────────────────────────────────────────────────────
+        // The Supabase client was created with detectSessionInUrl:true, so it already
+        // exchanges ?code= for a session during initialisation. Exchanging it a second
+        // time here consumes the one-time code verifier twice and fails intermittently,
+        // so we only wait for the client's own exchange (getSession awaits it).
+        if (params.get('code')) {
+          const { data, error } = await supabase.auth.getSession();
           if (cancelled) return;
           if (error) { setErrorMsg(error.message); setStatus('error'); return; }
           if (data.session) {
             setStatus('success');
-            setTimeout(() => { if (!cancelled) navigate('/', { replace: true }); }, 1000);
+            setTimeout(() => { if (!cancelled) navigate('/', { replace: true }); }, 800);
             return;
           }
         }

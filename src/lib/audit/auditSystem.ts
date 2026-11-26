@@ -6,6 +6,7 @@
 import { supabase } from '@/lib/supabase';
 import { checkServerPermission } from '@/lib/security/permissions';
 import type { AdminPermission, PermissionScope } from '@/types/admin';
+import { orContains } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -326,7 +327,7 @@ export async function queryAuditLogs(
       }
     }
     if (filter.search) {
-      query = query.or(`action.ilike.%${filter.search}%,target_name.ilike.%${filter.search}%`);
+      query = query.or(orContains(['action', 'target_name'], filter.search));
     }
 
     // Pagination

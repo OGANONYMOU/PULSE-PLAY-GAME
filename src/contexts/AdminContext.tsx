@@ -21,6 +21,7 @@ import type {
   ReportTarget,
 } from '@/types/admin';
 import type { Profile } from './AuthContext';
+import { containsPattern, orContains } from '@/lib/postgrestSearch';
 
 // ── Context State ─────────────────────────────────────────────────────────────
 
@@ -359,7 +360,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: users } = await supabase
           .from('admin_profiles')
           .select('id, username, email, avatar_url, role, gamer_cred, status, created_at')
-          .or(`username.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
+          .or(orContains(['username', 'email'], searchTerm))
           .limit(limit);
 
         if (users) {
@@ -384,7 +385,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: tournaments } = await supabase
           .from('tournaments')
           .select('id, name, status, game_type, entry_fee, prize_pool, date, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (tournaments) {
@@ -410,7 +411,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: posts } = await supabase
           .from('posts')
           .select('id, title, content, tag, likes, comments, created_at, user_id')
-          .or(`title.ilike.%${searchTerm}%,content.ilike.%${searchTerm}%`)
+          .or(orContains(['title', 'content'], searchTerm))
           .limit(limit);
 
         if (posts) {
@@ -436,7 +437,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: games } = await supabase
           .from('games')
           .select('id, name, category, player_count, tournament_count, status, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (games) {
@@ -462,7 +463,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: reports } = await supabase
           .from('content_reports')
           .select('id, reason, content_type, status, created_at')
-          .or(`reason.ilike.%${searchTerm}%,content_type.ilike.%${searchTerm}%`)
+          .or(orContains(['reason', 'content_type'], searchTerm))
           .limit(limit);
 
         if (reports) {
@@ -486,7 +487,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: clubs } = await supabase
           .from('clubs')
           .select('id, name, tag, member_count, wins, losses, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (clubs) {
@@ -512,7 +513,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: clubs } = await supabase
           .from('clubs')
           .select('id, name, description, member_count, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (clubs) {

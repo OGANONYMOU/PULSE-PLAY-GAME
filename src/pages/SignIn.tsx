@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Gamepad2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { AuthSEO } from '@/components/SEO';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 export function SignIn(): React.ReactElement {
   const { signIn, signInWithOAuth, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeRedirect(params.get('next'));
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw]     = useState(false);
@@ -19,9 +22,9 @@ export function SignIn(): React.ReactElement {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(next, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, next]);
 
   const handleSubmit = async () => {
     setError('');
@@ -37,7 +40,7 @@ export function SignIn(): React.ReactElement {
       return;
     }
     toast.success('Welcome back!');
-    navigate('/');
+    navigate(next, { replace: true });
   };
 
   return (
@@ -112,6 +115,10 @@ export function SignIn(): React.ReactElement {
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+          </div>
+
+          <div className="text-right -mt-2">
+            <Link to="/forgot-password" className="text-xs text-cyan-400 hover:text-cyan-300">Forgot password?</Link>
           </div>
 
           <Button onClick={handleSubmit} disabled={loading}

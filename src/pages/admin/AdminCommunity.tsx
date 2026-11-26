@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { writeAudit } from '@/lib/audit';
+import { containsPattern } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -539,7 +540,7 @@ export function AdminCommunity(): React.JSX.Element {
         postsQuery = postsQuery.not('post_reports', 'is', null);
       }
       if (filters.search) {
-        postsQuery = postsQuery.ilike('content', `%${filters.search}%`);
+        postsQuery = postsQuery.ilike('content', containsPattern(filters.search));
       }
 
       // Pagination: Get count first for total pages

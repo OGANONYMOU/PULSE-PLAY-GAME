@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import { supabase } from '@/lib/supabase';
+import { orContains } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -504,7 +505,7 @@ export async function queryCases(
       query = query.lt('due_at', new Date().toISOString()).not('status', 'in', ['resolved', 'dismissed']);
     }
     if (filter.search) {
-      query = query.or(`case_number.ilike.%${filter.search}%,subject_author_username.ilike.%${filter.search}%`);
+      query = query.or(orContains(['case_number', 'subject_author_username'], filter.search));
     }
 
     const from = (page - 1) * limit;

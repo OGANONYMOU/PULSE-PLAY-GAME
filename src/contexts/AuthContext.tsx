@@ -40,6 +40,8 @@ interface AuthContextType {
   }) => Promise<{ error: Error | null }>;
   signInWithOAuth: (provider: 'google' | 'twitter' | 'discord' | 'facebook') => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (password: string) => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
   updateProfile: (data: EditableProfileFields) => Promise<{ error: Error | null }>;
   isBanned: boolean;
@@ -199,6 +201,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: error as Error | null };
   };
 
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/reset-password',
+    });
+    return { error: error as Error | null };
+  };
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    return { error: error as Error | null };
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -219,6 +233,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUp,
       signInWithOAuth,
       signOut: handleSignOut,
+      resetPassword,
+      updatePassword,
       refreshProfile,
       updateProfile,
     }}>
