@@ -172,51 +172,25 @@ function QuickActionsPanel() {
   const navigate = useNavigate();
 
   const actions = [
-    { id: 'ban', label: 'Ban User', icon: Ban, color: 'red', permission: 'users.ban' },
-    { id: 'tournament', label: 'New Tournament', icon: Trophy, color: 'cyan', permission: 'tournaments.create' },
-    { id: 'moderate', label: 'Review Reports', icon: ShieldAlert, color: 'yellow', permission: 'moderation.view' },
-    { id: 'game', label: 'Add Game', icon: Gamepad2, color: 'purple', permission: 'games.create' },
+    { id: 'ban', label: 'Ban or mute a user', icon: Ban, to: '/admin/users', permission: 'users.ban' },
+    { id: 'tournament', label: 'Manage tournaments', icon: Trophy, to: '/admin/tournaments', permission: 'tournaments.create' },
+    { id: 'moderate', label: 'Review reports', icon: ShieldAlert, to: '/admin/moderation', permission: 'moderation.view' },
+    { id: 'game', label: 'Add a game', icon: Gamepad2, to: '/admin/games', permission: 'games.create' },
   ].filter(a => !a.permission || hasPermission(a.permission as import('@/types/admin').AdminPermission));
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {actions.map((action, index) => (
-        <motion.button
+    <div className="divide-y divide-border rounded-xl border">
+      {actions.map((action) => (
+        <button
           key={action.id}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: index * 0.05 }}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => {
-            if (action.id === 'tournament') {
-              navigate('/admin/tournaments/create');
-            } else if (action.id === 'moderate') {
-              navigate('/admin/moderation');
-            } else if (action.id === 'game') {
-              navigate('/admin/games');
-            }
-          }}
-          className={cn(
-            "p-4 rounded-xl border bg-card text-left transition-all",
-            action.color === 'red' && "border-red-500/20 hover:border-red-500/40 hover:bg-red-500/5",
-            action.color === 'cyan' && "border-cyan-500/20 hover:border-cyan-500/40 hover:bg-cyan-500/5",
-            action.color === 'yellow' && "border-yellow-500/20 hover:border-yellow-500/40 hover:bg-yellow-500/5",
-            action.color === 'purple' && "border-purple-500/20 hover:border-purple-500/40 hover:bg-purple-500/5",
-          )}
+          type="button"
+          onClick={() => navigate(action.to)}
+          className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-accent first:rounded-t-xl last:rounded-b-xl"
         >
-          <div className={cn(
-            "w-10 h-10 rounded-lg flex items-center justify-center mb-3",
-            action.color === 'red' && "bg-red-500/10 text-red-400",
-            action.color === 'cyan' && "bg-cyan-500/10 text-cyan-400",
-            action.color === 'yellow' && "bg-yellow-500/10 text-yellow-400",
-            action.color === 'purple' && "bg-purple-500/10 text-purple-400",
-          )}>
-            <action.icon className="w-5 h-5" />
-          </div>
-          <p className="text-sm font-medium text-foreground/85">{action.label}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Quick action</p>
-        </motion.button>
+          <action.icon className="size-4 text-muted-foreground" />
+          <span className="flex-1">{action.label}</span>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </button>
       ))}
     </div>
   );
@@ -258,7 +232,7 @@ function SystemHealthMonitor() {
           <div className={cn('w-2 h-2 rounded-full', tone === 'green' ? 'bg-green-500' : tone === 'yellow' ? 'bg-yellow-500' : 'bg-red-500')} />
           <span className="text-sm text-foreground/85">{label}</span>
         </div>
-        <button onClick={check} className="text-[11px] text-cyan-400 hover:text-cyan-300">Re-check</button>
+        <button onClick={check} className="text-xs text-primary hover:underline">Re-check</button>
       </div>
       <p className="text-[11px] text-muted-foreground">Checked {state.checkedAt.toLocaleTimeString()}. Uptime and error-rate monitoring need an external service (see docs/SECURITY.md).</p>
     </div>

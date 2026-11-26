@@ -24,6 +24,7 @@
     --border: 240 4% 20%;
     --input: 240 4% 18%;
     --ring: 211 100% 55%;
+    --primary-text: 211 100% 66%;       /* brand-coloured TEXT on dark surfaces (AA); --primary is for fills */
     --radius: 0.625rem;
     --success: 142 62% 50%;
     --warning: 38 100% 58%;
@@ -62,6 +63,7 @@
     --border: 240 6% 86%;
     --input: 240 6% 90%;
     --ring: 211 100% 45%;
+    --primary-text: 211 100% 40%;
     --success: 142 70% 32%;
     --warning: 32 95% 38%;
   }
@@ -145,6 +147,9 @@
 
   .animate-gradient { animation: none; }
 }
+
+/* Brand text role: lighter than the fill colour so small text keeps >=4.5:1 contrast */
+.text-primary, .hover\:text-primary:hover, .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
 
 /* ── Custom Scrollbar ────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

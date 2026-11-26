@@ -611,7 +611,7 @@ export function Tournaments(): React.ReactElement {
       <motion.section className="max-w-7xl mx-auto px-4 sm:px-6 mb-20 content-section">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h2 className="font-orbitron font-bold text-2xl sm:text-3xl">All <span className="text-primary">Tournaments</span></h2>
+            <h2 className="font-orbitron font-bold text-2xl sm:text-3xl">All Tournaments</h2>
             <p className="text-muted-foreground text-sm mt-1">Find your next challenge</p>
           </div>
           <Link to="/tournaments/create">
