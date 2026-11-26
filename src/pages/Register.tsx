@@ -125,7 +125,7 @@ export function Register(): React.ReactElement {
             <Gamepad2 className="w-7 h-7 text-white" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
-            Join <span className="text-primary">PulsePlay</span>
+            Join PulsePlay
           </h1>
           <p className="text-muted-foreground text-sm">Create your free gaming account</p>
         </div>

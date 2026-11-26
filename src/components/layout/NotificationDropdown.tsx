@@ -68,7 +68,7 @@ export function NotificationBell() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -4 }} transition={{ duration: 0.15 }}
-              className="absolute right-0 top-11 z-50 w-80 bg-[#0c0c1a]/98 border border-border rounded-2xl shadow-2xl shadow-black/60 overflow-hidden backdrop-blur-2xl">
+              className="absolute right-0 top-11 z-50 w-80 bg-card border border-border rounded-2xl shadow-2xl shadow-black/60 overflow-hidden backdrop-blur-2xl">
               <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                 <span className="font-orbitron font-bold text-xs text-white">Notifications</span>
                 <div className="flex items-center gap-2">

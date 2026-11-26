@@ -200,7 +200,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
             {clip.games && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.08] text-white/50 font-semibold">{clip.games.icon} {clip.games.name}</span>}
             {clip.tournaments && (
               <Link to="/tournaments" className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/20 text-purple-400 font-semibold hover:bg-purple-500/25 transition-all">
-                🏆 {clip.tournaments.name}
+                {clip.tournaments.name}
               </Link>
             )}
             {fmt(clip.duration_secs) && <span className="ml-auto text-[10px] font-mono text-white/60">{fmt(clip.duration_secs)}</span>}
@@ -229,7 +229,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
               <AnimatePresence>
                 {menuOpen && (
                   <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 top-8 z-20 w-36 bg-[#0d0d1e] border border-border rounded-xl shadow-2xl overflow-hidden">
+                    className="absolute right-0 top-8 z-20 w-36 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
                     <button onClick={() => { setShowReport(true); setMenuOpen(false); }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-white/60 hover:bg-white/5 hover:text-white transition-all">
                       <Flag className="w-3.5 h-3.5" />Report

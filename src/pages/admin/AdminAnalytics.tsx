@@ -41,7 +41,6 @@ function Kpi(p: {
       initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: p.delay }}
       className={'relative p-5 rounded-2xl border overflow-hidden ' + p.border}
     >
-      <div className={'absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl opacity-15 ' + p.glow} />
       <div className="relative">
         <div className={'w-9 h-9 rounded-xl flex items-center justify-center mb-3 ' + p.glow + '/20'}>
           <p.Icon className={'w-4.5 h-4.5 ' + p.color} />

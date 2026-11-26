@@ -38,7 +38,6 @@ const footerLinks = [
 export function Footer() {
   return (
     <footer className="relative mt-16 sm:mt-20 border-t border-border/50">
-      <div className="absolute inset-0 bg-foreground/[0.03] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative">
         {/* Main grid */}

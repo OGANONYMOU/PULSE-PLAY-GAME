@@ -919,10 +919,10 @@ export function GameDetail(): React.ReactElement {
                 {/* Quick-stat grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
-                    { label: 'Live Now',   val: liveTournaments.length > 0 ? `${liveTournaments.length} Live` : '—', color: 'text-green-400',  from: 'from-green-500/8' },
-                    { label: 'Upcoming',   val: upcomingTournaments.length || '—',                                   color: 'text-cyan-400',   from: 'from-cyan-500/8'  },
-                    { label: 'Clans',      val: clubs.length || '—',                                                  color: 'text-purple-400', from: 'from-purple-500/8'},
-                    { label: 'Community',  val: fmt(game.player_count || 0),                                          color: 'text-yellow-400', from: 'from-yellow-500/8'},
+                    { label: 'Live Now',   val: liveTournaments.length > 0 ? `${liveTournaments.length} Live` : '—', color: 'text-green-400',  from: 'from-foreground/[0.04]' },
+                    { label: 'Upcoming',   val: upcomingTournaments.length || '—',                                   color: 'text-foreground', from: 'from-foreground/[0.04]' },
+                    { label: 'Clans',      val: clubs.length || '—',                                                  color: 'text-foreground', from: 'from-foreground/[0.04]' },
+                    { label: 'Community',  val: fmt(game.player_count || 0),                                          color: 'text-foreground', from: 'from-foreground/[0.04]' },
                   ].map(s => (
                     <div key={s.label} className={cn('rounded-2xl bg-gradient-to-br to-transparent border border-border p-4', s.from)}>
                       <div className={cn('font-orbitron text-2xl font-black mb-0.5', s.color)}>{s.val}</div>

@@ -76,7 +76,6 @@ function FeaturedBanner(p: { game: Game; stats: PlatformStats | null }): React.R
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
       className="max-w-7xl mx-auto mb-12">
       <div className="gaming-card p-5 sm:p-8 md:p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 via-transparent to-cyan-500/10" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div>
             <Badge className="mb-4 bg-yellow-600">
@@ -220,7 +219,7 @@ export function Games(): React.ReactElement {
       <GamesSEO />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto text-center mb-10">
         <h1 className="font-orbitron text-4xl md:text-5xl font-bold mb-4">
-          Trending <span className="text-primary">Mobile Games</span>
+          Trending Mobile Games
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
           Stay updated on the hottest mobile games, tips, and tournaments

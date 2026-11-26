@@ -461,7 +461,7 @@ function Sidebar({
               </div>
               <div>
                 <h1 className="text-sm font-bold text-white tracking-tight">
-                  PULSE<span className="text-cyan-400">ADMIN</span>
+                  PULSEADMIN
                 </h1>
                 <p className="text-[10px] text-muted-foreground">Operations Console</p>
               </div>

@@ -25,13 +25,12 @@ export function Clips(): React.ReactElement {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto mb-10">
         <div className="gaming-card p-6 sm:p-10 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-foreground/[0.04]" />
           <div className="relative z-10">
             <Badge className="mb-4 bg-yellow-600 text-white">
               <Flame className="w-3 h-3 mr-1" />Weekly Competition
             </Badge>
             <h1 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-              Clip of the <span className="text-primary">Week</span>
+              Clip of the Week
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
               Vote for the best gaming clips from our community. Winners get featured and earn exclusive badges!

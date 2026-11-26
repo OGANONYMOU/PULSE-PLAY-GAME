@@ -76,22 +76,18 @@ const trustFeatures = [
   'Automated prize distribution',
 ];
 
-// 3D Floating Card Component
-const FloatingCard = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, rotateX: 10 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -8, rotateX: 5, transition: { duration: 0.3 } }}
-      className={`${className}`}
-      style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
-    >
-      {children}
-    </motion.div>
-  );
-};
+// Fade-up on scroll (no 3D tilt)
+const FloatingCard = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 16 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.5, delay, ease: [0.2, 0.8, 0.2, 1] }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -160,7 +156,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-purple-500/20 mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-border mb-6">
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 <span className="text-xs font-medium text-purple-300 tracking-wide uppercase">
                   Nigeria's Premier Mobile Gaming Ecosystem
@@ -176,7 +172,7 @@ export default function Home() {
               className="font-orbitron text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-5 leading-[1.05] tracking-tight"
             >
               <span className="block">Compete at</span>
-              <span className="block bg-primary bg-clip-text text-transparent">
+              <span className="block text-foreground">
                 Your Peak
               </span>
             </motion.h1>
@@ -188,7 +184,7 @@ export default function Home() {
               transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-xl mx-auto leading-relaxed"
             >
-              The complete platform for mobile gamers. 
+              The complete platform for mobile gamers.{' '}
               <span className="text-foreground">Tournaments. Community. Identity.</span>
             </motion.p>
 
@@ -280,34 +276,6 @@ export default function Home() {
             </motion.div>
           </div>
         </motion.div>
-
-        {/* Floating 3D Elements - Minimal, premium depth */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <motion.div
-            animate={{ 
-              y: [0, -12, 0], 
-              rotateY: [0, 3, 0],
-            }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 right-[15%] w-20 h-20 rounded-2xl bg-foreground/[0.04] border border-border hidden lg:block"
-          />
-          <motion.div
-            animate={{ 
-              y: [0, 10, 0], 
-              rotateY: [0, -4, 0],
-            }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/3 left-[10%] w-16 h-16 rounded-full bg-foreground/[0.04] border border-border hidden lg:block"
-          />
-          <motion.div
-            animate={{ 
-              y: [0, -8, 0], 
-              rotateX: [0, 5, 0],
-            }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-            className="absolute top-1/3 left-[20%] w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 border border-border hidden lg:block"
-          />
-        </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════════════
@@ -326,7 +294,7 @@ export default function Home() {
               The Complete Platform
             </span>
             <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
-              More Than Just <span className="text-primary">Tournaments</span>
+              More Than Just Tournaments
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               PulsePlay is a full gaming ecosystem where competition meets community. 
@@ -384,7 +352,7 @@ export default function Home() {
               </span>
               <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-6 leading-tight">
                 Build and Host{' '}
-                <span className="bg-primary bg-clip-text text-transparent">
+                <span className="text-foreground">
                   Elite Competitions
                 </span>
               </h2>
@@ -469,13 +437,13 @@ export default function Home() {
               transition={{ duration: 0.5 }}
               className="text-center mb-12"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-5">
-                <Shield className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-medium text-emerald-300 uppercase tracking-wide">Competitive Integrity</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-border mb-5">
+                <Shield className="w-4 h-4 text-primary" />
+                <span className="text-xs font-medium text-primary uppercase tracking-wide">Competitive Integrity</span>
               </div>
               <h2 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
                 Trust Built on{' '}
-                <span className="bg-emerald-600 bg-clip-text text-transparent">
+                <span className="text-foreground">
                   Transparency
                 </span>
               </h2>
@@ -494,10 +462,10 @@ export default function Home() {
               {trustFeatures.map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.02] border border-border hover:border-emerald-500/25 transition-all duration-300 group"
+                  className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.02] border border-border hover:border-foreground/25 transition-all duration-300 group"
                 >
-                  <div className="w-8 h-8 rounded-md bg-emerald-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-500/15 transition-colors">
-                    <Lock className="w-4 h-4 text-emerald-400" />
+                  <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/15 transition-colors">
+                    <Lock className="w-4 h-4 text-primary" />
                   </div>
                   <span className="font-medium text-sm">{feature}</span>
                 </div>
@@ -513,7 +481,6 @@ export default function Home() {
       {!isAuthenticated && (
         <section className="py-20 sm:py-28 relative overflow-hidden border-t border-border">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-cyan-500/8 via-transparent to-transparent rounded-full" />
           </div>
 
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 relative z-10">
@@ -526,7 +493,6 @@ export default function Home() {
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="relative p-8 sm:p-10 rounded-2xl bg-foreground/[0.04] border border-cyan-500/20 overflow-hidden">
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl" />
                   
                   <div className="relative z-10">
                     <h3 className="font-orbitron text-2xl font-bold mb-3">
@@ -558,7 +524,6 @@ export default function Home() {
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="relative p-8 sm:p-10 rounded-2xl bg-foreground/[0.04] border border-purple-500/20 overflow-hidden">
-                  <div className="absolute top-0 left-0 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl" />
                   
                   <div className="relative z-10">
                     <h3 className="font-orbitron text-2xl font-bold mb-3">
@@ -615,7 +580,6 @@ export default function Home() {
       {!isAuthenticated && (
       <section className="py-20 sm:py-28 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-purple-500/8 via-transparent to-transparent rounded-full" />
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 relative z-10">
@@ -627,7 +591,6 @@ export default function Home() {
             className="max-w-2xl mx-auto"
           >
             <div className="relative p-8 sm:p-12 rounded-2xl bg-white/[0.03] border border-border shadow-xl overflow-hidden">
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl" />
               
               <div className="relative z-10 text-center">
                 <motion.div
@@ -642,7 +605,7 @@ export default function Home() {
 
                 <h2 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3">
                   Your Legacy{' '}
-                  <span className="text-primary">Starts Here</span>
+                  Starts Here
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   Join Nigeria's best mobile gamers. Build your reputation. Claim your victories.

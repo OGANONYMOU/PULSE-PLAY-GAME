@@ -122,7 +122,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full bg-[#0d0d1e] border-border">
+      <DialogContent className="max-w-md w-full bg-card border-border">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-cyan-400" />Quick Tournament

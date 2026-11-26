@@ -55,8 +55,6 @@ export function About() {
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative px-4 sm:px-6 py-14 sm:py-20 overflow-hidden">
         {/* Ambient blobs — clipped to section */}
-        <div className="absolute top-10 left-0 w-48 sm:w-64 h-48 sm:h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-0 w-56 sm:w-80 h-56 sm:h-80 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
         <div className="max-w-5xl mx-auto relative">
           <motion.div
@@ -70,7 +68,7 @@ export function About() {
             </div>
             <h1 className="font-orbitron text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-bold mb-5 leading-tight">
               We Live &amp;<br />
-              <span className="text-primary">Breathe Gaming</span>
+              Breathe Gaming
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-xl sm:max-w-2xl mx-auto mb-8 px-2">
               PulsePlay is the home of competitive mobile gaming in Nigeria and beyond.
@@ -171,7 +169,6 @@ export function About() {
 
       {/* ── Values ───────────────────────────────────────────────────────────── */}
       <section className="py-14 sm:py-20 px-4 sm:px-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-cyan-500/5 pointer-events-none" />
         <div className="max-w-5xl mx-auto relative">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -219,7 +216,7 @@ export function About() {
 
           <div className="relative">
             {/* Vertical line — hidden on very small screens */}
-            <div className="absolute left-4 sm:left-1/2 sm:-translate-x-px top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/40 via-purple-500/30 to-transparent" />
+            <div className="absolute left-4 sm:left-1/2 sm:-translate-x-px top-0 bottom-0 w-px bg-border" />
 
             <div className="space-y-8 sm:space-y-10">
               {timeline.map((item, i) => (
@@ -270,7 +267,6 @@ export function About() {
             viewport={{ once: true }}
             className="gaming-card p-7 sm:p-10 text-center relative overflow-hidden"
           >
-            <div className="absolute inset-0 bg-foreground/[0.04] pointer-events-none" />
             <div className="relative z-10">
               <h2 className="font-orbitron text-2xl sm:text-3xl font-bold mb-3">Get in Touch</h2>
               <p className="text-muted-foreground text-sm sm:text-base mb-7 max-w-md mx-auto">

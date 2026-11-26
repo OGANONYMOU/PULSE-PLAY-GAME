@@ -9,26 +9,13 @@ interface StatCardProps {
 export function StatCard({ value, label, delay = 0 }: StatCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-      whileHover={{ y: -8, scale: 1.02 }}
-      className="gaming-card p-6 text-center group"
+      transition={{ duration: 0.5, delay, ease: [0.2, 0.8, 0.2, 1] }}
+      className="gaming-card p-6 text-center"
     >
-      <div className="relative">
-        <motion.div
-          className="font-orbitron text-3xl md:text-4xl font-bold text-primary mb-2"
-          whileHover={{ scale: 1.05 }}
-        >
-          {value}
-        </motion.div>
-        <p className="text-muted-foreground text-sm uppercase tracking-wider">
-          {label}
-        </p>
-      </div>
-      
-      {/* Glow Effect */}
-      <div className="absolute inset-0 rounded-2xl bg-foreground/[0.04] group-hover:from-cyan-500/10 group-hover:via-purple-500/10 group-hover:to-pink-500/10 transition-all duration-500" />
+      <div className="text-3xl md:text-4xl font-semibold tracking-tight tabular-nums mb-1">{value}</div>
+      <p className="text-muted-foreground text-sm">{label}</p>
     </motion.div>
   );
 }

@@ -225,7 +225,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
   return (
     <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-[#0a0a16]/99 border-l border-border backdrop-blur-2xl flex flex-col shadow-2xl">
+      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-card border-l border-border backdrop-blur-2xl flex flex-col shadow-2xl">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
         <div className="flex items-center gap-3">
@@ -694,7 +694,7 @@ function WithdrawConfirmModal({
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#0f1117] border border-red-500/30 rounded-2xl p-6 max-w-sm w-full shadow-xl"
+        className="bg-card border border-red-500/30 rounded-2xl p-6 max-w-sm w-full shadow-xl"
       >
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-xl bg-red-500/15">
@@ -1434,7 +1434,7 @@ export function TournamentDetail() {
         {showIGNModal && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
-              className="w-full max-w-md bg-[#0d0d1e] border border-border rounded-3xl p-6 shadow-2xl">
+              className="w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl">
               <h3 className="font-orbitron font-bold text-base text-white mb-2">Register for Tournament</h3>
               {tournament.entry_fee > 0 && (
                 <p className="text-sm text-yellow-400 mb-4">Entry fee: {tournament.entry_fee} PulsePoints will be deducted.</p>

@@ -93,7 +93,7 @@ export function AdminAnnouncements() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-orbitron text-3xl font-bold mb-1">
-              <span className="text-primary">Announcements</span>
+              Announcements
             </h1>
             <p className="text-muted-foreground">Broadcast messages to all users</p>
           </div>

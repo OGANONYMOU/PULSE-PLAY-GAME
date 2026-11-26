@@ -138,7 +138,7 @@ export function BRGameResultModal({
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
-          className="w-full sm:max-w-md bg-[#0b0b18] border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
+          className="w-full sm:max-w-md bg-card border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-border">

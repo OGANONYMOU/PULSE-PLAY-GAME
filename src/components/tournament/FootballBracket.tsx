@@ -160,8 +160,8 @@ function CopaBracketMatchCard({
       transition={{ duration: 0.2 }}
       onClick={() => isClickable && isMyMatch ? onOpenMatch(match) : undefined}
       style={{ width: MATCH_W, height: MATCH_H }}
-      className={`relative rounded-xl border ${cfg.border} bg-[#0d0d1e]/90 backdrop-blur-sm flex flex-col justify-between p-2 gap-1 ${
-        isClickable && isMyMatch ? 'cursor-pointer hover:border-cyan-500/60 hover:bg-[#0f1020]' : ''
+      className={`relative rounded-xl border ${cfg.border} bg-card backdrop-blur-sm flex flex-col justify-between p-2 gap-1 ${
+        isClickable && isMyMatch ? 'cursor-pointer hover:border-cyan-500/60 hover:bg-card' : ''
       } transition-all shadow-lg`}
     >
       {/* Match number tag */}

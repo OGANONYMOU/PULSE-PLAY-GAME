@@ -218,7 +218,7 @@ function FieldLabel({ label, required, hint }: { label: string; required?: boole
       {hint && (
         <div className="group relative">
           <Info className="w-3 h-3 text-white/60 cursor-help" />
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-[#0d0d1e] border border-border rounded-lg text-[10px] text-white/55 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 shadow-xl">
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-card border border-border rounded-lg text-[10px] text-white/55 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 shadow-xl">
             {hint}
           </div>
         </div>

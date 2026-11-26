@@ -20,10 +20,10 @@ import { CommunitySEO } from '@/components/SEO';
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
 
 const tags: { value: PostTag; label: string; color: string }[] = [
-  { value: 'general',    label: '💬 General',    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
-  { value: 'tournament', label: '🏆 Tournament', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
-  { value: 'tips',       label: '💡 Tips',       color: 'bg-green-500/20 text-green-400 border-green-500/30' },
-  { value: 'clips',      label: '🎬 Clips',      color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
+  { value: 'general',    label: 'General',    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+  { value: 'tournament', label: 'Tournament', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
+  { value: 'tips',       label: 'Tips',       color: 'bg-green-500/20 text-green-400 border-green-500/30' },
+  { value: 'clips',      label: 'Clips',      color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
 ];
 
 const TRENDING = [
@@ -208,10 +208,9 @@ export function Community() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto mb-10">
         <div className="gaming-card p-5 sm:p-8 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-foreground/[0.04]" />
           <div className="relative z-10">
             <h1 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3">
-              The <span className="text-primary">PulsePlay</span> Community
+              The PulsePlay Community
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-5">
               Share highlights, drop knowledge, and connect with competitors across Africa.
@@ -507,7 +506,6 @@ export function Community() {
             {/* CTA for guests */}
             {!isAuthenticated && (
               <div className="gaming-card p-5 text-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-foreground/[0.04]" />
                 <div className="relative z-10">
                   <div className="w-12 h-12 rounded-full bg-white/5 border border-border flex items-center justify-center mx-auto mb-3">
                     <Lock className="w-5 h-5 text-muted-foreground" />

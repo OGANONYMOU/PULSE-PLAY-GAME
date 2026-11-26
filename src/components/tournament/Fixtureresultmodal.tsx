@@ -550,7 +550,7 @@ export function FixtureResultModal({
 
         {/* Panel */}
         <motion.div
-          className="relative z-10 w-full sm:max-w-lg bg-[#0b0b18] border border-border rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+          className="relative z-10 w-full sm:max-w-lg bg-card border border-border rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}

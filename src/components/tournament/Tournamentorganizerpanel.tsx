@@ -667,7 +667,7 @@ export function TournamentOrganizerPanel({
                                 <MoreHorizontal className="w-3.5 h-3.5 text-white/60" />
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="bg-[#0d0d1e] border-border text-white w-44">
+                            <DropdownMenuContent align="end" className="bg-card border-border text-white w-44">
                               {p.status === 'joined' && tournament.requires_check_in && (
                                 <DropdownMenuItem onClick={() => handleCheckIn(p)} className="text-xs">
                                   <UserCheck className="w-3.5 h-3.5 mr-2 text-green-400" />Check In

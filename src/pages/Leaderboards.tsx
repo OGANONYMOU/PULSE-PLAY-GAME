@@ -205,7 +205,7 @@ export function Leaderboards(): React.ReactElement {
             <Trophy className="w-3.5 h-3.5" />Global Rankings
           </div>
           <h1 className="font-orbitron text-3xl sm:text-4xl font-black text-white mb-3">
-            <span className="text-primary">Leaderboards</span>
+            Leaderboards
           </h1>
           <p className="text-white/60 text-sm">See who's dominating the PulsePlay arena</p>
         </motion.div>

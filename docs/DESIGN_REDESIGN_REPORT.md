@@ -32,8 +32,17 @@ The brief named SAM/AM/MD/URS; those do not exist here. Real roles (`src/lib/sec
 ## F/G. Validation
 Playwright + Chromium against the running app with the repo's Supabase mock (no live backend): 15 guest, 4 member, 15 admin routes × desktop 1440 / tablet 820 / mobile 390 = 103 captures before and after. Horizontal overflow: none. Console/page errors: only the `prize_pool` crash before (fixed). Existing suite: tsc, eslint (0 errors), vitest 20/20, e2e 99/99 incl. axe WCAG 2.1 AA on 9 public + 5 signed-in/admin pages, production build.
 
+## Second pass (open items closed)
+- Home: floating decorations, blur blobs, radial washes and 3D tilt removed; green/emerald trust section recoloured to the brand; missing space in hero copy fixed.
+- App-wide: all decorative `blur-3xl` blobs and absolute wash overlays removed (they also sat over content); two-tone headings (incl. multi-line) now single colour; hardcoded `bg-[#0a0a16]`-style drawer backgrounds mapped to `bg-card`.
+- `StatCard` rewritten flat (the first codemod had left an overlay and orphaned gradient classes there).
+- Admin Users: flat stat tiles; colour only when Banned/High-risk is non-zero.
+- Emoji removed from UI labels (community categories, report reasons, clip/rivalry labels). Kept deliberately: toast celebrations, stored game icons, share-target tiles, GamerCred tier glyphs (data-driven, would need component changes).
+- Admin tables: only `AdminPermissions` and `TournamentDetail` use real tables; both scroll inside their container on mobile (verified at 390 px); every other admin list is already card-style.
+
 ## J. Remaining / not done
-- Not every page was individually hand-polished. Hand-designed: navbar, admin shell/dashboard, Tournaments hero/stats, Profile. All others inherit the system but were only reviewed via screenshots of a subset (Home, Sign-in, Tournament detail, Admin Users, Profile).
-- Still to do: Home hero decorative blobs, colourful per-metric numbers on Admin Users, admin tables → card layout on mobile, per-game gradient art and level-tier colours (kept deliberately), `.light` tokens exist but the app is dark-only (`ThemeContext` forces dark) — no light theme shipped.
-- Interaction states (dialogs, dropdown flows, error/loading toasts) were checked only through the existing e2e tests, not exhaustively by hand. No testing with real Supabase credentials or real data.
-- Admin `/admin/tournaments/create` linked elsewhere? Only the dashboard link was fixed.
+- Light theme: tokens exist (`.light`) but the app is dark-only by design (`ThemeContext`); not shipped.
+- GamerCred tier emoji and per-game gradient art / level-tier colours kept on purpose.
+- Moderation "Avg Time / Accuracy" and similar admin metrics were not audited for whether they are computed or placeholders.
+- Interaction states (dialogs, dropdown flows, toasts) only exercised through the existing e2e suite; nothing tested with a real Supabase login or real data.
+- Pages reviewed by screenshot: Home, Games, Community, Tournaments (+detail), Sign-in, Profile, Create Tournament, Admin Dashboard/Users/Moderation/Permissions. The rest were captured (103 shots, no overflow/console errors) and inherit the system but were not individually eyeballed.

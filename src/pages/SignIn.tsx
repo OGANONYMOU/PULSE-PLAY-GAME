@@ -53,7 +53,7 @@ export function SignIn(): React.ReactElement {
             <Gamepad2 className="w-7 h-7 text-white" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
-            Welcome back to <span className="text-primary">PulsePlay</span>
+            Welcome back to PulsePlay
           </h1>
           <p className="text-muted-foreground text-sm">Sign in to your account</p>
         </div>

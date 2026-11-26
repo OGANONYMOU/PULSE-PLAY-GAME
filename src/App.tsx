@@ -144,7 +144,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center bg-[#0a0a12] text-white">
+        <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center bg-card text-white">
           <div className="text-5xl">⚠️</div>
           <h1 className="text-2xl font-bold text-cyan-400">Something went wrong</h1>
           <p className="text-white/60 max-w-md">An unexpected error occurred. Try refreshing the page.</p>

@@ -26,7 +26,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -829,42 +828,30 @@ export function AdminUsers(): React.ReactElement {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Total</p>
-              <p className="text-xl font-bold text-white">{stats.total.toLocaleString()}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Online Now</p>
-              <p className="text-xl font-bold text-green-400">{stats.online}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">New Today</p>
-              <p className="text-xl font-bold text-cyan-400">+{stats.newToday}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Banned</p>
-              <p className="text-xl font-bold text-red-400">{stats.banned}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Muted</p>
-              <p className="text-xl font-bold text-yellow-400">{stats.muted}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">High Risk</p>
-              <p className="text-xl font-bold text-orange-400">{stats.highRisk}</p>
-            </CardContent>
-          </Card>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">Total</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums">{stats.total.toLocaleString()}</p>
+          </div>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">Online Now</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums">{stats.online}</p>
+          </div>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">New Today</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums">+{stats.newToday}</p>
+          </div>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">Banned</p>
+            <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${stats.banned ? 'text-destructive' : ''}`}>{stats.banned}</p>
+          </div>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">Muted</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums">{stats.muted}</p>
+          </div>
+          <div className="rounded-xl border bg-card px-4 py-3">
+            <p className="text-xs text-muted-foreground">High Risk</p>
+            <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${stats.highRisk ? 'text-destructive' : ''}`}>{stats.highRisk}</p>
+          </div>
         </div>
       </div>
 

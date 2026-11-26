@@ -7,14 +7,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 const REASONS = [
-  { value: 'spam',          label: '🚫 Spam or scam' },
-  { value: 'hate_speech',   label: '🤬 Hate speech' },
-  { value: 'harassment',    label: '👊 Harassment or bullying' },
-  { value: 'misinformation',label: '❌ Misinformation' },
-  { value: 'adult_content', label: '🔞 Adult content' },
-  { value: 'violence',      label: '⚠️ Violence or threats' },
-  { value: 'cheating',      label: '🎭 Cheating / match fixing' },
-  { value: 'other',         label: '📝 Other' },
+  { value: 'spam',          label: 'Spam or scam' },
+  { value: 'hate_speech',   label: 'Hate speech' },
+  { value: 'harassment',    label: 'Harassment or bullying' },
+  { value: 'misinformation',label: 'Misinformation' },
+  { value: 'adult_content', label: 'Adult content' },
+  { value: 'violence',      label: 'Violence or threats' },
+  { value: 'cheating',      label: 'Cheating / match fixing' },
+  { value: 'other',         label: 'Other' },
 ] as const;
 
 type ContentType = 'post' | 'clip' | 'comment' | 'profile';
@@ -46,7 +46,7 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        className="w-full max-w-sm bg-[#0d0d1e] border border-border rounded-3xl shadow-2xl overflow-hidden">
+        className="w-full max-w-sm bg-card border border-border rounded-3xl shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-red-400" />

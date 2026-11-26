@@ -559,7 +559,7 @@ export function Tournaments(): React.ReactElement {
             ) : !loading ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <h1 className="font-orbitron font-black text-4xl sm:text-5xl md:text-6xl text-white mb-4">
-                  Tournament <span className="text-primary">Arena</span>
+                  Tournament Arena
                 </h1>
                 <p className="text-white/50 text-lg max-w-xl mb-6">Africa's premier esports tournament platform.</p>
                 {isAuthenticated && (
@@ -688,15 +688,12 @@ export function Tournaments(): React.ReactElement {
       <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
         className="max-w-7xl mx-auto px-4 sm:px-6 mt-20 mb-8 content-section">
         <div className="relative gaming-card p-8 sm:p-12 text-center overflow-hidden">
-          <div className="absolute inset-0 bg-foreground/[0.04]" />
-          <div className="absolute top-0 left-1/4 w-64 h-64 bg-cyan-500/8 rounded-full -translate-y-1/2 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-purple-500/8 rounded-full translate-y-1/2 blur-3xl pointer-events-none" />
           <div className="relative z-10">
             <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-5">
               <Swords className="w-8 h-8 text-white" />
             </div>
             <h2 className="font-orbitron font-black text-2xl sm:text-3xl md:text-4xl text-white mb-3">
-              Ready to <span className="text-primary">Compete?</span>
+              Ready to Compete?
             </h2>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-8">
               Join Africa's most competitive esports platform. Prove your skills, climb the ranks, and claim your prize.

@@ -387,7 +387,7 @@ export function Clubs(): React.ReactElement {
             <Sword className="w-3.5 h-3.5" />Compete Together
           </div>
           <h1 className="font-orbitron text-3xl sm:text-4xl font-black text-white mb-3">
-            <span className="text-primary">Clubs</span> & Squads
+            Clubs & Squads
           </h1>
           <p className="text-white/60 text-sm max-w-xl mx-auto">
             Form a crew, dominate the leaderboards, and challenge rivals together.

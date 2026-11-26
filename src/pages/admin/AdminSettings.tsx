@@ -60,7 +60,7 @@ export function AdminSettings() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="font-orbitron text-3xl font-bold mb-1">
-            Platform <span className="text-primary">Settings</span>
+            Platform Settings
           </h1>
           <p className="text-muted-foreground">Database overview and platform management</p>
         </div>

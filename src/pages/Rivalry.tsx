@@ -98,7 +98,7 @@ export function RivalryPage() {
                 </Avatar>
                 <Link to={`/profile/${profA.username}`} className="font-orbitron font-black text-lg text-white hover:text-cyan-400 transition-colors block">{profA.username}</Link>
                 {profA.gamercred_score != null && profA.gamercred_score > 0 && (
-                  <p className="text-xs text-cyan-400 font-mono mt-1">⚡ {profA.gamercred_score.toLocaleString()} GC</p>
+                  <p className="text-xs text-cyan-400 font-mono mt-1">{profA.gamercred_score.toLocaleString()} GC</p>
                 )}
               </div>
 
@@ -127,7 +127,7 @@ export function RivalryPage() {
                 </Avatar>
                 <Link to={`/profile/${profB.username}`} className="font-orbitron font-black text-lg text-white hover:text-pink-400 transition-colors block">{profB.username}</Link>
                 {profB.gamercred_score != null && profB.gamercred_score > 0 && (
-                  <p className="text-xs text-pink-400 font-mono mt-1">⚡ {profB.gamercred_score.toLocaleString()} GC</p>
+                  <p className="text-xs text-pink-400 font-mono mt-1">{profB.gamercred_score.toLocaleString()} GC</p>
                 )}
               </div>
             </div>
@@ -152,7 +152,7 @@ export function RivalryPage() {
             {leader && (
               <div className="mt-5 text-center">
                 <span className="px-4 py-2 rounded-full bg-yellow-500/15 border border-yellow-500/25 text-yellow-400 text-xs font-bold">
-                  👑 {leader.username} leads this rivalry
+                  {leader.username} leads this rivalry
                 </span>
               </div>
             )}

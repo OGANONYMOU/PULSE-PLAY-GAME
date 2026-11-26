@@ -16,8 +16,8 @@ const TAG_COLORS: Record<string, string> = {
 };
 
 const TAG_LABELS: Record<string, string> = {
-  general: '💬 General', tournament: '🏆 Tournament',
-  tips: '💡 Tips', clips: '🎬 Clips',
+  general: 'General', tournament: 'Tournament',
+  tips: 'Tips', clips: 'Clips',
 };
 
 interface PostCardProps {
