@@ -78,7 +78,11 @@ const ACTION_CATEGORIES = [
 
 type ActionCategory = typeof ACTION_CATEGORIES[number]['id'];
 
-const SEVERITY_CONFIG = {
+const SEVERITY_CONFIG: Record<string, { color: string; bg: string; icon: React.ElementType; label: string }> = {
+  // The database stores debug | info | warning | critical (default 'info'); low/medium/high are legacy UI values.
+  debug: { color: 'text-slate-400', bg: 'bg-slate-500/20', icon: Activity, label: 'Debug' },
+  info: { color: 'text-blue-400', bg: 'bg-blue-500/20', icon: Eye, label: 'Info' },
+  warning: { color: 'text-orange-400', bg: 'bg-orange-500/20', icon: AlertTriangle, label: 'Warning' },
   low: { color: 'text-slate-400', bg: 'bg-slate-500/20', icon: CheckCircle2, label: 'Low' },
   medium: { color: 'text-blue-400', bg: 'bg-blue-500/20', icon: Eye, label: 'Medium' },
   high: { color: 'text-orange-400', bg: 'bg-orange-500/20', icon: AlertTriangle, label: 'High' },
@@ -124,7 +128,7 @@ function formatRelative(ts: string): string {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function SeverityBadge({ severity }: { severity: AuditLogEntry['severity'] }) {
-  const config = SEVERITY_CONFIG[severity];
+  const config = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.info;
   const Icon = config.icon;
   return (
     <Badge className={cn('border', config.bg, config.color)}>

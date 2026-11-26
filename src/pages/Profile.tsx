@@ -191,10 +191,10 @@ function TabTournaments(p: { active: boolean; userId: string }): React.ReactElem
     setLoading(true);
     supabase
       .from('tournament_participants')
-      .select('id, status, registered_at, tournaments(id, name, prize_pool, status, date, games(name, icon))')
+      .select('id, status, registered_at:joined_at, tournaments(id, name, prize_pool, status, date, games(name, icon))')
       .eq('user_id', p.userId)
       .neq('status', 'withdrawn')
-      .order('registered_at', { ascending: false })
+      .order('joined_at', { ascending: false })
       .limit(20)
       .then(({ data }) => {
         setEntries((data as unknown as TournamentItem[]) ?? []);
@@ -318,10 +318,10 @@ export function Profile(): React.ReactElement {
         setPosts((postsData as PostItem[]) ?? []);
         const { data: tData } = await supabase
           .from('tournament_participants')
-          .select('id, status, registered_at, tournaments(id, name, prize_pool, status, date, games(name, icon))')
+          .select('id, status, registered_at:joined_at, tournaments(id, name, prize_pool, status, date, games(name, icon))')
           .eq('user_id', found.id)
           .neq('status', 'withdrawn')
-          .order('registered_at', { ascending: false })
+          .order('joined_at', { ascending: false })
           .limit(30);
         setTourneyEntries((tData as unknown as TournamentItem[]) ?? []);
       } else { setNotFound(true); }

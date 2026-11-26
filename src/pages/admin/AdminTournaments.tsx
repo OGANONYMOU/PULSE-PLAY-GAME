@@ -115,7 +115,7 @@ type Tournament = {
   // Joined fields
   games: { id: string; name: string; icon: string; slug: string } | null;
   profiles: { username: string; avatar_url: string | null } | null;
-  organizers: { name: string; verified: boolean } | null;
+  organizers: { name: string; verified_status: 'unverified' | 'pending' | 'verified' | 'featured' } | null;
 };
 
 type Game = { id: string; name: string; icon: string; slug: string; category: string };
@@ -128,7 +128,7 @@ type Participant = {
   checked_in: boolean;
   checked_in_at: string | null;
   seed: number | null;
-  registered_at: string;
+  joined_at: string;
   profiles: { username: string; avatar_url: string | null; gamercred: number } | null;
 };
 
@@ -812,7 +812,7 @@ function TournamentDetailSheet({
                   {tournament.organizers && (
                     <p className="text-xs text-slate-400">
                       {tournament.organizers.name}
-                      {tournament.organizers.verified && (
+                      {['verified', 'featured'].includes(tournament.organizers.verified_status) && (
                         <span className="ml-2 text-cyan-400">✓ Verified</span>
                       )}
                     </p>
@@ -909,7 +909,7 @@ function TournamentDetailSheet({
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-white truncate">{p.profiles?.username || 'Unknown'}</p>
                       <p className="text-xs text-slate-400">
-                        GamerCred: {p.profiles?.gamercred || 0} • Registered {formatDistanceToNow(new Date(p.registered_at), { addSuffix: true })}
+                        GamerCred: {p.profiles?.gamercred || 0} • Registered {formatDistanceToNow(new Date(p.joined_at), { addSuffix: true })}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1158,9 +1158,9 @@ export function AdminTournaments(): React.ReactElement {
         .from('tournaments')
         .select(`
           *,
-          games(id, name, icon, slug),
+          games(id, name, icon),
           profiles!tournaments_created_by_fkey(username, avatar_url),
-          organizers(name, verified)
+          organizers(name, verified_status)
         `)
         .order('created_at', { ascending: false });
       
@@ -1179,7 +1179,7 @@ export function AdminTournaments(): React.ReactElement {
     try {
       const { data, error } = await supabase
         .from('games')
-        .select('id, name, icon, slug, category')
+        .select('id, name, icon, category')
         .order('name');
       
       if (error) throw error;
@@ -1197,9 +1197,9 @@ export function AdminTournaments(): React.ReactElement {
           .from('tournament_participants')
           .select('*, profiles(username, avatar_url, gamercred:gamercred_score)')
           .eq('tournament_id', tournamentId)
-          .order('registered_at', { ascending: true }),
+          .order('joined_at', { ascending: true }),
         supabase
-          .from('tournament_disputes')
+          .from('disputes')
           .select('*')
           .eq('tournament_id', tournamentId)
           .order('created_at', { ascending: false }),
@@ -1441,7 +1441,7 @@ export function AdminTournaments(): React.ReactElement {
           
         case 'dismiss_dispute':
           if (data && 'disputeId' in data) {
-            await supabase.from('tournament_disputes')
+            await supabase.from('disputes')
               .update({ status: 'rejected', resolved_at: new Date().toISOString() } as never)
               .eq('id', data.disputeId as string);
             toast.success('Dispute dismissed');
@@ -1451,7 +1451,7 @@ export function AdminTournaments(): React.ReactElement {
           
         case 'resolve_dispute':
           if (data && 'disputeId' in data && 'resolution' in data) {
-            await supabase.from('tournament_disputes')
+            await supabase.from('disputes')
               .update({
                 status: 'resolved',
                 resolution: data.resolution,
