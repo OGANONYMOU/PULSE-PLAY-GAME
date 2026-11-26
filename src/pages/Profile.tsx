@@ -31,9 +31,9 @@ type TournamentItem = {
 };
 
 function roleGradient(role: string): string {
-  if (role === 'ADMIN') return 'from-red-500 to-pink-500';
-  if (role === 'MODERATOR') return 'from-yellow-500 to-orange-500';
-  return 'from-cyan-500 to-purple-500';
+  if (role === 'ADMIN') return 'from-red-700/60 to-red-950/30';
+  if (role === 'MODERATOR') return 'from-amber-700/60 to-amber-950/30';
+  return 'from-blue-700/60 to-blue-950/30';
 }
 function roleBadge(role: string): string {
   if (role === 'ADMIN') return 'bg-red-500/20 text-red-400 border-red-500/40';
@@ -437,10 +437,10 @@ export function Profile(): React.ReactElement {
           <input ref={bannerRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f, 'banner', 'banner_url', setIsUploadingBanner); }} />
         </div>
 
-        <div className="relative -mt-16 mx-2 sm:mx-0 rounded-2xl bg-white/5 border border-border backdrop-blur-xl p-5 sm:p-6 mb-4">
+        <div className="relative -mt-16 mx-2 sm:mx-0 rounded-2xl bg-card border border-border p-5 sm:p-6 mb-4">
           <div className="flex flex-col sm:flex-row items-start gap-5">
             <div className="relative flex-shrink-0 -mt-14 sm:-mt-16">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-black/40">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-card">
                 {isUploadingAvatar ? <div className="w-full h-full bg-white/10 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-cyan-400" /></div> : <AvatarDisplay url={profile.avatar_url} username={profile.username} />}
               </div>
               <AvatarUploadBtn show={isOwnProfile} uploading={isUploadingAvatar} onClick={() => avatarRef.current?.click()} />
