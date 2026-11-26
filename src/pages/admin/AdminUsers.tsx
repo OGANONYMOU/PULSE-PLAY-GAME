@@ -517,7 +517,7 @@ export function AdminUsers(): React.ReactElement {
     setFetchError('');
     try {
       const { data: profiles, error } = await supabase
-        .from('profiles')
+        .from('admin_profiles')
         .select('*')
         .order('created_at', { ascending: false });
 

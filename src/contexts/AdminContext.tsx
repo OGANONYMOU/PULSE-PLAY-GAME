@@ -223,9 +223,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         { count: liveTournaments },
         { count: pendingReports },
       ] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).gt('updated_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).gt('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).gt('updated_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).gt('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
         supabase.from('tournaments').select('*', { count: 'exact', head: true }),
         supabase.from('tournaments').select('*', { count: 'exact', head: true }).eq('status', 'ongoing'),
         supabase.from('content_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -357,7 +357,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Search users
       if (types.includes('user')) {
         const { data: users } = await supabase
-          .from('profiles')
+          .from('admin_profiles')
           .select('id, username, email, avatar_url, role, gamer_cred, status, created_at')
           .or(`username.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
           .limit(limit);

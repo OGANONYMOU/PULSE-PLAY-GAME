@@ -394,27 +394,18 @@ export function Tournaments(): React.ReactElement {
     if (t.current_players >= t.max_players) { toast.error('Tournament is full.'); return; }
     if (isExpired(t)) { toast.error('This tournament has ended.'); return; }
     if (myRegs.has(t.id)) { toast.info('Already registered!'); return; }
+    // Paid tournaments are confirmed on the detail page (fee disclosure + in-game name).
+    if (Number(t.entry_fee) > 0) {
+      toast.info('This tournament has an entry fee — review the details and confirm on its page.');
+      navigate(`/tournaments/${t.id}`);
+      return;
+    }
     setRegistering(true);
+    // Joining is a single server-side transaction (capacity, window, fee, rejoin).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from('tournament_participants') as any).insert({ tournament_id: t.id, user_id: user.id });
+    const { error } = await (supabase as any).rpc('join_tournament', { p_tournament_id: t.id, p_in_game_username: null });
     if (error) {
-      if (error.code === '23505') {
-        // Unique constraint — could be a re-registration after withdrawal
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error: rejoinErr } = await (supabase as any).rpc('rejoin_tournament', {
-          p_tournament_id: t.id,
-          p_in_game_username: null,
-        });
-        if (!rejoinErr) {
-          setMyRegs(prev => new Set([...prev, t.id]));
-          load();
-          toast.success('Registered! Check in before the tournament starts. 🎮');
-        } else {
-          toast.info('Already registered!');
-        }
-      } else {
-        toast.error('Registration failed: ' + error.message);
-      }
+      toast.error(error.message === 'Already registered' ? 'Already registered!' : 'Registration failed: ' + error.message);
     } else {
       setMyRegs(prev => new Set([...prev, t.id]));
       load();
@@ -422,7 +413,7 @@ export function Tournaments(): React.ReactElement {
       await awardXpAndNotify(user.id, isFirst ? 'first_tournament' : 'tournament_joined', { tournament: t.name });
     }
     setRegistering(false);
-  }, [isAuthenticated, user, myRegs, load]);
+  }, [isAuthenticated, user, myRegs, load, navigate]);
 
   const handleWithdraw = useCallback(async (t: Tournament) => {
     if (!user) { toast.error('Sign in to withdraw.'); return; }

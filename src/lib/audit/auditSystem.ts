@@ -250,7 +250,7 @@ export async function reverseAuditAction(
 
     // 4. Write reversal audit entry
     const { data: reverser } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('email, role')
       .eq('id', reversed_by)
       .single<{ email: string; role: string }>();
@@ -477,7 +477,7 @@ export async function executeSecuredAction<T extends Record<string, unknown>>(
 ): Promise<{ success: boolean; result?: T; error?: string }> {
   // 1. Get user context
   const { data: user } = await supabase
-    .from('profiles')
+    .from('admin_profiles')
     .select('email, role')
     .eq('id', userId)
     .single<{ email: string; role: string }>();

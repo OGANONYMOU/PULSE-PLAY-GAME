@@ -108,13 +108,13 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
       added_by: user.id,
     } as any);
 
-    await supabase.from('tournament_participants').insert({
-      tournament_id: tournamentId,
-      user_id: user.id,
-      in_game_username: inGameId.trim(),
-    } as any);
-
-    toast.success('Tournament created! 🎮');
+    // The host joins through the same server-side path as everyone else (pays the same fee).
+    const { error: joinErr } = await (supabase as any).rpc('join_tournament', {
+      p_tournament_id: tournamentId,
+      p_in_game_username: inGameId.trim(),
+    });
+    if (joinErr) toast.warning(`Tournament created, but you couldn't be auto-registered: ${joinErr.message}`);
+    else toast.success('Tournament created! 🎮');
     setCreating(false);
     onOpenChange(false);
     navigate(`/tournaments/${tournamentId}`);

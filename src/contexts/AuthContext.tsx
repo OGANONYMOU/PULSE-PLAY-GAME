@@ -20,6 +20,11 @@ export interface Profile {
   updated_at: string;
 }
 
+/** The only profile fields a user may change themselves (the database enforces this too). */
+export type EditableProfileFields = Partial<Pick<Profile,
+  'username' | 'first_name' | 'last_name' | 'phone' | 'avatar_url' | 'banner_url' |
+  'bio' | 'discord_username' | 'twitter_username'>>;
+
 interface AuthContextType {
   user: User | null;
   profile: Profile | null;
@@ -36,7 +41,7 @@ interface AuthContextType {
   signInWithOAuth: (provider: 'google' | 'twitter' | 'discord' | 'facebook') => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
-  updateProfile: (data: Partial<Profile>) => Promise<{ error: Error | null }>;
+  updateProfile: (data: EditableProfileFields) => Promise<{ error: Error | null }>;
   isBanned: boolean;
   canParticipate: boolean;
   isModerator: boolean;
@@ -57,8 +62,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (fetchingProfile.current) return null;
     fetchingProfile.current = true;
     try {
+      // `my_profile` is the only place the owner's email/phone can be read —
+      // direct SELECTs on `profiles` only expose public columns.
       const { data, error } = await supabase
-        .from('profiles')
+        .from('my_profile')
         .select('*')
         .eq('id', userId)
         .single();
@@ -135,24 +142,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (mounted) setIsLoading(false);
     });
 
-    const channel = supabase
-      .channel('auth-profile-realtime')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
-        if (!mounted) return;
-        setProfile((prev) => {
-          if (prev && payload.new && (payload.new as Profile).id === prev.id) {
-            return payload.new as Profile;
-          }
-          return prev;
-        });
-      })
-      .subscribe();
+    // Keep the profile (role, ban status) fresh without a global realtime channel on
+    // `profiles` (which would broadcast every user's row). Refresh when the tab regains focus.
+    const refreshOnFocus = () => {
+      if (document.visibilityState !== 'visible' || !mounted) return;
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user && mounted) fetchProfile(session.user.id);
+      });
+    };
+    document.addEventListener('visibilitychange', refreshOnFocus);
+    window.addEventListener('focus', refreshOnFocus);
 
     return () => {
       mounted = false;
       clearTimeout(loadingTimeout);
       subscription.unsubscribe();
-      supabase.removeChannel(channel);
+      document.removeEventListener('visibilitychange', refreshOnFocus);
+      window.removeEventListener('focus', refreshOnFocus);
     };
   }, [fetchProfile]);
 
@@ -160,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (user?.id) await fetchProfile(user.id);
   };
 
-  const updateProfile = async (data: Partial<Profile>): Promise<{ error: Error | null }> => {
+  const updateProfile = async (data: EditableProfileFields): Promise<{ error: Error | null }> => {
     if (!user?.id) return { error: new Error('Not authenticated') };
     const { error } = await supabase
       .from('profiles')

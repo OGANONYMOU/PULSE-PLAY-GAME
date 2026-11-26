@@ -5,6 +5,7 @@ import { LevelBadge } from '@/components/ui-custom/LevelBadge';
 import { useGamerCred } from '@/hooks/useGamerCred';
 import { useWallet } from '@/hooks/useWallet';
 import { supabase } from '@/lib/supabase';
+import { PUBLIC_PROFILE_COLUMNS } from '@/types/database';
 import { useAuth, type Profile as ProfileType } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -300,12 +301,12 @@ export function Profile(): React.ReactElement {
       if (owning) {
         if (ownProfile) { found = ownProfile; }
         else if (user) {
-          const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+          const { data, error } = await supabase.from('my_profile').select('*').eq('id', user.id).single();
           if (error && error.code !== 'PGRST116') throw error;
           found = data as ProfileType | null;
         } else { setPageLoading(false); return; }
       } else {
-        const { data, error } = await supabase.from('profiles').select('*').eq('username', username).single();
+        const { data, error } = await supabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('username', username).single();
         if (error && error.code !== 'PGRST116') throw error;
         found = data as ProfileType | null;
       }

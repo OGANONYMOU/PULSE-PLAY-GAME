@@ -217,7 +217,7 @@ export function AdminPermissions(): React.ReactElement {
     setIsLoading(true);
     try {
       const { data: profiles, error } = await supabase
-        .from('profiles')
+        .from('admin_profiles')
         .select('id, username, email, avatar_url, role, created_at, updated_at')
         .order('created_at', { ascending: false });
 

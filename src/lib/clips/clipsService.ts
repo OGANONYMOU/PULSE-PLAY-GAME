@@ -105,12 +105,11 @@ export async function toggleLike(clipId: string, userId: string, currentlyLiked:
   if (currentlyLiked) {
     await supabase.from('clip_interactions')
       .delete().eq('clip_id', clipId).eq('user_id', userId).eq('type', 'like');
-    await (supabase as any).rpc('increment_clip_likes', { clip_id: clipId, delta: -1 });
   } else {
     await supabase.from('clip_interactions')
       .insert({ clip_id: clipId, user_id: userId, type: 'like' } as never);
-    await (supabase as any).rpc('increment_clip_likes', { clip_id: clipId, delta: 1 });
   }
+  // clips.likes_count is derived by a database trigger — never written from the client.
 }
 
 export async function fetchUserLikes(userId: string, clipIds: string[]): Promise<Set<string>> {

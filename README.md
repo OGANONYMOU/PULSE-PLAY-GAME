@@ -14,12 +14,15 @@ npm run dev
 
 ### First-time Supabase setup
 
-1. Open Supabase → **SQL Editor → New Query**
-2. Run `supabase_migration.sql` (base schema: profiles, games, tournaments, posts, announcements)
-3. Run `supabase_trust_migration.sql` (trust tables: participants, matches, evidence, disputes, audit_log, outbox_events)
-4. Create Storage bucket named `avatars` and set it to **Public**
-5. Register an account in the app, then go to Supabase → `profiles` table and set your row's `role` to `ADMIN`
-6. Log back in → admin panel appears at `/admin`
+> The old root-level `supabase_*.sql` files are historical and conflict with each other —
+> they now live in `supabase/legacy/` and must **not** be run. See `docs/SECURITY.md`.
+
+1. Create a Supabase project and run the migrations in `supabase/migrations/` in order
+   (`supabase link && supabase db push`).
+2. Create Storage buckets `avatars`, `banners`, `clips` (public where noted in `docs/SECURITY.md`).
+3. Register an account in the app, then in the SQL editor promote yourself:
+   `update public.profiles set role = 'SUPER_ADMIN' where email = 'you@example.com';`
+4. Log back in — the admin panel appears at `/admin`.
 
 ---
 

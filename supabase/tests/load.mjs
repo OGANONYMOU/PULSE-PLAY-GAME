@@ -1,0 +1,45 @@
+// Builds an in-memory Postgres (PGlite) with Supabase-style roles/auth shims and
+// replays the repo's historical SQL. The legacy files do NOT replay cleanly (that is
+// the schema drift this suite works around) — failures are tolerated and the test
+// fixtures patch the gaps. Remove this once a clean baseline migration exists.
+import { PGlite } from '@electric-sql/pglite';
+import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const supabaseDir = path.resolve(here, '..');
+export const MIGRATION = path.join(supabaseDir, 'migrations', '20261126000001_security_hardening.sql');
+
+const LEGACY_ORDER = [
+  'schema.sql', 'supabase_migration.sql', 'supabase_trust_migration.sql',
+  'supabase_phase1_core_schema.sql', 'supabase_extended_migration.sql',
+  'supabase_community_migration.sql', 'supabase_storage_and_rpcs.sql',
+  'supabase_tournament_engine.sql', 'supabase_missing_rpcs.sql',
+  'supabase_v3_tournament_fixes.sql', 'supabase_v4_launch_readiness.sql',
+  'supabase_v4_2_permissions.sql', 'supabase_v5_bracket_formats.sql',
+].map((f) => path.join(supabaseDir, 'legacy', f));
+
+/** Every migration that predates the hardening migration. */
+const priorMigrations = () =>
+  fs.readdirSync(path.join(supabaseDir, 'migrations')).sort()
+    .filter((f) => f < '20261126000001')
+    .map((f) => path.join(supabaseDir, 'migrations', f));
+
+export async function buildBaseline({ verbose = false } = {}) {
+  const db = new PGlite({ extensions: { uuid_ossp, pgcrypto } });
+  await db.exec(fs.readFileSync(path.join(here, 'shim.sql'), 'utf8'));
+  const failures = [];
+  for (const file of [...LEGACY_ORDER, ...priorMigrations()]) {
+    try {
+      await db.exec(fs.readFileSync(file, 'utf8'));
+      if (verbose) console.log('ok  ', path.relative(supabaseDir, file));
+    } catch (e) {
+      failures.push([path.relative(supabaseDir, file), e.message]);
+      if (verbose) console.log('FAIL', path.relative(supabaseDir, file), '->', e.message.slice(0, 140));
+    }
+  }
+  return { db, failures };
+}

@@ -514,7 +514,7 @@ export async function makeDecision(
     
     // Audit log
     const { data: user } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('email, role')
       .eq('id', params.decided_by)
       .single<{ email: string; role: string }>();

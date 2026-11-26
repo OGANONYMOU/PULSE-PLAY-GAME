@@ -975,32 +975,16 @@ export function TournamentDetail() {
     if (tournament.entry_fee > 0 && !showIGNModal) { setShowIGNModal(true); return; }
     setJoining(true);
     try {
-      if (tournament.entry_fee > 0) {
-        const { error: feeErr } = await (supabase as any).rpc('deduct_entry_fee', {
-          p_tournament_id: tournament.id, p_user_id: user.id,
-        });
-        if (feeErr) throw new Error(feeErr.message);
-      }
-      const { error } = await supabase.from('tournament_participants').insert({
-        tournament_id: tournament.id, user_id: user.id,
-        in_game_username: inGameUsername.trim() || null,
-        status: 'joined',
-      } as never);
-      if (error?.code === '23505') {
-        // Unique constraint hit — might be a re-registration after withdrawal
-        const { error: rejoinErr } = await (supabase as any).rpc('rejoin_tournament', {
-          p_tournament_id: tournament.id,
-          p_in_game_username: inGameUsername.trim() || null,
-        });
-        if (!rejoinErr) {
-          toast.success('Registered! Check in before the tournament starts. 🎮');
-          setShowIGNModal(false); setInGameUsername('');
-          load();
-        } else {
-          toast.info('Already registered!');
-        }
-      } else if (error) throw new Error(error.message);
-      else {
+      // One atomic server-side call: validates window + capacity, charges the fee,
+      // registers (or re-registers after a withdrawal). Nothing is trusted from the client.
+      const { error } = await (supabase as any).rpc('join_tournament', {
+        p_tournament_id: tournament.id,
+        p_in_game_username: inGameUsername.trim() || null,
+      });
+      if (error) {
+        if (error.message === 'Already registered') toast.info('Already registered!');
+        else throw new Error(error.message);
+      } else {
         toast.success('Registered! Check in before the tournament starts. 🎮');
         setShowIGNModal(false); setInGameUsername('');
         load();

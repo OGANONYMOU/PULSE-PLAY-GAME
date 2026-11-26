@@ -1,13 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Wallet as WalletIcon, User, ArrowUpRight, ArrowDownRight, ShieldCheck, Info } from 'lucide-react';
+import { Wallet as WalletIcon, User, ArrowUpRight, ArrowDownRight, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { formatDistanceToNow } from 'date-fns';
 
-// 1 PulsePoint = ₦1 — update when a real conversion rate is set
-export const PP_TO_NAIRA_RATE = 1;
-const MIN_REDEEM_PP = 500;
 
 export function Wallet(): React.ReactElement {
   const { user, isLoading: authLoading } = useAuth();
@@ -37,9 +34,6 @@ export function Wallet(): React.ReactElement {
     );
   }
 
-  const nairaValue = balance * PP_TO_NAIRA_RATE;
-  const canRedeem = balance >= MIN_REDEEM_PP;
-
   return (
     <div className="min-h-screen pt-20 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
@@ -55,31 +49,22 @@ export function Wallet(): React.ReactElement {
           <p className="font-orbitron text-4xl sm:text-5xl font-black gradient-text mb-1">
             {loading ? '—' : balance.toLocaleString()} <span className="text-lg font-bold text-white/50">PP</span>
           </p>
-          <p className="text-white/40 text-sm">≈ ₦{nairaValue.toLocaleString()}</p>
+          <p className="text-white/40 text-sm">Use PulsePoints to enter tournaments.</p>
         </div>
 
-        {/* Redeem */}
+        {/* Cash-out is not live yet — say so plainly rather than imply it is. */}
         <div className="rounded-2xl bg-white/5 border border-white/10 p-5 sm:p-6 mb-6">
           <h2 className="font-orbitron font-bold text-sm text-white mb-3 flex items-center gap-2">
-            <ArrowUpRight className="w-4 h-4 text-cyan-400" /> Redeem
+            <ArrowUpRight className="w-4 h-4 text-cyan-400" /> Cash redemption
           </h2>
-          <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 w-fit">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-xs font-bold text-emerald-400">Payouts powered by Paystack</span>
+          <div className="flex items-start gap-2 text-xs text-white/50">
+            <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+            <p>
+              Cash payouts are not available yet. PulsePoints currently have no cash value and
+              can only be used on PulsePlay. We'll announce redemption — including the rate and
+              any minimum — before it opens.
+            </p>
           </div>
-          <div className="space-y-1.5 text-xs text-white/50 mb-4">
-            <p>Conversion rate: 1 PP = ₦{PP_TO_NAIRA_RATE}</p>
-            <p>Minimum redemption: {MIN_REDEEM_PP.toLocaleString()} PP</p>
-          </div>
-          <Button disabled className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold disabled:opacity-50">
-            Redeem to Paystack
-          </Button>
-          <p className="text-[11px] text-white/35 mt-2 flex items-center gap-1.5">
-            <Info className="w-3 h-3 flex-shrink-0" />
-            {canRedeem
-              ? 'Redemption opens once Paystack payout integration is live.'
-              : `You need at least ${MIN_REDEEM_PP.toLocaleString()} PP to redeem.`}
-          </p>
         </div>
 
         {/* Transaction history */}
