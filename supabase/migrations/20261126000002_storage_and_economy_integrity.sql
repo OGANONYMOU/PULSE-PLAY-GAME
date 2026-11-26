@@ -48,9 +48,7 @@ begin
         join public.tournaments t on t.id = f.tournament_id
        where f.id::text = v_ref
          and (t.created_by = v_uid
-              or exists (select 1 from public.tournament_participants p
-                          where p.user_id = v_uid
-                            and p.id in (f.home_participant_id, f.away_participant_id))));
+              or v_uid in (f.home_participant_id, f.away_participant_id)));   -- these columns hold user ids
   end if;
   return false;                                                          -- e.g. evidence/… is staff-only
 end;
@@ -98,6 +96,28 @@ begin
            and (storage.filename(name) like auth.uid()::text || '-%' or public.is_staff()));
 end $$;
 
+-- Clip comment counter is derived (the client can no longer write clips.comments_count).
+do $$
+begin
+  if to_regclass('public.clips') is null or to_regclass('public.clip_comments') is null then return; end if;
+  create or replace function public.sync_clip_comment_count()
+  returns trigger language plpgsql security definer
+  set search_path = public, extensions, pg_temp as $f$
+  declare v_clip uuid := coalesce(new.clip_id, old.clip_id);
+  begin
+    update public.clips set comments_count = (select count(*) from public.clip_comments where clip_id = v_clip)
+     where id = v_clip;
+    return null;
+  end $f$;
+  revoke all on function public.sync_clip_comment_count() from public, anon, authenticated;
+  drop trigger if exists trg_sync_clip_comment_count on public.clip_comments;
+  create trigger trg_sync_clip_comment_count
+    after insert or delete on public.clip_comments
+    for each row execute function public.sync_clip_comment_count();
+  -- Backfill so existing clips show the real number.
+  update public.clips c set comments_count = (select count(*) from public.clip_comments where clip_id = c.id);
+end $$;
+
 -- ── §2  Tournaments ──────────────────────────────────────────────────────────
 create or replace function public._num(p_text text)
 returns numeric language sql immutable as $$
@@ -121,9 +141,17 @@ begin
   v_fee := public._num(n_j ->> 'entry_fee');
   v_max := public._num(n_j ->> 'max_players');
   v_prz := public._num(n_j ->> 'prize_amount');
+
   -- Community tournaments are fee-funded: they cannot promise more than they collect.
-  -- (Platform-sponsored prizes are created by staff, who bypass this.)
-  if v_prz > v_fee * v_max then
+  -- (Platform-sponsored prizes are created by staff, who bypass this.) On UPDATE the rule
+  -- applies only when the economics actually change, so pre-existing rows that predate it
+  -- (e.g. a free tournament with a sponsored prize) can still be started/completed by their host.
+  o_j := case when tg_op = 'UPDATE' then to_jsonb(old) end;
+  if (tg_op = 'INSERT'
+      or n_j -> 'entry_fee'    is distinct from o_j -> 'entry_fee'
+      or n_j -> 'max_players'  is distinct from o_j -> 'max_players'
+      or n_j -> 'prize_amount' is distinct from o_j -> 'prize_amount')
+     and v_prz > v_fee * v_max then
     raise exception 'Prize pool (%) cannot exceed total entry fees (% × % players) for community tournaments',
       v_prz, v_fee, v_max using errcode = '23514';
   end if;
@@ -134,7 +162,6 @@ begin
     return new;
   end if;
 
-  o_j := to_jsonb(old);
   if n_j -> 'created_by' is distinct from o_j -> 'created_by' then
     raise exception 'tournament creator cannot be changed' using errcode = '42501';
   end if;

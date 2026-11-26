@@ -28,6 +28,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FixtureResultModal, type Fixture, type StaffRole } from './Fixtureresultmodal';
 import { RoomCodePanel } from './RoomCodePanel';
+import { escapeLike } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -320,7 +321,7 @@ export function TournamentOrganizerPanel({
     try {
       const { data: target } = await supabase
         .from('profiles').select('id, username')
-        .ilike('username', inviteUsername.trim())
+        .ilike('username', escapeLike(inviteUsername.trim()))   // exact, case-insensitive; no wildcards
         .single<{ id: string; username: string }>();
 
       if (!target) { toast.error('User not found'); setInviting(false); return; }

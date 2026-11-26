@@ -29,6 +29,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow, subDays, subHours, isAfter, parseISO } from 'date-fns';
+import { orContains } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -291,7 +292,7 @@ export function AdminAuditLog(): React.ReactElement {
     try {
       let query = supabase
         .from('audit_logs')
-        .select('*, profiles:actor_id(username, email, avatar_url)')
+        .select('*, profiles:actor_id(username, avatar_url)')   // email is private; the log row already carries actor_email
         .order('created_at', { ascending: false })
         .limit(100);
 
@@ -316,9 +317,7 @@ export function AdminAuditLog(): React.ReactElement {
 
       // Apply search filter
       if (searchQuery) {
-        query = query.or(
-          `action.ilike.%${searchQuery}%,target_name.ilike.%${searchQuery}%,actor_email.ilike.%${searchQuery}%`
-        );
+        query = query.or(orContains(['action', 'target_name', 'actor_email'], searchQuery));
       }
 
       const { data, error } = await query;

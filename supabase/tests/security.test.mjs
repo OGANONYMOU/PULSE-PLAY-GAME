@@ -5,13 +5,18 @@ import fs from 'node:fs';
 import { buildBaseline, MIGRATIONS } from './load.mjs';
 process.on('uncaughtException',e=>{console.log('FATAL:',e.message,e.detail||'');process.exit(2)});
 const {db}=await buildBaseline();
-const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-0000-00000000000b',mod:'00000000-0000-0000-0000-0000000000a1',adm:'00000000-0000-0000-0000-0000000000a2',sup:'00000000-0000-0000-0000-0000000000a3',eve:'00000000-0000-0000-0000-0000000000e1'};
+const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-0000-00000000000b',mod:'00000000-0000-0000-0000-0000000000a1',adm:'00000000-0000-0000-0000-0000000000a2',sup:'00000000-0000-0000-0000-0000000000a3',eve:'00000000-0000-0000-0000-0000000000e1',zed:'00000000-0000-0000-0000-0000000000f1'};
 const T='10000000-0000-0000-0000-000000000001', TFREE='10000000-0000-0000-0000-000000000002', TFULL='10000000-0000-0000-0000-000000000003';
 // fixtures the legacy files fail to create
 await db.exec(`create table if not exists public.gamercred_events(id uuid primary key default gen_random_uuid(), user_id uuid, event_type text, points int, meta jsonb, created_at timestamptz default now());
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
  alter table public.profiles add column if not exists ban_reason text;
  create policy "fixture: users create own tournaments" on public.tournaments for insert to authenticated with check (created_by = auth.uid());
+ create table if not exists public.clip_comments(id uuid primary key default gen_random_uuid(), clip_id uuid references public.clips(id) on delete cascade, author_id uuid, content text, created_at timestamptz default now());
+ alter table public.clips add column if not exists comments_count int not null default 0;
+ create table if not exists public.tournament_fixtures(id uuid primary key default gen_random_uuid(), tournament_id uuid, home_participant_id uuid, away_participant_id uuid, status text default 'scheduled');
+ alter table public.tournament_participants drop constraint if exists tournament_participants_status_check;
+ alter table public.tournament_participants add constraint tournament_participants_status_check check (status in ('joined','checked_in','dropped','withdrawn'));
  create table if not exists public.global_permissions(id uuid primary key default gen_random_uuid(), user_id uuid, permission text, scope_type text default 'global', scope_id uuid, is_active boolean default true);
  create policy "Users can update own participation" on public.tournament_participants for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
  alter table public.profiles add column if not exists gamercred_score int not null default 0;
@@ -20,7 +25,7 @@ async function seed(){
   for(const [n,id] of Object.entries(U)){
     await db.query("insert into auth.users(id,email) values($1,$2) on conflict do nothing",[id,n+'@x.test']);
     await db.query("insert into public.profiles(id,username,email,phone,first_name,role) values($1,$2,$3,'0800','F',$4) on conflict (id) do update set role=excluded.role, username=excluded.username, email=excluded.email, phone='0800', first_name='F'",
-      [id,n,n+'@x.test',{alice:'USER',bob:'USER',mod:'MODERATOR',adm:'ADMIN',sup:'SUPER_ADMIN',eve:'USER'}[n]]);
+      [id,n,n+'@x.test',{alice:'USER',bob:'USER',mod:'MODERATOR',adm:'ADMIN',sup:'SUPER_ADMIN',eve:'USER',zed:'USER'}[n]]);
   }
   await db.query("delete from public.pulsepoints_ledger"); await db.query("delete from public.tournament_participants");
   await db.query("insert into public.pulsepoints_ledger(user_id,delta,reason,balance_after) values($1,500,'seed',500)",[U.alice]);
@@ -190,18 +195,29 @@ r=await tryq(U.bob,"delete from public.clip_interactions where clip_id=$1 and us
 check('user can unlike', r.ok, r.err);
 check('  likes_count back to 0', (await sup("select likes_count c from public.clips where id=$1",[CLIP]))[0].c===0);
 
-// ---- advance_match_winner: wrapper enforces who/what
+// ---- advance_match_winner*: internal; staff/host use admin_* entry points; players use confirm flow
 const M='30000000-0000-0000-0000-000000000001';
 await sup("delete from public.matches");
 await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M,TFREE,U.alice,U.bob]);
 r=await tryq(U.alice,"select public.advance_match_winner($1,$2)",[M,U.alice]);
-check('a player can no longer declare themselves winner', !r.ok && /Only staff|authori/i.test(r.err), JSON.stringify(r));
-r=await tryq(U.mod,"select public.advance_match_winner($1,$2)",[M,U.adm]);
+check('the raw advance_match_winner is not callable by API roles at all', !r.ok && /permission denied/i.test(r.err), JSON.stringify(r));
+r=await tryq(U.alice,"select public.admin_advance_match_winner($1,$2)",[M,U.alice]);
+check('a player cannot declare themselves winner via the admin entry point', !r.ok && /Only staff/.test(r.err), JSON.stringify(r));
+r=await tryq(U.mod,"select public.admin_advance_match_winner($1,$2)",[M,U.adm]);
 check('staff cannot set a winner who is not a player', !r.ok && /must be one of/.test(r.err), JSON.stringify(r));
-r=await tryq(U.adm,"select public.advance_match_winner($1,$2)",[M,U.bob]);
+r=await tryq(U.adm,"select public.admin_advance_match_winner($1,$2)",[M,U.bob]);
 check('admin can set a valid winner', r.ok, r.err);
 check('  winner persisted', (await sup("select winner_id w from public.matches where id=$1",[M]))[0].w===U.bob);
 
+// ---- player confirm flow must keep working (confirm_match_result -> internal advance)
+const M2='30000000-0000-0000-0000-000000000002', REP='31000000-0000-0000-0000-000000000001';
+await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M2,TFREE,U.alice,U.bob]);
+await sup("insert into public.match_reports(id,match_id,reporter_id,player1_score,player2_score,proof_url,proof_storage_key,status) values($1,$2,$3,2,1,'proof:x','proofs/x','pending')",[REP,M2,U.alice]);
+r=await tryq(U.bob,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
+check('opponent (non-staff) can confirm a reported result and the bracket advances', r.ok, r.err);
+check('  winner recorded as the reporter (2-1)', (await sup("select winner_id w from public.matches where id=$1",[M2]))[0].w===U.alice);
+r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
+check('a non-participant cannot confirm', !r.ok, JSON.stringify(r));
 
 // ════════ Migration 2: economy integrity ════════
 const tins = (uid, id, fee, max, prize, extra='') => tryq(uid,
@@ -275,6 +291,80 @@ r=await tryq(U.eve,"delete from storage.objects where name=$1",[P]);
 check("unrelated user cannot delete someone else's proof", r.ok && r.n===0, JSON.stringify(r));
 r=await tryq(U.alice,"delete from storage.objects where name=$1",[P]);
 check('uploader can delete their own proof', r.ok && r.n===1, JSON.stringify(r));
+
+// ════════ Review fixes ════════
+// -- withdraw / rejoin money flow (ledger-based refund, charged once per join)
+const bal=async(uid)=>(await sup("select coalesce(sum(delta),0)::int s from public.pulsepoints_ledger where user_id=$1",[uid]))[0].s;
+const TW='60000000-0000-0000-0000-000000000001';
+await sup("insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,entry_fee,created_by) values($1,'W',now()+interval '1 day','0','2h','upcoming',8,200,$2) on conflict (id) do nothing",[TW,U.sup]);
+await sup("delete from public.pulsepoints_ledger where user_id=$1",[U.bob]);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,balance_after) values($1,1000,'seed',1000)",[U.bob]);
+r=await tryq(U.bob,"select public.join_tournament($1,'b')",[TW]);                    check('paid join succeeds', r.ok, r.err);
+const afterJoin=await bal(U.bob);
+check('  fee charged once (1000 → 800, +10 join bonus)', afterJoin===810, `balance=${afterJoin}`);
+r=await tryq(U.bob,"select public.withdraw_from_tournament($1)",[TW]);               check('withdraw succeeds before the bracket exists', r.ok, r.err);
+check('  exactly the amount paid is refunded', (await bal(U.bob))===afterJoin+200, `balance=${await bal(U.bob)}`);
+r=await tryq(U.bob,"select public.withdraw_from_tournament($1)",[TW]);               check('withdrawing twice is rejected (no double refund)', !r.ok && /already withdrawn/.test(r.err), JSON.stringify(r));
+r=await tryq(U.bob,"select public.join_tournament($1,'b')",[TW]);                    check('rejoin after withdrawal succeeds…', r.ok, r.err);
+check('  …and is charged again (no free re-entry)', (await bal(U.bob))===afterJoin, `balance=${await bal(U.bob)} expected ${afterJoin}`);
+await tryq(U.bob,"select public.withdraw_from_tournament($1)",[TW]);
+check('  join→withdraw→join→withdraw nets to zero fee cost', (await bal(U.bob))===afterJoin+200);
+// registered without ever paying (e.g. via an old unpaid path): refund must be 0
+await sup("insert into public.tournament_participants(tournament_id,user_id,status) values($1,$2,'joined') on conflict (tournament_id,user_id) do update set status='joined'",[TW,U.zed]);
+const zedBefore=await bal(U.zed);
+r=await tryq(U.zed,"select (public.withdraw_from_tournament($1)->>'refunded')::int as refunded",[TW]);
+check('a user who never paid gets no refund on withdrawal', r.ok && r.rows[0].refunded===0 && (await bal(U.zed))===zedBefore, JSON.stringify(r));
+
+// -- fixture evidence: home/away columns hold USER ids
+const FX='70000000-0000-0000-0000-000000000001';
+await sup("insert into public.tournament_fixtures(id,tournament_id,home_participant_id,away_participant_id) values($1,$2,$3,$4)",[FX,TFREE,U.alice,U.bob]);
+await sup("insert into storage.objects(bucket_id,name,owner) values('match-proofs',$1,$2)",[`fixtures/${FX}/${U.alice}-9.png`,U.alice]);
+const FP=`fixtures/${FX}/${U.alice}-9.png`;
+check('the away player can read fixture evidence', (await sel(U.bob,FP)).rows?.[0]?.c===1);
+check('an unrelated user cannot read fixture evidence', (await sel(U.eve,FP)).rows?.[0]?.c===0);
+
+// -- hosts can still run legacy tournaments whose prize predates the fee rule
+const TL='80000000-0000-0000-0000-000000000001';
+await sup("insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,entry_fee,prize_amount,created_by) values($1,'Legacy',now()+interval '1 day','0','2h','upcoming',8,0,5000,$2) on conflict (id) do nothing",[TL,U.alice]);
+r=await tryq(U.alice,"update public.tournaments set status='ongoing' where id=$1",[TL]);
+check('host can start a legacy tournament whose prize exceeds its fees', r.ok && r.n===1, r.err);
+r=await tryq(U.alice,"update public.tournaments set prize_amount=9000 where id=$1",[TL]);
+check('  but cannot raise the prize beyond what fees fund', !r.ok && /cannot exceed/.test(r.err), JSON.stringify(r));
+
+// -- clip comment counter is trigger-derived
+await sup("insert into public.clips(id,user_id,title,description,object_key,duration_secs,is_published) values('20000000-0000-0000-0000-000000000009',$1,'t','d','k2',5,true) on conflict do nothing",[U.alice]);
+r=await tryq(U.bob,"insert into public.clip_comments(clip_id,author_id,content) values('20000000-0000-0000-0000-000000000009',$1,'hi')",[U.bob]);
+check('commenting works', r.ok, r.err);
+check('  comments_count derived by trigger (=1)', (await sup("select comments_count c from public.clips where id='20000000-0000-0000-0000-000000000009'"))[0].c===1);
+r=await tryq(U.alice,"update public.clips set comments_count=99 where id='20000000-0000-0000-0000-000000000009'");
+check('  and cannot be forged from the client', !r.ok, JSON.stringify(r));
+
+// -- notifications between people who share a tournament (e.g. dispute notices)
+await sup("delete from public.notification_rate_log");
+await sup("insert into public.tournament_participants(tournament_id,user_id,status) values($1,$2,'joined'),($1,$3,'joined') on conflict do nothing",[TFREE,U.alice,U.bob]);
+r=await tryq(U.alice,"select public.create_notification($1,'follow','Dispute filed')",[U.bob]);
+check('opponent can notify the other player (dispute notice)', r.ok, r.err);
+r=await tryq(U.eve,"select public.create_notification($1,'follow','spam')",[U.alice]);
+check('a stranger still cannot notify', !r.ok, JSON.stringify(r));
+let lastOk=true; for(let i=0;i<12;i++){ const x=await tryq(U.alice,"select public.create_notification($1,'follow','n')",[U.bob]); lastOk=x.ok; }
+check('notifying others is rate-limited (10/hour)', lastOk===false);
+
+// -- admin_delete_user
+await sup("delete from public.tournament_participants where user_id=$1",[U.zed]);
+r=await tryq(U.adm,"select public.admin_delete_user($1)",[U.zed]);          check('an ADMIN (not super) cannot delete users', !r.ok, JSON.stringify(r));
+r=await tryq(U.sup,"select public.admin_delete_user($1)",[U.sup]);          check('a super admin cannot delete themselves', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"delete from public.profiles where id=$1",[U.zed]);    check('direct DELETE on profiles is denied', !r.ok, JSON.stringify(r));
+r=await tryq(U.sup,"select public.admin_delete_user($1)",[U.zed]);          check('a super admin can delete a user', r.ok, r.err);
+check('  the profile is gone', (await sup("select count(*)::int c from public.profiles where id=$1",[U.zed]))[0].c===0);
+
+// -- award_gamercred returns the XP/level shape the client expects
+await sup("delete from public.gamercred_events where user_id=$1",[U.eve]);
+await sup("insert into public.gamercred_events(user_id,event_type,points,created_at) values($1,'seed',95,now()-interval '3 days')",[U.eve]);
+r=await tryq(U.eve,"select public.award_gamercred($1,'post_created',0,'{}') as res",[U.eve]);
+check('award returns {xp, level, leveled_up, old_level, xp_gained}', r.ok && r.rows[0].res.xp_gained===5 && r.rows[0].res.xp===100 && r.rows[0].res.level===2 && r.rows[0].res.leveled_up===true && r.rows[0].res.old_level===1, JSON.stringify(r));
+r=await tryq(U.eve,"select public.award_gamercred($1,'daily_login',0,'{}') as res",[U.eve]);
+r=await tryq(U.eve,"select public.award_gamercred($1,'daily_login',0,'{}') as res",[U.eve]);
+check('a repeated one-shot award reports 0 XP instead of failing', r.ok && r.rows[0].res.xp_gained===0, JSON.stringify(r));
 
 // default privileges: no function executable by anon except allowlist
 const leak=await sup(`select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f'

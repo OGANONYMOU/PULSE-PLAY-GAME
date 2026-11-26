@@ -85,7 +85,7 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
 }
 
 // ── Clip comments ──────────────────────────────────────────────────────────
-function ClipComments({ clipId, count, onCommentPosted }: { clipId: string; count: number; onCommentPosted: () => void }) {
+function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPosted: () => void }) {
   const { user, isAuthenticated } = useAuth();
   const [comments, setComments] = useState<Array<{ id: string; content: string; created_at: string; profiles: { username: string; avatar_url: string | null } | null }>>([]);
   const [text, setText] = useState('');
@@ -113,7 +113,7 @@ function ClipComments({ clipId, count, onCommentPosted }: { clipId: string; coun
       setBusy(false);
       return;
     }
-    await supabase.from('clips').update({ comments_count: count + 1 } as never).eq('id', clipId);
+    // clips.comments_count is maintained by a database trigger.
     setText('');
     await load();
     onCommentPosted();
@@ -173,7 +173,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
     if (liked) return;
     setLiked(true); setLikes(l => l + 1);
     await supabase.from('clip_interactions').insert({ clip_id: clip.id, user_id: user.id, type: 'like' } as never);
-    await supabase.from('clips').update({ likes_count: likes + 1 } as never).eq('id', clip.id);
+    // clips.likes_count is maintained by a database trigger.
   };
 
   const handleDelete = async () => {
@@ -274,7 +274,7 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
             {showComments && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }}>
-                <ClipComments clipId={clip.id} count={clip.comments_count} onCommentPosted={() => setShowComments(false)} />
+                <ClipComments clipId={clip.id} onCommentPosted={() => setShowComments(false)} />
               </motion.div>
             )}
           </AnimatePresence>

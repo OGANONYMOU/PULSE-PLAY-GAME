@@ -746,7 +746,8 @@ export function AdminUsers(): React.ReactElement {
     if (!deleteTarget || !self) return;
     if (!isSuper) { toast.error('Super-admin only.'); return; }
     setActionLoading(true);
-    const { error } = await supabase.from('profiles').delete().eq('id', deleteTarget.id);
+    // Profiles can no longer be deleted directly from the client; a SUPER_ADMIN-only RPC does it.
+    const { error } = await (supabase as any).rpc('admin_delete_user', { p_user_id: deleteTarget.id });
     if (error) { toast.error('Failed: ' + error.message); setActionLoading(false); return; }
     await writeAudit({ actor_id: self.id, actor_role: self.role || 'admin' }, { action: 'delete_user', category: 'user', target_id: deleteTarget.id, target_type: 'user', metadata: { username: deleteTarget.username } });
     toast.success(`${deleteTarget.username} deleted.`);

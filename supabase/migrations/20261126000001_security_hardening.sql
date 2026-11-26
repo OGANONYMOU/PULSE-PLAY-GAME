@@ -10,7 +10,8 @@
 --   §4  Clip counters: server-maintained, not client-editable
 --   §5  award_gamercred: self-only, server-defined points, capped
 --   §6  Notifications / warnings: no spam, staff-only moderation
---   §7  advance_match_winner: staff/host only, winner must be a player
+--   §7  advance_match_winner*: internal; checked admin_* entry points for staff/host
+--   §7b admin_delete_user (SUPER_ADMIN) — clients can no longer DELETE profiles
 --   §8  Function grants: revoke PUBLIC/anon, explicit allowlist; pin search_path
 --   §9  Realtime: stop broadcasting profiles (contains PII)
 --
@@ -305,6 +306,98 @@ set search_path = public, extensions, pg_temp as $$
   select public.join_tournament(p_tournament_id, p_in_game_username)
 $$;
 
+-- Withdrawal: refund exactly what this user paid (from the ledger), never more.
+drop function if exists public.withdraw_from_tournament(uuid);
+create or replace function public.withdraw_from_tournament(p_tournament_id uuid)
+returns jsonb language plpgsql security definer
+set search_path = public, extensions, pg_temp as $$
+declare
+  v_uid       uuid := auth.uid();
+  v_t         public.tournaments%rowtype;
+  v_p         public.tournament_participants%rowtype;
+  v_refunded  int := 0;
+  v_walkovers int := 0;
+  v_net_paid  int;
+  v_username  text;
+  v_rec       record;
+  v_opp       uuid;
+begin
+  if v_uid is null then raise exception 'Not authenticated' using errcode = '42501'; end if;
+
+  select * into v_t from public.tournaments where id = p_tournament_id for update;
+  if not found then raise exception 'Tournament not found'; end if;
+  if v_t.status = 'completed' then raise exception 'Cannot withdraw from a completed tournament'; end if;
+  if v_t.status = 'cancelled' then raise exception 'Tournament is cancelled'; end if;
+
+  select * into v_p from public.tournament_participants
+   where tournament_id = p_tournament_id and user_id = v_uid for update;
+  if not found then raise exception 'not registered'; end if;
+  if v_p.status = 'withdrawn' then raise exception 'already withdrawn'; end if;
+
+  update public.tournament_participants set status = 'withdrawn' where id = v_p.id;
+  update public.tournaments set current_players = greatest(0, current_players - 1) where id = p_tournament_id;
+
+  if not coalesce(v_t.bracket_generated, false) then
+    perform pg_advisory_xact_lock(hashtextextended('pp:' || v_uid::text, 0));
+    select coalesce(-sum(delta) filter (where ref_type = 'tournament_entry'), 0)
+         - coalesce( sum(delta) filter (where ref_type = 'tournament_refund'), 0)
+      into v_net_paid
+      from public.pulsepoints_ledger where user_id = v_uid and ref_id = p_tournament_id;
+    if v_net_paid > 0 then
+      insert into public.pulsepoints_ledger (user_id, delta, reason, ref_type, ref_id, balance_after)
+      values (v_uid, v_net_paid, 'Refund: withdrew from ' || v_t.name, 'tournament_refund', p_tournament_id,
+              coalesce((select sum(delta) from public.pulsepoints_ledger where user_id = v_uid), 0) + v_net_paid);
+      insert into public.tournament_wallet_transactions
+        (tournament_id, user_id, type, amount, currency, status, ref_type, ref_id)
+      values (p_tournament_id, v_uid, 'refund', v_net_paid, 'PulsePoints', 'completed', 'tournament', p_tournament_id);
+      v_refunded := v_net_paid;
+    end if;
+  else
+    -- Bracket already built: the opponent advances on a walkover (no refund).
+    for v_rec in
+      select id, player1_id, player2_id, next_match_id, next_match_slot from public.matches
+       where tournament_id = p_tournament_id and status in ('scheduled', 'in_progress')
+         and (player1_id = v_uid or player2_id = v_uid)
+    loop
+      v_opp := case when v_rec.player1_id = v_uid then v_rec.player2_id else v_rec.player1_id end;
+      update public.matches set status = 'walkover', winner_id = v_opp where id = v_rec.id;
+      if v_rec.next_match_id is not null and v_opp is not null then
+        update public.matches set
+          player1_id = case when v_rec.next_match_slot = 1 then v_opp else player1_id end,
+          player2_id = case when v_rec.next_match_slot = 2 then v_opp else player2_id end
+         where id = v_rec.next_match_id;
+      end if;
+      v_walkovers := v_walkovers + 1;
+    end loop;
+
+    if to_regclass('public.tournament_fixtures') is not null then
+      for v_rec in execute
+        'select id, home_participant_id, away_participant_id from public.tournament_fixtures
+          where tournament_id = $1 and status = ''scheduled''
+            and (home_participant_id = $2 or away_participant_id = $2)'
+        using p_tournament_id, v_uid
+      loop
+        v_opp := case when v_rec.home_participant_id = v_uid then v_rec.away_participant_id else v_rec.home_participant_id end;
+        execute 'update public.tournament_fixtures set status = ''cancelled'', winner_id = $2, is_walkover = true where id = $1'
+          using v_rec.id, v_opp;
+        v_walkovers := v_walkovers + 1;
+      end loop;
+    end if;
+  end if;
+
+  -- Feed post is cosmetic: never let a schema difference block a withdrawal.
+  begin
+    select username into v_username from public.profiles where id = v_uid;
+    execute 'insert into public.tournament_posts (tournament_id, type, content) values ($1, ''system'', $2)'
+      using p_tournament_id, coalesce(v_username, 'A player') || ' has withdrawn from the tournament.';
+  exception when others then null;
+  end;
+
+  return jsonb_build_object('refunded', v_refunded, 'walkovers_awarded', v_walkovers,
+                            'bracket_generated', coalesce(v_t.bracket_generated, false));
+end;
+$$;
+
 -- Clients no longer insert / update / delete participation rows directly.
 -- (Staff/host policies on this table are left untouched.)
 do $$
@@ -367,7 +460,8 @@ end $$;
 
 drop function if exists public.increment_clip_likes(uuid, integer);
 
--- ── §5  award_gamercred: self-only, server-defined points, daily cap ─────────
+-- ── §5  award_gamercred: self-only, server-defined points, daily cap, XP + level ──
+-- Level formula matches the client: XP to reach level L is (L-1)^2 * 100.
 drop function if exists public.award_gamercred(uuid, text, integer, jsonb);
 
 create or replace function public.award_gamercred(
@@ -375,12 +469,17 @@ create or replace function public.award_gamercred(
   p_event   text,
   p_points  integer default 0,      -- ignored: kept for client compatibility
   p_meta    jsonb   default '{}'
-) returns void language plpgsql security definer
+) returns jsonb language plpgsql security definer
 set search_path = public, extensions, pg_temp as $$
 declare
-  v_uid    uuid := auth.uid();
-  v_points int;
-  v_today  int;
+  v_uid       uuid := auth.uid();
+  v_points    int;
+  v_today     int;
+  v_prof      jsonb;
+  v_old_xp    int;
+  v_new_xp    int;
+  v_old_level int;
+  v_new_level int;
   -- Events a client may claim for itself. Outcome events (tournament_won,
   -- match_won, dispute_won, account_verified …) must be awarded by the server.
   v_table constant jsonb := '{
@@ -396,26 +495,46 @@ begin
   end if;
   v_points := (v_table ->> p_event)::int;
 
-  -- one-shot events
-  if p_event in ('daily_login', 'profile_completed', 'first_tournament') then
-    if exists (select 1 from public.gamercred_events
-                where user_id = v_uid and event_type = p_event
-                  and (p_event <> 'daily_login' or created_at > now() - interval '20 hours')) then
-      return;
-    end if;
-  end if;
+  select to_jsonb(p) into v_prof from public.profiles p where id = v_uid;
+  v_old_xp := coalesce((v_prof ->> 'xp')::int,
+                       (select coalesce(sum(points), 0) from public.gamercred_events where user_id = v_uid));
+  v_old_level := floor(sqrt(v_old_xp / 100.0))::int + 1;
 
+  -- Nothing to award (one-shot already claimed, or daily cap reached): report 0 XP.
+  if p_event in ('daily_login', 'profile_completed', 'first_tournament')
+     and exists (select 1 from public.gamercred_events
+                  where user_id = v_uid and event_type = p_event
+                    and (p_event <> 'daily_login' or created_at > now() - interval '20 hours')) then
+    return jsonb_build_object('xp', v_old_xp, 'level', v_old_level, 'leveled_up', false, 'old_level', v_old_level, 'xp_gained', 0);
+  end if;
   select coalesce(sum(points), 0) into v_today from public.gamercred_events
    where user_id = v_uid and created_at > now() - interval '24 hours';
-  if v_today + v_points > c_daily_cap then return; end if;
+  if v_today + v_points > c_daily_cap then
+    return jsonb_build_object('xp', v_old_xp, 'level', v_old_level, 'leveled_up', false, 'old_level', v_old_level, 'xp_gained', 0);
+  end if;
 
   insert into public.gamercred_events (user_id, event_type, points, meta)
   values (v_uid, p_event, v_points, coalesce(p_meta, '{}'));
 
-  if exists (select 1 from information_schema.columns
-              where table_schema = 'public' and table_name = 'profiles' and column_name = 'gamercred_score') then
+  v_new_xp := v_old_xp + v_points;
+  v_new_level := floor(sqrt(v_new_xp / 100.0))::int + 1;
+
+  if v_prof ? 'gamercred_score' then
     update public.profiles set gamercred_score = greatest(0, gamercred_score + v_points) where id = v_uid;
   end if;
+  if v_prof ? 'xp' then
+    update public.profiles set xp = v_new_xp where id = v_uid;
+  end if;
+  if v_prof ? 'level' then
+    update public.profiles set level = v_new_level where id = v_uid;
+  end if;
+  if to_regclass('public.xp_events') is not null then
+    execute 'insert into public.xp_events (user_id, event_type, xp_gained, meta) values ($1, $2, $3, $4)'
+      using v_uid, p_event, v_points, coalesce(p_meta, '{}');
+  end if;
+
+  return jsonb_build_object('xp', v_new_xp, 'level', v_new_level, 'leveled_up', v_new_level > v_old_level,
+                            'old_level', v_old_level, 'xp_gained', v_points);
 end;
 $$;
 
@@ -434,6 +553,29 @@ begin
   revoke insert on public.notifications from anon;
 end $$;
 
+create table if not exists public.notification_rate_log (
+  id        bigserial primary key,
+  sender_id uuid not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_notification_rate_log on public.notification_rate_log (sender_id, created_at desc);
+alter table public.notification_rate_log enable row level security;   -- no policies: server only
+revoke all on public.notification_rate_log from anon, authenticated;
+
+-- True when two users are in a tournament together (as entrants) or one hosts the other's.
+create or replace function public.shares_tournament(p_a uuid, p_b uuid)
+returns boolean language sql stable security definer
+set search_path = public, extensions, pg_temp as $$
+  select exists (
+    select 1 from public.tournament_participants x
+      join public.tournament_participants y on y.tournament_id = x.tournament_id
+     where x.user_id = p_a and y.user_id = p_b)
+  or exists (
+    select 1 from public.tournaments t
+      join public.tournament_participants p on p.tournament_id = t.id
+     where (t.created_by = p_a and p.user_id = p_b) or (t.created_by = p_b and p.user_id = p_a))
+$$;
+
 drop function if exists public.create_notification(uuid, text, text, text, text);
 create or replace function public.create_notification(
   user_id uuid, type text, title text, message text default null, link text default null
@@ -443,9 +585,19 @@ declare
   v_cols text[];
   v_msg  text;
 begin
-  -- Only staff may notify other users; anyone may notify themselves.
-  if auth.uid() is null or (create_notification.user_id <> auth.uid() and not public.is_staff()) then
-    raise exception 'not allowed to notify this user' using errcode = '42501';
+  -- Staff may notify anyone; anyone may notify themselves. Otherwise only someone you share a
+  -- tournament with (opponent, fellow entrant or host) — e.g. "a dispute was filed against
+  -- you" — and at most 10 such notifications per hour per sender.
+  if auth.uid() is null then raise exception 'not authenticated' using errcode = '42501'; end if;
+  if create_notification.user_id <> auth.uid() and not public.is_staff() then
+    if not public.shares_tournament(auth.uid(), create_notification.user_id) then
+      raise exception 'not allowed to notify this user' using errcode = '42501';
+    end if;
+    if (select count(*) from public.notification_rate_log
+         where sender_id = auth.uid() and created_at > now() - interval '1 hour') >= 10 then
+      raise exception 'notification rate limit reached' using errcode = '42501';
+    end if;
+    insert into public.notification_rate_log (sender_id) values (auth.uid());
   end if;
 
   -- The notifications table exists in two shapes (message|body, with|without link).
@@ -484,39 +636,53 @@ begin
   end if;
 end $$;
 
--- ── §7  advance_match_winner: staff / host only; winner must be a player ─────
+-- ── §7  advance_match_winner*: internal only; staff/host use checked entry points ──
+-- The originals stay untouched and callable by other definer functions (notably
+-- confirm_match_result, which players trigger). API roles lose direct EXECUTE (§8) and
+-- go through admin_advance_match_winner*, which authorises and validates the winner.
 do $$
-declare v_def text;
+declare v text;
 begin
-  -- Wrap whatever is deployed (single-elim and double-elim) rather than re-implementing it.
-  for v_def in select unnest(array['advance_match_winner', 'advance_match_winner_double_elim']) loop
-    if to_regprocedure('public.' || v_def || '(uuid,uuid)') is not null
-       and to_regprocedure('public._' || v_def || '_unchecked(uuid,uuid)') is null then
-      execute format('alter function public.%I(uuid, uuid) rename to %I', v_def, '_' || v_def || '_unchecked');
+  foreach v in array array['advance_match_winner', 'advance_match_winner_double_elim'] loop
+    if to_regprocedure('public.' || v || '(uuid,uuid)') is not null then
       execute format($f$
-        create function public.%1$I(p_match_id uuid, p_winner_id uuid)
+        create or replace function public.admin_%1$s(p_match_id uuid, p_winner_id uuid)
         returns void language plpgsql security definer
         set search_path = public, extensions, pg_temp as $b$
-        declare m record; v_ok boolean;
+        declare m record;
         begin
           select player1_id, player2_id, tournament_id into m from public.matches where id = p_match_id;
           if not found then raise exception 'Match not found'; end if;
           if p_winner_id is distinct from m.player1_id and p_winner_id is distinct from m.player2_id then
             raise exception 'Winner must be one of the match players';
           end if;
-          v_ok := public.is_staff()
-               or coalesce(public.has_global_permission(auth.uid(), 'matches.resolve'), false)
-               or exists (select 1 from public.tournaments t where t.id = m.tournament_id and t.created_by = auth.uid());
-          if not v_ok then
+          if not (public.is_staff()
+                  or coalesce(public.has_global_permission(auth.uid(), 'matches.resolve'), false)
+                  or exists (select 1 from public.tournaments t where t.id = m.tournament_id and t.created_by = auth.uid())) then
             raise exception 'Only staff or the tournament host can set a match result' using errcode = '42501';
           end if;
-          perform public.%2$I(p_match_id, p_winner_id);
+          perform public.%1$I(p_match_id, p_winner_id);
         end $b$;
-      $f$, v_def, '_' || v_def || '_unchecked');
-      execute format('revoke all on function public.%I(uuid, uuid) from public, anon, authenticated', '_' || v_def || '_unchecked');
+      $f$, v);
     end if;
   end loop;
 end $$;
+
+-- ── §7b  User deletion: SUPER_ADMIN only (clients can no longer DELETE profiles) ──
+create or replace function public.admin_delete_user(p_user_id uuid)
+returns void language plpgsql security definer
+set search_path = public, extensions, pg_temp as $$
+begin
+  if public.auth_role() <> 'SUPER_ADMIN' then
+    raise exception 'Only a super admin can delete users' using errcode = '42501';
+  end if;
+  if p_user_id = auth.uid() then raise exception 'You cannot delete your own account here'; end if;
+  if (select role from public.profiles where id = p_user_id) = 'SUPER_ADMIN' then
+    raise exception 'Super admins cannot be deleted' using errcode = '42501';
+  end if;
+  delete from auth.users where id = p_user_id;      -- profiles (and dependants) cascade
+end;
+$$;
 
 -- ── §8  Function privileges: deny by default, explicit allowlist ─────────────
 do $$
@@ -524,7 +690,7 @@ declare
   f record;
   -- callable by signed-in users (each enforces its own authorisation)
   c_authenticated constant text[] := array[
-    'add_user_warning','advance_match_winner','advance_match_winner_double_elim','advance_swiss_round',
+    'add_user_warning','admin_advance_match_winner','admin_advance_match_winner_double_elim','admin_delete_user','advance_swiss_round',
     'append_case_history','auto_expire_tournaments','award_gamercred','can_host_for_organizer',
     'confirm_match_result','create_notification','generate_bracket','generate_bracket_double_elim',
     'generate_fixtures_auto','generate_group_stage_fixtures','generate_knockout_from_groups',
@@ -533,6 +699,7 @@ declare
     'is_admin_or_moderator','is_staff','auth_role','join_tournament','record_br_result',
     'record_fixture_result','record_offense','rejoin_tournament','submit_br_game_result',
     'tournament_check_in','upsert_br_scoring_config','upsert_room_code','withdraw_from_tournament'];
+  -- NB: advance_match_winner* and deduct_entry_fee are deliberately NOT here (internal only).
   -- also callable while signed out (RLS helpers + public stats)
   c_anon constant text[] := array[
     'auth_role','is_admin','is_staff','is_admin_or_moderator','has_global_permission',

@@ -13,10 +13,12 @@ grants are therefore the *only* security boundary. UI checks (`RequireAdmin`,
 | PII | `email`, `phone`, `first_name`, `last_name` are not selectable by `anon`/`authenticated`. Owner reads them via `my_profile`; staff via `admin_profiles`. New columns are private by default. |
 | Money / cred | No client INSERT/UPDATE/DELETE on `pulsepoints_ledger`, `tournament_wallet_transactions`, `gamercred_*`, `leaderboard_entries`. |
 | Joining | `join_tournament()` validates window, capacity, ban status, charges the fee under a per-user advisory lock, and registers — atomically. Client writes to `tournament_participants` are removed; `rejoin_tournament()` delegates so withdraw→rejoin can't skip the fee. |
-| Clips | `likes_count` etc. are trigger-derived and not client-writable. |
-| `award_gamercred` | Self only; server-defined points; whitelisted events; 100/day cap. |
-| Notifications | Only staff can insert directly; `create_notification()` allows self or staff. |
-| `advance_match_winner*` | Wrapped: staff / `matches.resolve` / host only, and the winner must be a player in the match. |
+| Clips | `likes_count` and `comments_count` are trigger-derived and not client-writable. |
+| `award_gamercred` | Self only; server-defined points; whitelisted events; 100/day cap; returns `{xp, level, leveled_up, …}` and updates `profiles.xp/level` and `xp_events` when those exist. |
+| Notifications | Only staff can insert directly. `create_notification()` allows self, staff, or someone you share a tournament with (e.g. dispute notices), max 10/hour. |
+| `advance_match_winner*` | Internal only (no API EXECUTE). Players advance matches through `confirm_match_result`; staff/host use `admin_advance_match_winner*`, which checks authority and that the winner is a player in the match. |
+| `withdraw_from_tournament` | Rewritten on the ledger: refunds exactly what the user paid (never more), walkovers after the bracket exists. |
+| `admin_delete_user` | SUPER_ADMIN-only; clients can no longer `DELETE` from `profiles`. |
 | Functions | `REVOKE … FROM PUBLIC, anon, authenticated` on every public function, then an explicit allowlist. All `SECURITY DEFINER` functions get a pinned `search_path`. |
 | Realtime | `profiles` removed from the realtime publication. |
 

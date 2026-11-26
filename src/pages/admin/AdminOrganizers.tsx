@@ -19,6 +19,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { escapeLike } from '@/lib/postgrestSearch';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const VISIBILITY_ICONS = { public: Globe, private: Lock, unlisted: EyeOff };
@@ -196,7 +197,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
     const { data } = await (supabase as any)
       .from('profiles')
       .select('id, username, avatar_url')
-      .ilike('username', searchUser.trim())
+      .ilike('username', escapeLike(searchUser.trim()))
       .limit(1)
       .single();
     setFoundUser(data ?? null);

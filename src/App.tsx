@@ -13,6 +13,7 @@ import { ScrollToTop } from '@/components/ScrollToTop';
 import { AppLoader } from '@/components/AppLoader';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { reportError } from '@/lib/errorReporting';
 
 // ── Lazy pages ────────────────────────────────────────────────────────────────
 const Home         = lazy(() => import('@/pages/Home'));
@@ -128,14 +129,18 @@ function PrefetchCritical(): null {
 }
 
 // ── Error boundary ────────────────────────────────────────────────────────────
-interface ErrorBoundaryState { hasError: boolean; error: Error | null }
+interface ErrorBoundaryState { hasError: boolean; error: Error | null; errorId: string | null }
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, errorId: null };
   }
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, error };
+    return { hasError: true, error, errorId: null };
+  }
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    const errorId = reportError(error, { componentStack: info.componentStack?.slice(0, 1500) });
+    this.setState({ errorId });
   }
   render() {
     if (this.state.hasError) {
@@ -144,12 +149,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
           <div className="text-5xl">⚠️</div>
           <h1 className="text-2xl font-bold text-cyan-400">Something went wrong</h1>
           <p className="text-white/60 max-w-md">An unexpected error occurred. Try refreshing the page.</p>
-          <button
-            className="mt-2 px-6 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-semibold transition-colors"
-            onClick={() => window.location.reload()}
-          >
-            Refresh
-          </button>
+          {this.state.errorId && <p className="text-xs text-white/30">Error reference: {this.state.errorId}</p>}
+          <div className="mt-2 flex gap-3">
+            <button
+              className="px-6 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-semibold transition-colors"
+              onClick={() => window.location.reload()}
+            >
+              Refresh
+            </button>
+            <a href="/" className="px-6 py-2 rounded-lg border border-white/20 text-white hover:bg-white/10 transition-colors">
+              Go home
+            </a>
+          </div>
         </div>
       );
     }
