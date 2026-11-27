@@ -763,7 +763,7 @@ function WithdrawConfirmModal({
 // ── Main component ─────────────────────────────────────────────────────────
 export function TournamentDetail() {
   const { id } = useParams<{ id: string }>();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [tournament, setTournament] = useState<TournamentFull | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -1469,7 +1469,7 @@ export function TournamentDetail() {
           <TournamentOrganizerPanel
             tournament={tournament as any}
             myRole={(myStaffRole ?? (isOrganizer ? 'host' : null)) as import('@/components/tournament/Fixtureresultmodal').StaffRole | null}
-            isAdmin={!!(user as any)?.role && ['ADMIN','MODERATOR'].includes((user as any).role)}
+            isAdmin={isAdmin}
             fixtures={fixtures as any[]}
             onFixturesUpdated={load}
             onTournamentStatusChange={load}

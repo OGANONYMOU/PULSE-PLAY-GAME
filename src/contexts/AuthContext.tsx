@@ -62,11 +62,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   // Guard against double-fetch: init() and onAuthStateChange both fire on mount.
   const initDone = useRef(false);
-  const fetchingProfile = useRef(false);
+  // Latest request wins; sign-out bumps it so a late response can't resurrect the old user's profile.
+  const profileSeq = useRef(0);
 
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
-    if (fetchingProfile.current) return null;
-    fetchingProfile.current = true;
+    const seq = ++profileSeq.current;
     try {
       // `my_profile` is the only place the owner's email/phone can be read —
       // direct SELECTs on `profiles` only expose public columns.
@@ -79,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error('[Auth] fetchProfile error:', error.message, error.code);
         return null;
       }
+      if (seq !== profileSeq.current) return null;
       const p = data as Profile;
       setProfile(p);
       return p;
@@ -86,8 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('[Auth] fetchProfile threw:', err);
       return null;
     } finally {
-      fetchingProfile.current = false;
-      setProfileResolved(true);
+      if (seq === profileSeq.current) setProfileResolved(true);
     }
   }, []);
 
@@ -143,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(session.user);
         fetchProfile(session.user.id);
       } else {
+        profileSeq.current++;
         setUser(null);
         setProfile(null);
         setProfileResolved(false);
@@ -222,6 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+    profileSeq.current++;
     setUser(null);
     setProfile(null);
   };

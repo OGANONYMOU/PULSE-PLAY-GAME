@@ -638,7 +638,7 @@ function StepGame({ form, setForm, games }: { form: TournamentForm; setForm: Rea
 
 // ── Main Component ───────────────────────────────────────────────────────────
 export function TournamentCreateNew() {
-  const { user, profile, isAuthenticated } = useAuth();
+  const { user, profile, isAuthenticated, isAdmin: isStaffUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { organizers, loading: organizersLoading, refresh: refreshOrganizers } = useHostableOrganizers() as ReturnType<typeof useHostableOrganizers> & { refresh?: () => void };
@@ -681,7 +681,6 @@ export function TournamentCreateNew() {
 
   // Community tournaments are fee-funded: the prize pool can't exceed the entry fees they can
   // collect. Staff-created (sponsored) tournaments are exempt. The database enforces this too.
-  const isStaffUser = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN' || profile?.role === 'MODERATOR';
   const maxPrize = isStaffUser ? Number.POSITIVE_INFINITY : form.entry_fee * form.max_players;
 
   const validateStep = (): string | null => {
