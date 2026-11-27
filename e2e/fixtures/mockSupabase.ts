@@ -41,6 +41,10 @@ export async function mockSupabase(page: Page, opts: MockOptions = {}) {
   const json = (route: Route, body: unknown, status = 200, headers: Record<string, string> = {}) =>
     route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', ...headers }, body: JSON.stringify(body) });
 
+  // Vercel analytics scripts only exist on Vercel; stub them so a plain `vite preview` doesn't log 404s.
+  await page.route('**/_vercel/**', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  // Realtime is a websocket the REST mock can't see; accept and stay silent so tests never touch a real backend.
+  await page.routeWebSocket(/\.supabase\.co\/realtime\//, () => {});
   await page.route(/https:\/\/[^/]+\.supabase\.co\//, async (route) => {
     const req = route.request();
     const url = new URL(req.url());

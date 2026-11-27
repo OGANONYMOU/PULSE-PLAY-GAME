@@ -329,7 +329,7 @@ export function Profile(): React.ReactElement {
     } catch (err) {
       setFetchError(err instanceof Error ? err.message : 'Failed to load profile');
     } finally { setPageLoading(false); }
-  }, [username, ownProfile, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [username, ownProfile, user]);
 
   useEffect(() => { if (!authLoading) loadProfile(); }, [authLoading, loadProfile]);
 

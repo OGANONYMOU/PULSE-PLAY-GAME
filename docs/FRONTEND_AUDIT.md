@@ -122,6 +122,26 @@ Verified: `tsc` clean, `eslint` 0 errors (130 warnings, unchanged), `vitest` 54/
 new `e2e/split-pages.spec.ts` (admin tournaments filter panel + detail sheet, game hub; the admin test also fails identically on the pre-split code without full row dates, so it is a fixture need, not a regression),
 full Playwright **114 passed / 9 skipped / 0 failed**.
 
+## Fourth pass: remaining items
+| Item | Change | Verified by |
+|---|---|---|
+| Pages > 1000 lines | `AdminTournaments` 1052 to 730 (create/edit dialogs extracted), `AdminIncidents` 1055 to 542; no page is over 900 lines now | tsc, suite |
+| Drawer backdrops | AdminDisputes, AdminMatches, tournament match drawer wrapped in `ModalShell` | tsc, suite |
+| Lint | warnings 130 to 112: 4 exhaustive-deps fixed (stable callbacks, moved `calculateStats`), 2 stale disables removed, react-refresh scoped off for shadcn/context files | eslint: 0 errors |
+| F13 validation | `lib/validation.ts` (zod): shared email/password/username rules, register schema, tournament step + numeric bounds (negative fee/prize, <2 players now rejected). Used by Register, Forgot/Reset password, TournamentCreate | `validation.test.ts` (8 tests) + auth e2e |
+| F14 cache | `lib/cachedQuery.ts` (60 s TTL, no failure caching, prefix invalidation) + `gamePicker()` for Clubs/ClipUpload/AdminUpdates; AdminGames invalidates on save/delete | `cachedQuery.test.ts` (4 tests) |
+| Cross-browser | Playwright projects `firefox` and `webkit` for a11y, auth flows, routes and the regression specs | 236 pass across 3 browsers |
+
+### Test-isolation bug found and fixed (important)
+Port 5173 was held by a pre-existing `vite` dev server, and `reuseExistingServer` made every earlier Playwright run test **that** server (real `.env.local`, live realtime websocket to the real project, no production build) instead of a fresh bundle with the placeholder backend.
+Fixed: dedicated port 4173, `reuseExistingServer: false`, realtime websocket and `/_vercel/*` stubbed in `mockSupabase`. Tests now never reach a real backend. Re-run: all green.
+Also found and fixed: stray typed text had corrupted `.env.local` (`tailVITE_SUPABASE_URL=`) and `.env.example` line 1; only the stray prefixes were removed.
+
+Final: `tsc` clean, `eslint` 0 errors (112 warnings: 90 `any`, 21 set-state-in-effect, 1 react-refresh), `vitest` 66/66, Playwright **236 passed / 9 skipped / 0 failed** (chromium + firefox + webkit).
+
 ## Still open
-See the closing summary of the third pass in the conversation; short version: `AdminTournaments` main component is still ~950 lines in one function; F13 shared form schemas,
-F14 query cache, F16 component tests + real-Supabase e2e; drawer backdrops; 130 lint warnings; moderator-in-AdminOrganizers decision; remaining 1000-line-class files below the 1000 mark.
+- 90 `no-explicit-any`: need regenerated DB types; blocked until the new migrations are applied to a database to generate from.
+- 21 `set-state-in-effect`: data-loading effects; fixing means restructuring each (behaviour risk), not done.
+- No component/page unit tests (vitest runs in node); no e2e against a real Supabase (needs the local stack or a branch DB).
+- `tournament-create` validation does not know server limits (max players, name length); `username` rule is not backed by a DB constraint found in the repo.
+- Branch not pushed; no PR (your choice).

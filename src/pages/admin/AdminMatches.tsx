@@ -407,12 +407,12 @@ export function AdminMatches(): React.ReactElement {
       {/* Drawers + Modals */}
       <AnimatePresence>
         {selected && (
-          <>
+          <ModalShell label="Match details" onClose={() => setSelected(null)}>
             <motion.div key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 bg-black/50" onClick={() => setSelected(null)} />
             <MatchDrawer key="drawer" match={selected} onClose={() => setSelected(null)}
               onUpdated={() => { load(); setSelected(null); }} />
-          </>
+          </ModalShell>
         )}
         {showNew && (
           <NewMatchModal key="new" tournaments={tournaments} onClose={() => setShowNew(false)} onSaved={load} />

@@ -35,7 +35,7 @@ test.describe('auth flows', () => {
     await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery');
     await page.getByRole('button', { name: /^sign in$/i }).click();
     await page.waitForTimeout(800);
-    expect(new URL(page.url()).origin).toBe('http://localhost:5173');
+    expect(new URL(page.url()).origin).toBe('http://localhost:4173');
   });
 
   test('register blocks submit until terms/age is accepted and validates fields', async ({ page }) => {

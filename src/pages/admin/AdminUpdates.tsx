@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ModalShell } from '@/components/ui/modal-shell';
+import { gamePicker } from '@/lib/gameLists';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type EntryType = 'update' | 'news';
@@ -409,7 +410,7 @@ export function AdminUpdates(): React.ReactElement {
   const load = useCallback(async () => {
     setLoading(true);
     const [gRes, eRes] = await Promise.all([
-      supabase.from('games').select('id,name,icon').order('name'),
+      gamePicker(),
       supabase.from('game_updates').select('*,games(name,icon)').order('created_at', { ascending: false }),
     ]);
     if (gRes.data) setGames(gRes.data as Game[]);

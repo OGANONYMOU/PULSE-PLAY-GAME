@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const CROSS = /(a11y|flows|routes|split-pages|admin-organizer|auth-race)\.spec\.ts/;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -9,7 +11,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   expect: { timeout: 10_000 },
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:4173',
     trace: 'on-first-retry',
   },
   projects: [
@@ -20,12 +22,16 @@ export default defineConfig({
         ...(process.env.CI ? {} : { channel: 'chrome' }),
       },
     },
+    // Cross-browser: the specs that exercise behaviour and a11y, not the full suite.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CROSS },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CROSS },
   ],
   webServer: {
     // Test the production bundle (what actually ships) rather than the on-demand dev compiler.
-    command: 'npm run build && npx vite preview --port 5173 --strictPort',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    // Dedicated port + always fresh build: never reuse someone's dev server (it has real env and unbuilt code).
+    reuseExistingServer: false,
     timeout: 180_000,
     // Tests must not need a real backend: fall back to a dummy project (requests simply fail).
     env: {

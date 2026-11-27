@@ -5,7 +5,6 @@ import { type HealthIndicator, type TournamentHealth, type TournamentStatus } fr
 import { getFraudRiskColor, getHealthColor, getStatusColor, getStatusIcon } from './utils';
 
 export function StatusBadge({ status }: { status: TournamentStatus }) {
-  // eslint-disable-next-line react-hooks/static-components
   const Icon = getStatusIcon(status);
   const labels: Record<TournamentStatus, string> = {
     ongoing: 'Live',

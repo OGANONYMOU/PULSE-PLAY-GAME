@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEO } from '@/components/SEO';
+import { emailSchema } from '@/lib/validation';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ForgotPassword(): React.ReactElement {
   const { resetPassword } = useAuth();
@@ -18,7 +18,7 @@ export function ForgotPassword(): React.ReactElement {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!EMAIL_RE.test(email.trim())) { setError('Enter a valid email address.'); return; }
+    if (!emailSchema.safeParse(email).success) { setError('Enter a valid email address.'); return; }
     setLoading(true);
     const { error: err } = await resetPassword(email.trim());
     setLoading(false);

@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { ClubsSEO } from '@/components/SEO';
 import { ModalShell } from '@/components/ui/modal-shell';
+import { gamePicker } from '@/lib/gameLists';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type Club = {
@@ -351,7 +352,7 @@ export function Clubs(): React.ReactElement {
     setLoading(true);
     const [cRes, gRes] = await Promise.all([
       supabase.from('clubs').select('*, games(name, icon)').order('points', { ascending: false }),
-      supabase.from('games').select('id, name, icon').order('name'),
+      gamePicker(),
     ]);
     if (!cRes.error) {
       let rows = (cRes.data as Club[]) ?? [];

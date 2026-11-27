@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { uploadClipFile, uploadThumbnail, createClip, type UploadProgress } from '@/lib/clips/clipsService';
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import { gamePicker } from '@/lib/gameLists';
 
 type UploadState = 'idle' | 'uploading' | 'success' | 'error';
 
@@ -32,8 +32,8 @@ export function ClipUpload(): React.ReactElement {
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
-    (supabase as any).from('games').select('id, name, icon').order('name').then(({ data }: { data: typeof games }) => {
-      setGames(data ?? []);
+    gamePicker().then(({ data }) => {
+      setGames((data ?? []) as typeof games);
     });
   }, []);
 

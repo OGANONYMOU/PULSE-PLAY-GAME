@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -176,7 +176,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
   const isAdmin = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN';
   const canManage = isOwner || isAdmin || organizer.my_permissions?.can_manage_staff;
 
-  const loadMembers = async () => {
+  const loadMembers = useCallback(async () => {
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (supabase as any)
@@ -185,9 +185,9 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
       .eq('organizer_id', organizer.id);
     setMembers(data ?? []);
     setLoading(false);
-  };
+  }, [organizer.id]);
 
-  useEffect(() => { loadMembers(); }, [organizer.id]);
+  useEffect(() => { loadMembers(); }, [loadMembers]);
 
   const searchForUser = async () => {
     if (!searchUser.trim()) return;

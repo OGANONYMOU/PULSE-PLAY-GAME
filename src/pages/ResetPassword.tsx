@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEO } from '@/components/SEO';
+import { passwordSchema } from '@/lib/validation';
 
 type Phase = 'checking' | 'ready' | 'invalid';
 
@@ -37,7 +38,7 @@ export function ResetPassword(): React.ReactElement {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password.length < 8) { setError('Use at least 8 characters.'); return; }
+    if (!passwordSchema.safeParse(password).success) { setError('Use at least 8 characters.'); return; }
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     setLoading(true);
     const { error: err } = await updatePassword(password);

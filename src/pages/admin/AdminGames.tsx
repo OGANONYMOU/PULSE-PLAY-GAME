@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { writeAudit } from '@/lib/audit';
+import { invalidateQueries } from '@/lib/cachedQuery';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -264,6 +265,7 @@ function GameModal({ game, onClose, onSaved }: {
         : await supabase.from('games').insert(payload as never);
 
       if (error) throw error;
+      invalidateQueries('games:');
 
       await writeAudit(
         { actor_id: 'system', actor_email: 'system@pulseplay.gg', actor_role: 'system' },
@@ -462,6 +464,7 @@ function DeleteConfirm({ game, onClose, onDeleted }: {
     try {
       const { error } = await supabase.from('games').delete().eq('id', game.id);
       if (error) throw error;
+      invalidateQueries('games:');
 
       await writeAudit(
         { actor_id: 'system', actor_email: 'system@pulseplay.gg', actor_role: 'system' },

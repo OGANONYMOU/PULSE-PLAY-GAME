@@ -433,7 +433,7 @@ export function AdminDisputes(): React.ReactElement {
       {/* Drawers + Modals */}
       <AnimatePresence>
         {selected && !resolving && (
-          <>
+          <ModalShell label="Dispute details" onClose={() => setSelected(null)}>
             <motion.div key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 bg-black/50" onClick={() => setSelected(null)} />
             <DisputeDrawer
@@ -443,7 +443,7 @@ export function AdminDisputes(): React.ReactElement {
               onAdjudicate={() => setResolving(selected)}
               onUpdated={() => { load(); setSelected(null); }}
             />
-          </>
+          </ModalShell>
         )}
         {resolving && (
           <ResolveModal key="resolve" dispute={resolving} onClose={() => setResolving(null)}

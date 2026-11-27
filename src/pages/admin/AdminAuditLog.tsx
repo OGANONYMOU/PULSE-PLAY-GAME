@@ -291,6 +291,33 @@ export function AdminAuditLog(): React.ReactElement {
   const canViewAuditLogs = hasPermission('system.view');
 
   // Fetch audit logs from Supabase
+  // Calculate statistics
+  const calculateStats = useCallback((data: AuditLogEntry[]) => {
+    const today = new Date();
+    const todayEntries = data.filter(l => isAfter(parseISO(l.ts), subDays(today, 1))).length;
+    const criticalEvents = data.filter(l => l.severity === 'critical' || l.severity === 'high').length;
+    const uniqueActors = new Set(data.map(l => l.actor_id).filter(Boolean)).size;
+
+    const actionsByCategory = data.reduce((acc, l) => {
+      acc[l.action_category] = (acc[l.action_category] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const severityDistribution = data.reduce((acc, l) => {
+      acc[l.severity] = (acc[l.severity] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    setStats({
+      totalEntries: data.length,
+      todayEntries,
+      criticalEvents,
+      uniqueActors,
+      actionsByCategory,
+      severityDistribution,
+    });
+  }, []);
+
   const fetchLogs = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -357,7 +384,7 @@ export function AdminAuditLog(): React.ReactElement {
     } finally {
       setIsLoading(false);
     }
-  }, [activeTab, dateRange, severityFilter, searchQuery]);
+  }, [activeTab, dateRange, severityFilter, searchQuery, calculateStats]);
 
   // Fetch logs on mount and when filters change
   useEffect(() => {
@@ -366,32 +393,6 @@ export function AdminAuditLog(): React.ReactElement {
     }
   }, [fetchLogs, canViewAuditLogs]);
 
-  // Calculate statistics
-  const calculateStats = useCallback((data: AuditLogEntry[]) => {
-    const today = new Date();
-    const todayEntries = data.filter(l => isAfter(parseISO(l.ts), subDays(today, 1))).length;
-    const criticalEvents = data.filter(l => l.severity === 'critical' || l.severity === 'high').length;
-    const uniqueActors = new Set(data.map(l => l.actor_id).filter(Boolean)).size;
-
-    const actionsByCategory = data.reduce((acc, l) => {
-      acc[l.action_category] = (acc[l.action_category] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const severityDistribution = data.reduce((acc, l) => {
-      acc[l.severity] = (acc[l.severity] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    setStats({
-      totalEntries: data.length,
-      todayEntries,
-      criticalEvents,
-      uniqueActors,
-      actionsByCategory,
-      severityDistribution,
-    });
-  }, []);
 
   // Apply filters
   useEffect(() => {

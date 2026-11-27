@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { AuthSEO } from '@/components/SEO';
+import { fieldErrors, registerSchema } from '@/lib/validation';
 
 type FormData = {
   first_name: string; last_name: string; username: string;
@@ -46,18 +47,7 @@ export function Register(): React.ReactElement {
     setForm(prev => ({ ...prev, [k]: e.target.value }));
 
   const validate = (): boolean => {
-    const e: Errors = {};
-    if (!form.first_name.trim())  e.first_name = 'First name is required.';
-    if (!form.username.trim())    e.username = 'Username is required.';
-    else if (!/^[a-zA-Z0-9_]{3,20}$/.test(form.username))
-      e.username = '3–20 chars, letters/numbers/underscore only.';
-    if (!form.email.trim())       e.email = 'Email is required.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-      e.email = 'Please enter a valid email address.';
-    if (!form.password)           e.password = 'Password is required.';
-    else if (form.password.length < 8) e.password = 'Minimum 8 characters.';
-    if (form.password !== form.confirm_password) e.confirm_password = 'Passwords do not match.';
-    if (!acceptedTerms) e.terms = 'You must accept the Terms and Privacy Policy to continue.';
+    const e = fieldErrors(registerSchema, { ...form, terms: acceptedTerms }) as Errors;
     setErrors(e);
     return Object.keys(e).length === 0;
   };

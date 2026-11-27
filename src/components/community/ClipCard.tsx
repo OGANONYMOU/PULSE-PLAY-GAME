@@ -93,7 +93,7 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const load = async () => {
+  const load = React.useCallback(async () => {
     setLoading(true);
     const { data } = await supabase.from('clip_comments')
       .select('id, content, created_at, profiles(username, avatar_url)')
@@ -101,9 +101,9 @@ function ClipComments({ clipId, onCommentPosted }: { clipId: string; onCommentPo
       .order('created_at', { ascending: false }).limit(20);
     setComments((data as typeof comments) ?? []);
     setLoading(false);
-  };
+  }, [clipId]);
 
-  React.useEffect(() => { load(); }, [clipId]);
+  React.useEffect(() => { load(); }, [load]);
 
   const submit = async () => {
     if (!text.trim() || !user) return;

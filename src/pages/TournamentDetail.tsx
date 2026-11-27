@@ -779,14 +779,14 @@ export function TournamentDetail() {
       {/* Match action drawer */}
       <AnimatePresence>
         {activeMatch && user && (
-          <>
+          <ModalShell label="Match actions" onClose={() => setActiveMatch(null)}>
             <motion.div key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 bg-black/50" onClick={() => setActiveMatch(null)} />
             <MatchActionDrawer
               key="drawer" match={activeMatch} tournament={tournament} myId={user.id}
               onClose={() => setActiveMatch(null)} onRefresh={() => { load(); setActiveMatch(null); }}
             />
-          </>
+          </ModalShell>
         )}
       </AnimatePresence>
 

@@ -202,7 +202,7 @@ export function StepGame({ form, setForm, games }: { form: TournamentForm; setFo
     } else if (!isFootball && form.tournament_family === 'football') {
       setForm(prev => ({ ...prev, tournament_family: 'esports', tournament_type: 'single_elimination' }));
     }
-  }, [isFootball, isBRGame, setForm]);
+  }, [isFootball, isBRGame, setForm, form.tournament_family]);
 
   return (
     <div className="space-y-6">

@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { writeAudit } from '@/lib/audit';
 import { FieldLabel, StepGame, StepIndicator, StepOrganizer, inputCls } from './tournament-create/Steps';
 import { BR_PRESETS, STEPS, type Game, type TournamentForm } from './tournament-create/config';
+import { firstError, tournamentNumbers, tournamentSteps } from '@/lib/validation';
 
 // Note: tournament engine imports removed as they're dynamically imported when needed
 
@@ -65,23 +66,9 @@ export function TournamentCreateNew() {
     if (form.prize_amount > maxPrize) {
       return `Prize pool can't exceed total entry fees (${form.entry_fee} × ${form.max_players} = ${maxPrize} PP). Raise the entry fee or lower the prize.`;
     }
-    switch (step) {
-      case 0: // Organizer
-        if (!form.organizer_id) return 'Select an organizer';
-        return null;
-      case 1: // Game
-        if (!form.game_id) return 'Select a game';
-        if (!form.tournament_type) return 'Select a tournament format';
-        return null;
-      case 2: // Details
-        if (!form.name.trim()) return 'Tournament name is required';
-        return null;
-      case 3: // Schedule
-        if (!form.date) return 'Tournament start date is required';
-        return null;
-      default:
-        return null;
-    }
+    const nums = firstError(tournamentNumbers, form);
+    if (nums) return nums;
+    return tournamentSteps[step] ? firstError(tournamentSteps[step], form) : null;
   };
 
   const nextStep = () => {
