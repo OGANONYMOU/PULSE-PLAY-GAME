@@ -187,9 +187,9 @@ function IncidentCard({
   incident: Incident;
   onSelect: () => void;
 }) {
-  const typeConfig = INCIDENT_TYPE_CONFIG[incident.type];
-  const severityConfig = SEVERITY_CONFIG[incident.severity];
-  const statusConfig = STATUS_CONFIG[incident.status];
+  const typeConfig = INCIDENT_TYPE_CONFIG[incident.type] ?? INCIDENT_TYPE_CONFIG.system_health;
+  const severityConfig = SEVERITY_CONFIG[incident.severity] ?? SEVERITY_CONFIG.medium;
+  const statusConfig = STATUS_CONFIG[incident.status] ?? STATUS_CONFIG.new;
   const TypeIcon = typeConfig.icon;
 
   return (
@@ -213,7 +213,7 @@ function IncidentCard({
             <TypeIcon className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-medium text-foreground/85 line-clamp-1">{incident.title}</h4>
+            <h2 className="font-medium text-foreground/85 line-clamp-1">{incident.title}</h2>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
               <Clock className="w-3 h-3" />
               {formatDistanceToNow(new Date(incident.createdAt), { addSuffix: true })}
@@ -305,9 +305,9 @@ function IncidentDetailSheet({
 
   if (!incident) return null;
 
-  const typeConfig = INCIDENT_TYPE_CONFIG[incident.type];
-  const severityConfig = SEVERITY_CONFIG[incident.severity];
-  const statusConfig = STATUS_CONFIG[incident.status];
+  const typeConfig = INCIDENT_TYPE_CONFIG[incident.type] ?? INCIDENT_TYPE_CONFIG.system_health;
+  const severityConfig = SEVERITY_CONFIG[incident.severity] ?? SEVERITY_CONFIG.medium;
+  const statusConfig = STATUS_CONFIG[incident.status] ?? STATUS_CONFIG.new;
   const TypeIcon = typeConfig.icon;
 
   const handleAction = async (action: string) => {
@@ -813,7 +813,7 @@ export function AdminIncidents(): React.ReactElement {
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-            <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+            <Switch aria-label="Auto-refresh incidents" checked={autoRefresh} onCheckedChange={setAutoRefresh} />
             Auto-refresh
           </label>
           <Button variant="outline" onClick={fetchIncidents} disabled={isLoading}>

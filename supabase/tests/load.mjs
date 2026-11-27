@@ -17,6 +17,13 @@ export const MIGRATIONS = [
   '20261126000003_legacy_policy_cleanup.sql',
   '20261126000004_schema_drift_fixes.sql',
   '20261126000005_missing_features_and_rpc_guards.sql',
+  '20261127000001_phase1_match_room_and_ocr.sql',
+  '20261127000002_phase2_reward_shop_and_3bucket_wallet.sql',
+  '20261127000003_phase3_multistage_spaces_invites.sql',
+  '20261127000004_phase5_gid_divisions_webhooks.sql',
+  '20261127000005_revoke_anon_private_tables.sql',
+  '20261127000006_audit_remediation_hardening.sql',
+  '20261127000007_paystack_sandbox_payments.sql',
 ].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [

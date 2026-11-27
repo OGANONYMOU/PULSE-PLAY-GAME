@@ -174,7 +174,7 @@ function ContentCard({ item, onStatusChange, onDelete, onView }: {
             </div>
 
             {item.title && (
-              <h4 className="font-orbitron font-bold text-sm text-white mb-1 truncate">{item.title}</h4>
+              <h2 className="font-orbitron font-bold text-sm text-white mb-1 truncate">{item.title}</h2>
             )}
 
             <p className="text-sm text-muted-foreground line-clamp-2">{item.content}</p>
@@ -653,6 +653,7 @@ export function AdminPosts(): React.ReactElement {
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search posts"
             placeholder="Search content by title, content, or author..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -716,7 +717,7 @@ export function AdminPosts(): React.ReactElement {
           ) : filteredContent.length === 0 ? (
             <div className="text-center py-12">
               <MessageSquare className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-              <h3 className="text-lg font-medium text-white mb-2">No content found</h3>
+              <h2 className="text-lg font-medium text-white mb-2">No content found</h2>
               <p className="text-muted-foreground">Try adjusting your filters</p>
             </div>
           ) : (

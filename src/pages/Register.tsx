@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Eye, EyeOff, Gamepad2, User, Mail, Lock, Phone,
+  Eye, EyeOff, User, Mail, Lock, Phone,
   AlertCircle, CheckCircle, Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -52,6 +52,8 @@ export function Register(): React.ReactElement {
     else if (!/^[a-zA-Z0-9_]{3,20}$/.test(form.username))
       e.username = '3–20 chars, letters/numbers/underscore only.';
     if (!form.email.trim())       e.email = 'Email is required.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      e.email = 'Please enter a valid email address.';
     if (!form.password)           e.password = 'Password is required.';
     else if (form.password.length < 8) e.password = 'Minimum 8 characters.';
     if (form.password !== form.confirm_password) e.confirm_password = 'Passwords do not match.';
@@ -116,13 +118,13 @@ export function Register(): React.ReactElement {
   ) : null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-10 overflow-x-hidden">
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-12 overflow-x-hidden">
       <AuthSEO mode="register" />
       <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Gamepad2 className="w-7 h-7 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl overflow-hidden border border-white/15 bg-card mb-4 shadow-float">
+            <img src="/pulseplay-logo-256.jpg" alt="PulsePlay" className="w-full h-full object-cover object-center" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
             Join PulsePlay
@@ -189,8 +191,8 @@ export function Register(): React.ReactElement {
                 placeholder="Min. 8 characters" className="pl-9 pr-9 h-9" autoComplete="new-password" />
               <button type="button" onClick={() => setShowPw(p => !p)}
                 aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors">
-                {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-muted-foreground hover:text-white transition-colors">
+                {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             {form.password && (
@@ -213,24 +215,24 @@ export function Register(): React.ReactElement {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input id="reg-confirm" type={showPw ? 'text' : 'password'} value={form.confirm_password} onChange={set('confirm_password')}
-                placeholder="Re-enter password" className="pl-9 h-9" autoComplete="new-password" />
+                placeholder="Re-enter password" className="pl-9 pr-10 h-10" autoComplete="new-password" />
+              <button type="button" onClick={() => setShowPw(p => !p)}
+                aria-label={showPw ? 'Hide password confirmation' : 'Reveal password confirmation'} aria-pressed={showPw}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-muted-foreground hover:text-white transition-colors">
+                {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             {err('confirm_password')}
           </div>
 
-          <Button onClick={handleSubmit} disabled={loading}
-            className="w-full bg-primary text-white h-10 mt-2">
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Creating Account…</> : 'Create Account →'}
-          </Button>
-
-          <div className="space-y-1">
-            <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+          <div className="space-y-1.5 pt-1">
+            <label className="flex items-start gap-2.5 text-xs text-muted-foreground cursor-pointer select-none">
               <input
                 type="checkbox" checked={acceptedTerms}
                 onChange={e => setAcceptedTerms(e.target.checked)}
                 aria-describedby={errors.terms ? 'terms-error' : undefined}
-                className="mt-0.5 h-4 w-4 accent-cyan-500" />
-              <span>
+                className="mt-0.5 h-4 w-4 rounded border-border bg-white/5 accent-primary flex-shrink-0" />
+              <span className="leading-relaxed">
                 I am at least 13 years old (and 18 or older to enter paid tournaments or receive prizes), and I agree to the{' '}
                 <Link to="/terms" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">Terms of Service</Link> and{' '}
                 <Link to="/privacy" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">Privacy Policy</Link>.
@@ -238,6 +240,11 @@ export function Register(): React.ReactElement {
             </label>
             {errors.terms && <p id="terms-error" role="alert" className="text-xs text-red-400">{errors.terms}</p>}
           </div>
+
+          <Button onClick={handleSubmit} disabled={loading}
+            className="w-full bg-primary text-white h-11 mt-1">
+            {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Creating Account…</> : 'Create Account →'}
+          </Button>
         </div>
 
         <p className="text-center text-sm text-muted-foreground">

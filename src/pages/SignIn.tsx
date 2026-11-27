@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, Gamepad2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,13 +44,13 @@ export function SignIn(): React.ReactElement {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-10 overflow-x-hidden">
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-12 overflow-x-hidden">
       <AuthSEO mode="signin" />
       <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Gamepad2 className="w-7 h-7 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl overflow-hidden border border-white/15 bg-card mb-4 shadow-float">
+            <img src="/pulseplay-logo-256.jpg" alt="PulsePlay" className="w-full h-full object-cover object-center" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
             Welcome back to PulsePlay

@@ -7,7 +7,7 @@ test('has title and renders hero section', async ({ page }) => {
   await expect(page).toHaveTitle(/PulsePlay/i);
 
   // Expect the hero heading to be visible
-  await expect(page.locator('text=Compete at')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('can navigate to games page', async ({ page }) => {

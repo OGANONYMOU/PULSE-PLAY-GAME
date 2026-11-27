@@ -259,8 +259,8 @@ export function AdminAnalytics(): React.ReactElement {
             <ResponsiveContainer width="100%" height={176}>
               <BarChart data={signups7} margin={{ top: 0, right: 0, left: -28, bottom: 0 }} barSize={24}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.3)' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.3)' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'rgba(255,255,255,0.45)' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'rgba(255,255,255,0.45)' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<Tip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Bar dataKey="signups" name="Signups" fill="#a855f7" radius={[4, 4, 0, 0]} />
               </BarChart>

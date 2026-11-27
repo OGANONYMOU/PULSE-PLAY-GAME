@@ -210,7 +210,7 @@ function ContentCard({
       {/* Content */}
       <div className="space-y-2">
         {item.title && (
-          <h4 className="font-medium text-foreground/85 line-clamp-2">{item.title}</h4>
+          <h2 className="font-medium text-foreground/85 line-clamp-2">{item.title}</h2>
         )}
         <p className="text-sm text-muted-foreground line-clamp-3">{item.content}</p>
 
@@ -774,6 +774,7 @@ export function AdminCommunity(): React.JSX.Element {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
+                  aria-label="Search community content"
                   placeholder="Search content..."
                   value={filters.search}
                   onChange={(e) => setFilters(f => ({ ...f, search: e.target.value }))}
@@ -823,6 +824,7 @@ export function AdminCommunity(): React.JSX.Element {
           <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-border">
             <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
               <Switch
+                aria-label="Flagged only"
                 checked={filters.flaggedOnly}
                 onCheckedChange={(v: boolean) => setFilters(f => ({ ...f, flaggedOnly: v }))}
               />
@@ -830,6 +832,7 @@ export function AdminCommunity(): React.JSX.Element {
             </label>
             <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
               <Switch
+                aria-label="Featured only"
                 checked={filters.featuredOnly}
                 onCheckedChange={(v: boolean) => setFilters(f => ({ ...f, featuredOnly: v }))}
               />

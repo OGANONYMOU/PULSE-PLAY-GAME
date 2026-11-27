@@ -1,3 +1,4 @@
+import { isPublicTournament, isCurrentTournament } from '@/lib/tournament/publicEvents';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
@@ -16,14 +17,21 @@ import { toast } from 'sonner';
 import { format, isPast, differenceInSeconds } from 'date-fns';
 import { TournamentsSEO } from '@/components/SEO';
 import { resolveGameImage } from '@/lib/gameImages';
+import { GameQuickRail, type QuickRailGame } from '@/components/arena/GameQuickRail';
+import { Shield } from 'lucide-react';
+
+function formatPrizeDisplay(raw: string | number | null | undefined): string {
+  const s = String(raw ?? '').trim();
+  if (!s) return '0 PP';
+  if (/^\d+(\.\d+)?$/.test(s)) return `${Number(s).toLocaleString()} PP`;
+  return s;
+}
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
+import { PlayerNextStepCard } from '@/components/player/PlayerNextStepCard';
+import { LiveNowStrip } from '@/components/player/LiveNowStrip';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type TStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
-
-function isVisibleOnPublic(t: Tournament): boolean {
-  return t.status !== 'cancelled';
-}
 
 function isExpired(t: Tournament): boolean {
   return t.end_date != null && new Date(t.end_date) < new Date();
@@ -195,13 +203,18 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
       <div className="gaming-card overflow-hidden h-full flex flex-col group">
         {/* Banner */}
         <div className={`relative h-44 bg-gradient-to-br ${gameGradient(gameName)} cursor-pointer overflow-hidden`} onClick={onOpen}>
-          {gameImg && <img src={gameImg} alt={gameName} className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:scale-105 transition-transform duration-700" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          {gameImg && <img src={gameImg} alt={gameName} className="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
 
-          <div className="absolute top-3 left-3"><StatusPill status={t.status} /></div>
-          <button onClick={e => { e.stopPropagation(); onShare(); }}
-            className="absolute top-3 right-3 w-8 h-8 rounded-xl bg-black/40 hover:bg-black/60 flex items-center justify-center text-white/70 hover:text-white transition-all backdrop-blur-sm">
-            <Share2 className="w-3.5 h-3.5" />
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            <StatusPill status={t.status} />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-sky-300">
+              <Shield className="w-3 h-3" />Verified
+            </span>
+          </div>
+          <button type="button" aria-label={`Share ${t.name}`} onClick={e => { e.stopPropagation(); onShare(); }}
+            className="absolute top-2.5 right-2.5 w-10 h-10 rounded-xl bg-black/50 hover:bg-black/75 flex items-center justify-center text-white/80 hover:text-white transition-all backdrop-blur-sm">
+            <Share2 className="w-4 h-4" />
           </button>
           {isReg && (
             <div className="absolute bottom-3 right-3">
@@ -231,14 +244,14 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
         <div className="p-5 flex-1 flex flex-col">
           <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground mb-4">
             {[
-              { icon: DollarSign, val: t.prize_pool, color: 'text-yellow-400' },
-              { icon: Calendar,   val: format(new Date(t.date), 'MMM d, yyyy'), color: 'text-cyan-400' },
-              { icon: Users,      val: `${t.current_players}/${t.max_players}`, color: 'text-purple-400' },
-              { icon: Clock,      val: t.duration, color: 'text-pink-400' },
-            ].map(({ icon: Icon, val, color }, i) => (
-              <div key={i} className="flex items-center gap-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">
+              { icon: Trophy,     val: formatPrizeDisplay(t.prize_pool), color: 'text-amber-400', bold: true },
+              { icon: Calendar,   val: format(new Date(t.date), 'MMM d, yyyy'), color: 'text-sky-400', bold: false },
+              { icon: Users,      val: `${t.current_players}/${t.max_players} slots`, color: 'text-purple-400', bold: false },
+              { icon: Clock,      val: t.duration || 'Single day', color: 'text-white/70', bold: false },
+            ].map(({ icon: Icon, val, color, bold }, i) => (
+              <div key={i} className="flex items-center gap-1.5 bg-white/[0.04] border border-white/[0.05] rounded-lg px-2.5 py-2">
                 <Icon className={`w-3.5 h-3.5 ${color} flex-shrink-0`} />
-                <span className="truncate">{val}</span>
+                <span className={`truncate tabular-nums ${bold ? 'font-bold text-amber-300' : ''}`}>{val}</span>
               </div>
             ))}
           </div>
@@ -262,12 +275,14 @@ function TournamentCard({ t, isReg, onOpen, onRegister, onWithdraw, onShare, reg
           )}
 
           <div className="flex gap-2 mt-auto pt-1">
-            <Button size="sm" variant="outline" className="border-border text-white/50 hover:bg-white/5 hover:text-white text-xs h-9 gap-1.5" onClick={onOpen}>
-              <Info className="w-3.5 h-3.5" />Details
+            <Button asChild size="sm" variant="outline" className="border-border text-white/75 hover:bg-white/5 hover:text-white text-xs h-10 gap-1.5">
+              <Link to={`/tournaments/${t.id}`}>
+                <Info className="w-3.5 h-3.5" />Details
+              </Link>
             </Button>
             {t.status === 'upcoming' && !isReg && (
               <Button size="sm" disabled={registering || isFull}
-                className="flex-1 bg-primary  text-white text-xs h-9 gap-1.5 font-bold"
+                className="flex-1 bg-primary text-white text-xs h-10 gap-1.5 font-bold"
                 onClick={onRegister}>
                 {registering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                 {isFull ? 'Full' : 'Register'}
@@ -304,6 +319,8 @@ export function Tournaments(): React.ReactElement {
   const [loading, setLoading]             = useState(true);
   const [fetchError, setFetchError]       = useState('');
   const [activeFilter, setActiveFilter]   = useState<'all' | TStatus>('all');
+  const [selectedGameId, setSelectedGameId] = useState<string>('all');
+  const [railGames, setRailGames]         = useState<QuickRailGame[]>([]);
   const [search, setSearch]               = useState('');
   const [registering, setRegistering]     = useState(false);
   const [myRegs, setMyRegs]               = useState<Set<string>>(new Set());
@@ -314,10 +331,15 @@ export function Tournaments(): React.ReactElement {
     setLoading(true); setFetchError('');
     // Auto-expire tournaments whose end_date has passed
     await (supabase as any).rpc('auto_expire_tournaments');
-    const { data, error } = await supabase
-      .from('tournaments').select('*, games(name, icon, image_url)').order('date', { ascending: false });
+    const [{ data, error }, gRes] = await Promise.all([
+      supabase.from('tournaments').select('*, games(name, icon, image_url)').order('date', { ascending: false }),
+      supabase.from('games').select('id, name, icon, image_url').order('featured', { ascending: false }).order('player_count', { ascending: false }).limit(12),
+    ]);
     if (error) setFetchError(error.message);
-    else setTournaments((data as Tournament[]) ?? []);
+    else setTournaments(((data as Tournament[]) ?? []).filter(isPublicTournament).filter(t =>
+      (t.status !== 'ongoing' && t.status !== 'upcoming') || isCurrentTournament(t),
+    ));
+    if (gRes.data) setRailGames(gRes.data as unknown as QuickRailGame[]);
     setLoading(false);
   }, []);
 
@@ -339,8 +361,8 @@ export function Tournaments(): React.ReactElement {
   // ── Hero rotation ─────────────────────────────────────────────────────────
   const heroTournaments = useMemo(() =>
     tournaments
-      .filter(isVisibleOnPublic)
-      .filter(t => (t.status === 'ongoing' || t.status === 'upcoming') && !isExpired(t))
+      .filter(isPublicTournament)
+      .filter(isCurrentTournament)
       .sort((a, b) => (a.status === 'ongoing' ? -1 : 1) - (b.status === 'ongoing' ? -1 : 1))
       .slice(0, 5),
     [tournaments]);
@@ -415,7 +437,7 @@ export function Tournaments(): React.ReactElement {
   }, []);
 
   // ── Derived ───────────────────────────────────────────────────────────────
-  const visibleTournaments = useMemo(() => tournaments.filter(isVisibleOnPublic), [tournaments]);
+  const visibleTournaments = useMemo(() => tournaments.filter(isPublicTournament), [tournaments]);
 
   const counts = useMemo(() => ({
     all:       visibleTournaments.length,
@@ -435,8 +457,9 @@ export function Tournaments(): React.ReactElement {
   const filtered = useMemo(() =>
     visibleTournaments.filter(t =>
       (activeFilter === 'all' || t.status === activeFilter) &&
+      (selectedGameId === 'all' || t.game_id === selectedGameId) &&
       (!search || t.name.toLowerCase().includes(search.toLowerCase()) || t.games?.name.toLowerCase().includes(search.toLowerCase()))
-    ), [visibleTournaments, activeFilter, search]);
+    ), [visibleTournaments, activeFilter, selectedGameId, search]);
 
   const heroT = heroTournaments[heroIdx] ?? null;
 
@@ -451,9 +474,13 @@ export function Tournaments(): React.ReactElement {
   return (
     <div className="min-h-screen pb-24">
       <TournamentsSEO />
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-20 relative z-20 space-y-3 empty:hidden">
+        <PlayerNextStepCard />
+        <LiveNowStrip />
+      </div>
 
       {/* ═══════════════════════ HERO SECTION ════════════════════════════════ */}
-      <section className={`relative flex items-end overflow-hidden ${heroT ? 'min-h-[72vh]' : ''}`}>
+      <section className={`relative flex items-end overflow-hidden ${heroT ? 'lg:min-h-[55vh]' : ''}`}>
         {/* Background */}
         <AnimatePresence mode="sync">
           {heroT ? (
@@ -475,7 +502,7 @@ export function Tournaments(): React.ReactElement {
 
 
         {/* Hero content */}
-        <div className="relative z-10 w-full pt-28 sm:pt-32 pb-10 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+        <div className="relative z-10 w-full pt-10 sm:pt-14 pb-6 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
           <AnimatePresence mode="wait">
             {heroT ? (
               <motion.div key={heroT.id} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
@@ -483,7 +510,7 @@ export function Tournaments(): React.ReactElement {
                 <div className="flex items-center gap-3 mb-4 flex-wrap">
                   <StatusPill status={heroT.status} />
                   <span className="text-white/50 text-sm">{heroT.games?.icon} {heroT.games?.name}</span>
-                  {heroT.entry_fee && heroT.entry_fee !== 'Free' && heroT.entry_fee !== '0' && (
+                  {Boolean(heroT.entry_fee) && String(heroT.entry_fee) !== 'Free' && Number(heroT.entry_fee) !== 0 && (
                     <span className="px-2.5 py-1 rounded-full bg-green-500/15 border border-green-500/25 text-green-400 text-xs">{heroT.entry_fee} entry</span>
                   )}
                 </div>
@@ -495,7 +522,11 @@ export function Tournaments(): React.ReactElement {
                 <div className="flex items-center flex-wrap gap-4 mb-6 text-sm">
                   <div className="flex items-center gap-2 text-yellow-400">
                     <Trophy className="w-4 h-4" />
-                    <span className="font-bold">{heroT.prize_pool}</span>
+                    <span className="font-bold">
+                      {/^\d+(\.\d+)?$/.test(String(heroT.prize_pool ?? '').trim())
+                        ? `${Number(heroT.prize_pool).toLocaleString()} PP`
+                        : (heroT.prize_pool || '0 PP')}
+                    </span>
                     <span className="text-white/60">prize pool</span>
                   </div>
                   <div className="w-px h-4 bg-white/20 hidden sm:block" />
@@ -550,7 +581,7 @@ export function Tournaments(): React.ReactElement {
                     className="h-12 px-6 border-border text-white hover:bg-white/[0.08] rounded-2xl gap-2 font-bold">
                     <Info className="w-4 h-4" />Tournament Details
                   </Button>
-                  <button onClick={() => handleShare(heroT)}
+                  <button type="button" onClick={() => handleShare(heroT)} aria-label="Share tournament"
                     className="h-12 w-12 flex items-center justify-center rounded-2xl border border-border text-white/60 hover:text-white hover:bg-white/[0.08] transition-all">
                     <Share2 className="w-4 h-4" />
                   </button>
@@ -563,11 +594,9 @@ export function Tournaments(): React.ReactElement {
                 </h1>
                 <p className="text-white/50 text-lg max-w-xl mb-6">Africa's premier esports tournament platform.</p>
                 {isAuthenticated && (
-                  <Link to="/tournaments/create">
-                    <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
-                      <Zap className="w-4 h-4" />Create Tournament
-                    </Button>
-                  </Link>
+                  <Button asChild className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
+                    <Link to="/tournaments/create"><Zap className="w-4 h-4" />Create Tournament</Link>
+                  </Button>
                 )}
               </motion.div>
             ) : null}
@@ -575,10 +604,13 @@ export function Tournaments(): React.ReactElement {
 
           {/* Carousel dots */}
           {heroTournaments.length > 1 && (
-            <div className="flex items-center gap-2 mt-8">
+            <div className="flex items-center gap-1 mt-6">
               {heroTournaments.map((_, i) => (
-                <button key={i} onClick={() => setHeroIdx(i)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${i === heroIdx ? 'w-8 bg-cyan-400' : 'w-2 bg-white/20 hover:bg-white/40'}`} />
+                <button key={i} type="button" onClick={() => setHeroIdx(i)}
+                  aria-label={`Show featured tournament ${i + 1}`}
+                  className="py-3 px-1 flex items-center justify-center">
+                  <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === heroIdx ? 'w-8 bg-cyan-400' : 'w-2 bg-white/20 hover:bg-white/40'}`} />
+                </button>
               ))}
             </div>
           )}
@@ -614,12 +646,20 @@ export function Tournaments(): React.ReactElement {
             <h2 className="font-orbitron font-bold text-2xl sm:text-3xl">All Tournaments</h2>
             <p className="text-muted-foreground text-sm mt-1">Find your next challenge</p>
           </div>
-          <Link to="/tournaments/create">
-            <Button className="bg-primary text-white gap-2 font-bold">
-              <Zap className="w-4 h-4" />Create Tournament
-            </Button>
-          </Link>
+          <Button asChild className="bg-primary text-white gap-2 font-bold min-h-[44px]">
+            <Link to="/tournaments/create"><Zap className="w-4 h-4" />Create Tournament</Link>
+          </Button>
         </div>
+
+        {/* 1-Click Game Quick-Filter Rail (Challengermode pattern) */}
+        {railGames.length > 0 && (
+          <GameQuickRail
+            games={railGames}
+            selectedGameId={selectedGameId}
+            onSelect={setSelectedGameId}
+            className="mb-5"
+          />
+        )}
 
         {/* Filters + search */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
@@ -665,7 +705,7 @@ export function Tournaments(): React.ReactElement {
                 <Trophy className="w-16 h-16 mx-auto text-white/50 mb-4" />
                 <h3 className="font-orbitron text-xl text-white/60 mb-2">No tournaments found</h3>
                 <p className="text-muted-foreground text-sm mb-6">{search ? `No results for "${search}"` : 'Try a different filter'}</p>
-                <Button onClick={() => { setActiveFilter('all'); setSearch(''); }} variant="outline" size="sm">Clear Filters</Button>
+                <Button onClick={() => { setActiveFilter('all'); setSelectedGameId('all'); setSearch(''); }} variant="outline" size="sm">Clear Filters</Button>
               </motion.div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -700,23 +740,17 @@ export function Tournaments(): React.ReactElement {
             </p>
             <div className="flex items-center justify-center gap-4 flex-wrap">
               {isAuthenticated ? (
-                <Link to="/tournaments/create">
-                  <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
-                    <Zap className="w-4 h-4" />Create a Tournament
-                  </Button>
-                </Link>
-              ) : (
-                <Link to="/register">
-                  <Button className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
-                    <Zap className="w-4 h-4" />Join PulsePlay Free
-                  </Button>
-                </Link>
-              )}
-              <Link to="/community">
-                <Button variant="outline" className="h-12 px-6 border-border text-white hover:bg-white/[0.08] rounded-2xl gap-2">
-                  <Globe className="w-4 h-4" />Join Community
+                <Button asChild className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
+                  <Link to="/tournaments/create"><Zap className="w-4 h-4" />Create a Tournament</Link>
                 </Button>
-              </Link>
+              ) : (
+                <Button asChild className="h-12 px-8 bg-primary text-white font-bold gap-2 rounded-2xl">
+                  <Link to="/register"><Zap className="w-4 h-4" />Join PulsePlay Free</Link>
+                </Button>
+              )}
+              <Button asChild variant="outline" className="h-12 px-6 border-border text-white hover:bg-white/[0.08] rounded-2xl gap-2">
+                <Link to="/community"><Globe className="w-4 h-4" />Join Community</Link>
+              </Button>
             </div>
           </div>
         </div>

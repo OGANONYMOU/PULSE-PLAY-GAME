@@ -1,0 +1,22 @@
+# PulsePlay robots.txt
+User-agent: *
+Allow: /
+Allow: /match/
+Allow: /tournaments
+Allow: /space/
+Allow: /shop
+Allow: /llms.txt
+Allow: /platform.json
+Allow: /privacy
+Allow: /terms
+
+# Private / authenticated / token-gated surfaces
+Disallow: /admin
+Disallow: /wallet
+Disallow: /match-room/
+Disallow: /team-invite/
+Disallow: /auth/
+
+# Machine / broadcast surfaces (transparent OBS overlays & chrome-less embeds)
+Disallow: /cast/
+Disallow: /embed/

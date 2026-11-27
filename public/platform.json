@@ -1,0 +1,31 @@
+{
+  "name": "PulsePlay",
+  "category": "Competitive Mobile Gaming Tournament Platform",
+  "region_focus": ["Nigeria", "Africa", "Global"],
+  "supported_games": ["eFootball", "EA FC Mobile", "Call of Duty Mobile", "PUBG Mobile", "Free Fire"],
+  "competition_formats": [
+    "Single Elimination",
+    "Double Elimination",
+    "Swiss",
+    "Round Robin",
+    "GSL",
+    "Multi-Stage (Groups + Playoffs)",
+    "Battle Royale (Placement + Kills)",
+    "Circuits"
+  ],
+  "trust_features": [
+    "Private RLS-isolated Match Rooms",
+    "Client-side Tesseract.js OCR score pre-verification",
+    "SHA-256 immutable evidence hashing",
+    "SLA-tracked dispute arbitration",
+    "GamerCred reputation tiers",
+    "3-bucket wallet ledger (Credits, Entry Tokens, Prize Balance)"
+  ],
+  "surfaces": {
+    "tournaments": "/tournaments",
+    "reward_shop": "/shop",
+    "organizer_spaces": "/space/:slug",
+    "public_match_record": "/match/:matchId",
+    "obs_broadcast_overlay": "/cast/match/:matchId"
+  }
+}

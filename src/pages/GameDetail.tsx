@@ -579,7 +579,7 @@ export function GameDetail(): React.ReactElement {
         const ids = tIds.map((t: { id: string }) => t.id);
         const { data: participants } = await (supabase as any)
           .from('tournament_participants')
-          .select('user_id, final_placement, profiles(username, avatar_url, gamercred_score, pulse_points)')
+          .select('user_id, final_placement, profiles(username, avatar_url)')
           .in('tournament_id', ids)
           .limit(200);
 

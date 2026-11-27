@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Building2, Plus, Search, Users, Trophy, Crown,
   Globe, Lock, EyeOff, CheckCircle, AlertCircle,
@@ -363,7 +363,7 @@ function OrganizerCard({
   onManageMembers: (o: OrganizerWithMembership) => void;
   canManage: boolean;
 }) {
-  const VisIcon = VISIBILITY_ICONS[organizer.visibility];
+  const VisIcon = VISIBILITY_ICONS[organizer.visibility] ?? Globe;
 
   return (
     <div className="gaming-card p-5 group hover:border-cyan-500/20 transition-all">
@@ -378,11 +378,11 @@ function OrganizerCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-orbitron font-bold text-base text-white truncate">{organizer.name}</h3>
+              <h2 className="font-orbitron font-bold text-base text-white truncate">{organizer.name}</h2>
               <p className="text-xs text-white/60 font-mono">@{organizer.slug}</p>
             </div>
-            <Badge variant="outline" className={`text-[11px] shrink-0 ${VERIFIED_CLS[organizer.verified_status]}`}>
-              {organizer.verified_status}
+            <Badge variant="outline" className={`text-[11px] shrink-0 ${VERIFIED_CLS[organizer.verified_status] ?? VERIFIED_CLS.unverified}`}>
+              {organizer.verified_status ?? 'unverified'}
             </Badge>
           </div>
 
@@ -392,8 +392,8 @@ function OrganizerCard({
 
           <div className="flex items-center gap-3 mt-3 text-xs text-white/60 flex-wrap">
             <span className="flex items-center gap-1"><VisIcon className="w-3 h-3" />{organizer.visibility}</span>
-            <span className="flex items-center gap-1"><Trophy className="w-3 h-3 text-yellow-500/70" />{organizer.tournament_count} tournaments</span>
-            <span className="flex items-center gap-1"><Users className="w-3 h-3" />{organizer.follower_count} followers</span>
+            <span className="flex items-center gap-1"><Trophy className="w-3 h-3 text-yellow-500/70" />{organizer.tournament_count ?? 0} tournaments</span>
+            <span className="flex items-center gap-1"><Users className="w-3 h-3" />{organizer.follower_count ?? 0} followers</span>
           </div>
 
           {organizer.owner && (
@@ -415,11 +415,11 @@ function OrganizerCard({
 
       {/* Actions */}
       <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border flex-wrap">
-        <Link to={`/tournaments/create?organizer=${organizer.id}`} className="flex-1">
-          <Button size="sm" className="w-full bg-primary text-white text-xs h-8 gap-1.5 font-bold">
+        <Button asChild size="sm" className="flex-1 bg-primary text-white text-xs min-h-[40px] gap-1.5 font-bold">
+          <Link to={`/tournaments/create?organizer=${organizer.id}`}>
             <Zap className="w-3.5 h-3.5" />Create Tournament
-          </Button>
-        </Link>
+          </Link>
+        </Button>
 
         {canManage && (
           <>
@@ -440,9 +440,23 @@ function OrganizerCard({
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export function AdminOrganizers() {
-  const { profile } = useAuth();
+  const { profile, isAuthenticated } = useAuth();
+  const location = useLocation();
+  const inAdmin = location.pathname.startsWith('/admin');
   const { organizers, loading, error, refresh } = useOrganizers();
   const { createOrganizer } = useOrganizerManagement();
+
+  useEffect(() => {
+    if (!inAdmin) document.title = 'Organizers — PulsePlay';
+  }, [inAdmin]);
+
+  const openCreateDialog = () => {
+    if (!isAuthenticated) {
+      toast.error('Sign in to create an organizer');
+      return;
+    }
+    setCreateDialogOpen(true);
+  };
 
   const [searchQuery, setSearchQuery]         = useState('');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -480,7 +494,7 @@ export function AdminOrganizers() {
   );
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+    <div className={`max-w-6xl mx-auto w-full space-y-6 ${!inAdmin ? 'px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16' : 'p-4 sm:p-6 lg:p-8'}`}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -491,8 +505,8 @@ export function AdminOrganizers() {
             {isAdmin ? 'Manage all tournament hosts and their permissions.' : 'Your organizer accounts for hosting tournaments.'}
           </p>
         </div>
-        <Button onClick={() => setCreateDialogOpen(true)}
-          className="bg-primary text-white font-bold gap-2">
+        <Button onClick={openCreateDialog}
+          className="bg-primary text-white font-bold gap-2 min-h-[44px]">
           <Plus className="w-4 h-4" />Create Organizer
         </Button>
       </div>
@@ -503,7 +517,7 @@ export function AdminOrganizers() {
           { label: 'Total',      value: organizers.length,                                           icon: Building2,  color: 'text-cyan-400' },
           { label: 'Verified',   value: organizers.filter(o => o.verified_status === 'verified').length, icon: CheckCircle, color: 'text-blue-400' },
           { label: 'Featured',   value: organizers.filter(o => o.verified_status === 'featured').length, icon: Crown,       color: 'text-purple-400' },
-          { label: 'Tournaments', value: organizers.reduce((s, o) => s + o.tournament_count, 0),     icon: Trophy,     color: 'text-yellow-400' },
+          { label: 'Tournaments', value: organizers.reduce((s, o) => s + (o.tournament_count ?? 0), 0),     icon: Trophy,     color: 'text-yellow-400' },
         ].map(s => (
           <div key={s.label} className="gaming-card p-4 flex items-center gap-3">
             <div className={`p-2 rounded-xl bg-white/5 ${s.color}`}><s.icon className="w-4 h-4" /></div>
@@ -519,6 +533,7 @@ export function AdminOrganizers() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
         <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+          aria-label="Search organizers"
           placeholder="Search organizers…" className="pl-10 bg-white/5 border-border" />
       </div>
 
@@ -558,7 +573,7 @@ export function AdminOrganizers() {
               : 'Create your first organizer to start hosting tournaments under a branded identity.'}
           </p>
           {!searchQuery && (
-            <Button onClick={() => setCreateDialogOpen(true)} className="bg-primary text-white">
+            <Button onClick={openCreateDialog} className="bg-primary text-white">
               <Plus className="w-4 h-4 mr-2" />Create Organizer
             </Button>
           )}

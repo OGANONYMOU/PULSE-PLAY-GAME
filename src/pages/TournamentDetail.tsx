@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -252,7 +253,7 @@ function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh }: {
           </div>
           <div className="flex flex-col items-center gap-1 px-3">
             <span className="font-orbitron font-black text-white/60 text-sm">VS</span>
-            {tournament.format !== 'best_of_1' && <span className="text-[11px] text-white/60">{tournament.format.replace('_', ' ')}</span>}
+            {tournament.format !== 'best_of_1' && <span className="text-[11px] text-white/60">{tournament.format.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>}
           </div>
           <div className="flex flex-col items-center gap-2 flex-1">
             <PlayerAvatar username={match.player2?.username ?? 'TBD'} url={match.player2?.avatar_url} size="md" />
@@ -445,7 +446,7 @@ function LiveFeed({ posts }: { posts: TournPost[] }) {
       {posts.length === 0 ? (
         <div className="text-center py-12">
           <Bell className="w-10 h-10 mx-auto text-white/50 mb-3" />
-          <p className="text-white/60 text-sm">No updates yet. Come back when the tournament starts.</p>
+          <p className="text-white/60 text-sm">No updates posted yet.</p>
         </div>
       ) : posts.map((p, i) => (
         <motion.div key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
@@ -909,6 +910,7 @@ export function TournamentDetail() {
       };
     }));
 
+    let isStaff = false;
     if (user) {
       const mine = (pRes.data as Participant[])?.find(p => p.user_id === user.id) ?? null;
       setMyParticipant(mine);
@@ -924,26 +926,32 @@ export function TournamentDetail() {
         .from('profiles').select('role').eq('id', user.id).single();
       const profileRole = (profileRow as { role?: string } | null)?.role ?? '';
       const isAdmin = ['ADMIN','MODERATOR','SUPER_ADMIN'].includes(profileRole);
-      setIsOrganizer(isOwner || !!staffRow || isAdmin);
+      isStaff = isOwner || !!staffRow || isAdmin;
+      setIsOrganizer(isStaff);
       setMyStaffRole(isOwner ? 'host' : ((staffRow as { role?: string } | null)?.role ?? (isAdmin ? 'admin' : null)));
     }
 
-    // Fetch fraud flags for this tournament (staff-only table: others simply get none)
-    const { data: fraudData } = await supabase
-      .from('fraud_flags')
-      .select('*')
-      .eq('tournament_id', id)
-      .order('created_at', { ascending: false });
+    // Fetch fraud flags only for tournament staff/admins (table is staff-only)
+    if (isStaff) {
+      const { data: fraudData } = await supabase
+        .from('fraud_flags')
+        .select('*')
+        .eq('tournament_id', id)
+        .order('created_at', { ascending: false });
 
-    const typedFraudFlags = (fraudData ?? []) as FraudFlag[];
-    setFraudFlags(typedFraudFlags);
+      const typedFraudFlags = (fraudData ?? []) as FraudFlag[];
+      setFraudFlags(typedFraudFlags);
 
-    // Calculate risk score from flags
-    const calculatedRisk = typedFraudFlags.reduce((score, flag) => {
-      const severityWeight = { low: 10, medium: 30, high: 50 }[flag.severity] || 10;
-      return score + severityWeight;
-    }, 0);
-    setFraudRisk(Math.min(calculatedRisk, 100));
+      // Calculate risk score from flags
+      const calculatedRisk = typedFraudFlags.reduce((score, flag) => {
+        const severityWeight = { low: 10, medium: 30, high: 50 }[flag.severity] || 10;
+        return score + severityWeight;
+      }, 0);
+      setFraudRisk(Math.min(calculatedRisk, 100));
+    } else {
+      setFraudFlags([]);
+      setFraudRisk(0);
+    }
 
     setLoading(false);
   }, [id, user, navigate]);
@@ -1223,6 +1231,35 @@ export function TournamentDetail() {
             </div>
           )}
 
+          {/* Lifecycle-Adaptive Match HUD (Pre-Reg -> Check-In -> Live -> Completed) */}
+          <div className="mb-5 p-3.5 rounded-2xl bg-card/85 backdrop-blur-md border border-border">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              {[
+                { key: 'register', label: 'Register',   done: !!myParticipant || tournament.status !== 'upcoming', active: !myParticipant && tournament.status === 'upcoming' },
+                { key: 'checkin',  label: 'Check In',   done: myParticipant?.status === 'checked_in' || tournament.status === 'ongoing' || tournament.status === 'completed', active: myParticipant?.status === 'joined' && tournament.status === 'upcoming' },
+                { key: 'live',     label: 'Live Match', done: tournament.status === 'completed', active: tournament.status === 'ongoing' },
+                { key: 'verified', label: 'Verified',   done: tournament.status === 'completed', active: false },
+              ].map((step, i) => (
+                <div key={step.key} className="flex flex-col items-center gap-1">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border transition-colors ${
+                    step.done
+                      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
+                      : step.active
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-white/5 border-border text-white/45'
+                  }`}>
+                    {step.done ? '✓' : i + 1}
+                  </div>
+                  <span className={`text-[11px] font-medium truncate max-w-full ${
+                    step.active ? 'text-white font-semibold' : step.done ? 'text-emerald-400' : 'text-white/50'
+                  }`}>
+                    {step.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Tab bar */}
           <div className="flex border-b border-border -mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
             {TABS.map(t => (
@@ -1238,6 +1275,32 @@ export function TournamentDetail() {
         </div>
       </div>
 
+      {/* Thumb-Zone Mobile Sticky Action Bar (portaled to body to escape PageTransition transform) */}
+      {((!myParticipant && tournament.status === 'upcoming') || myParticipant?.status === 'joined' || !!myMatch) && createPortal(
+        <div className="sm:hidden fixed bottom-[76px] left-3 right-3 z-40 rounded-2xl bg-card/95 backdrop-blur-xl border border-border p-2.5 shadow-float flex items-center gap-2">
+          {!myParticipant && tournament.status === 'upcoming' && (
+            <button type="button" onClick={handleJoin} disabled={joining || tournament.current_players >= tournament.max_players}
+              className="flex-1 min-h-[44px] px-4 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+              {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+              {tournament.current_players >= tournament.max_players ? 'Tournament Full' : `Join${tournament.entry_fee > 0 ? ` (${tournament.entry_fee} PP)` : ' Free'}`}
+            </button>
+          )}
+          {myParticipant?.status === 'joined' && (
+            <button type="button" onClick={handleCheckIn} disabled={checkingIn}
+              className="flex-1 min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2">
+              {checkingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}Check In Now
+            </button>
+          )}
+          {myMatch && (
+            <button type="button" onClick={() => { setActiveMatch(myMatch); setTab('bracket'); }}
+              className="flex-1 min-h-[44px] px-4 rounded-xl bg-amber-500 text-black font-bold text-sm flex items-center justify-center gap-2">
+              <Sword className="w-4 h-4" />Open My Match
+            </button>
+          )}
+        </div>,
+        document.body
+      )}
+
       {/* ── Body ── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
         {tab === 'overview' && (
@@ -1246,7 +1309,7 @@ export function TournamentDetail() {
               {/* Stats grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { label: 'Format', val: tournament.format.replace('_', ' '), icon: Trophy, color: 'text-cyan-400' },
+                  { label: 'Format', val: tournament.format.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), icon: Trophy, color: 'text-cyan-400' },
                   { label: 'Players', val: `${tournament.current_players}/${tournament.max_players}`, icon: Users, color: 'text-purple-400' },
                   { label: 'Checked In', val: `${checkedIn}`, icon: UserCheck, color: 'text-green-400' },
                   { label: 'Prize', val: tournament.prize_amount > 0 ? `${tournament.prize_amount} PP` : tournament.prize_pool, icon: Zap, color: 'text-yellow-400' },
@@ -1261,7 +1324,7 @@ export function TournamentDetail() {
 
               {/* Timeline */}
               <div className="p-5 rounded-2xl bg-white/[0.03] border border-border space-y-3">
-                <h3 className="font-orbitron font-bold text-sm text-white mb-4">Tournament Timeline</h3>
+                <h2 className="font-orbitron font-bold text-sm text-white mb-4">Tournament Timeline</h2>
                 {[
                   { label: 'Registration Closes', time: tournament.registration_closes, icon: Lock },
                   { label: 'Check-in Opens', time: tournament.check_in_open, icon: UserCheck },

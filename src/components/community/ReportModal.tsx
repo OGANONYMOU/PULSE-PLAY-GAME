@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,17 +43,17 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
     setSending(false);
   };
 
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <motion.div role="dialog" aria-modal="true" aria-label={`Report ${contentType}`} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        className="w-full max-w-sm bg-card border border-border rounded-3xl shadow-2xl overflow-hidden">
+        className="w-full max-w-sm max-h-[90dvh] overflow-y-auto bg-card border border-border rounded-3xl shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-red-400" />
             <h2 className="font-orbitron font-bold text-sm text-white">Report {contentType}</h2>
           </div>
-          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Close report dialog" className="w-11 h-11 -mr-2 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5 space-y-4">
           <p className="text-xs text-white/60">Why are you reporting this {contentType}?</p>
@@ -79,6 +80,7 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
           </Button>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 }

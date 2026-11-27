@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Trophy, DollarSign, Gamepad2, Users, Check, ArrowRight, Mail, MessageCircle } from 'lucide-react';
+import { Trophy, DollarSign, Gamepad2, Users, Check, ArrowRight, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AboutSEO } from '@/components/SEO';
 import { getPlatformStats, type PlatformStats } from '@/lib/platformStats';
@@ -276,11 +276,6 @@ export function About() {
                 <Button asChild className="bg-primary text-white font-bold gap-2 h-11 px-6">
                   <a href="mailto:hello@pulseplay.gg">
                     <Mail className="w-4 h-4" />Email Us
-                  </a>
-                </Button>
-                <Button asChild variant="outline" className="border-purple-500/40 hover:bg-purple-500/10 gap-2 h-11 px-6">
-                  <a href="https://discord.com" target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="w-4 h-4" />Discord
                   </a>
                 </Button>
               </div>

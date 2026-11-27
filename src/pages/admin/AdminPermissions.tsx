@@ -2,7 +2,7 @@
 // PulsePlay Admin System - Permissions & Role Management Module
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { Fragment, useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAdmin } from '@/contexts/AdminContext';
 import { supabase } from '@/lib/supabase';
@@ -369,7 +369,7 @@ export function AdminPermissions(): React.ReactElement {
             Permissions & Roles
           </h1>
           <p className="text-muted-foreground text-sm">
-            {stats.totalUsers} users • {Object.keys(stats.roleDistribution).filter(r => stats.roleDistribution[r as AdminRole] > 0).length} roles
+            {stats.totalUsers} users • {Object.keys(stats.roleDistribution).filter(r => stats.roleDistribution[r as AdminRole] > 0).length} active roles
           </p>
         </div>
         <div className="flex gap-2">
@@ -388,6 +388,7 @@ export function AdminPermissions(): React.ReactElement {
             variant="outline"
             onClick={fetchUsers}
             disabled={isLoading}
+            aria-label="Refresh users"
             className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
@@ -436,6 +437,7 @@ export function AdminPermissions(): React.ReactElement {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
+              aria-label="Search users by username or email"
               placeholder="Search users by username or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -452,7 +454,7 @@ export function AdminPermissions(): React.ReactElement {
           ) : filteredUsers.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-              <h3 className="text-lg font-medium text-white mb-2">No users found</h3>
+              <h2 className="text-lg font-medium text-white mb-2">No users found</h2>
             </div>
           ) : (
             <div className="space-y-2">
@@ -484,7 +486,7 @@ export function AdminPermissions(): React.ReactElement {
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-medium text-white">@{u.username}</h3>
+                              <h2 className="font-medium text-white">@{u.username}</h2>
                               <RoleBadge role={u.role} />
                             </div>
                             <p className="text-xs text-muted-foreground">{u.email}</p>
@@ -527,8 +529,8 @@ export function AdminPermissions(): React.ReactElement {
                 </thead>
                 <tbody>
                   {PERMISSION_CATEGORIES.map(cat => (
-                    <>
-                      <tr key={cat.id} className="bg-card">
+                    <Fragment key={cat.id}>
+                      <tr className="bg-card">
                         <td colSpan={6} className="py-2 px-2 text-xs font-medium text-cyan-400">
                           {cat.label}
                         </td>
@@ -552,7 +554,7 @@ export function AdminPermissions(): React.ReactElement {
                           })}
                         </tr>
                       ))}
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
@@ -581,7 +583,7 @@ export function AdminPermissions(): React.ReactElement {
                     <div className="flex flex-wrap gap-1">
                       {template.permissions.slice(0, 6).map(p => (
                         <Badge key={p} variant="outline" className="text-[11px] text-muted-foreground">
-                          {p.split('.').pop()}
+                          {p.replace('.', ': ')}
                         </Badge>
                       ))}
                       {template.permissions.length > 6 && (

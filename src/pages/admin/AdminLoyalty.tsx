@@ -133,7 +133,7 @@ export function AdminLoyalty(): React.ReactElement {
     });
   };
 
-  const totalUses = codes.reduce((s, c) => s + c.uses_count, 0);
+  const totalUses = codes.reduce((s, c) => s + (c.uses_count ?? 0), 0);
   const activeCodes = codes.filter(c => c.is_active).length;
 
   return (
@@ -147,6 +147,7 @@ export function AdminLoyalty(): React.ReactElement {
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={load} disabled={loading}
+            aria-label="Refresh loyalty codes"
             className="text-white/60 hover:text-white hover:bg-white/[0.08] gap-1.5">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
@@ -197,8 +198,9 @@ export function AdminLoyalty(): React.ReactElement {
                   <code className="font-mono font-bold text-sm text-white bg-white/[0.08] px-2 py-1 rounded-lg">
                     {c.code}
                   </code>
-                  <button onClick={() => copyCode(c.code)}
-                    className="text-white/60 hover:text-cyan-400 transition-colors">
+                  <button type="button" onClick={() => copyCode(c.code)}
+                    aria-label={`Copy code ${c.code}`}
+                    className="text-white/60 hover:text-cyan-400 transition-colors p-1.5">
                     {copied === c.code
                       ? <CheckCircle className="w-3.5 h-3.5 text-green-400" />
                       : <Copy className="w-3.5 h-3.5" />}
@@ -239,12 +241,13 @@ export function AdminLoyalty(): React.ReactElement {
                 {/* Active toggle */}
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-white/60">{c.is_active ? 'Active' : 'Off'}</span>
-                  <Switch checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
+                  <Switch aria-label={`Toggle code ${c.code} active`} checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
                     className="scale-75" />
                 </div>
 
                 {/* Delete */}
-                <button onClick={() => setDeleteId(c.id)}
+                <button type="button" onClick={() => setDeleteId(c.id)}
+                  aria-label={`Delete code ${c.code}`}
                   className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-white/60 hover:text-red-400 transition-all">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

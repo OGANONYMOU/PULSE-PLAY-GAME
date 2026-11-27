@@ -863,6 +863,7 @@ export function AdminUsers(): React.ReactElement {
             <Input
               value={search}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+              aria-label="Search users"
               placeholder="Search by username, email, or name..."
               className="pl-10 bg-white/5 border-border"
             />

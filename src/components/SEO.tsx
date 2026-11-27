@@ -25,7 +25,7 @@ export function SEO({
 }: SEOProps): React.ReactElement {
   const fullUrl = url ? `${SITE_URL}${url}` : SITE_URL;
   const fullImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
-  const fullTitle = title.includes('PulsePlay') ? title : `${title} | PulsePlay`;
+  const fullTitle = title.includes('PulsePlay') ? title : `${title} — PulsePlay`;
 
   return (
     <Helmet>

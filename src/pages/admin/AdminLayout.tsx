@@ -5,7 +5,7 @@ import {
   ChevronRight, ChevronLeft, Menu, X, BarChart2, Settings,
   Megaphone, Trophy, FileText, ClipboardList,
   Search, Zap, Tag, Building2, UserCheck,
-  ShieldAlert, MessageSquare, AlertTriangle
+  ShieldAlert, MessageSquare, AlertTriangle, Gift, Webhook, Banknote
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AdminProvider } from '@/contexts/AdminContext';
@@ -51,13 +51,16 @@ const NAV_GROUPS = [
   {
     label: 'System',
     items: [
-      { href: '/admin/loyalty',  label: 'Loyalty Codes', Icon: Tag },
-      { href: '/admin/settings', label: 'Settings', Icon: Settings },
+      { href: '/admin/finance',  label: 'Finance & Paystack', Icon: Banknote },
+      { href: '/admin/shop',     label: 'Reward Shop',        Icon: Gift },
+      { href: '/admin/webhooks', label: 'Webhooks & Bot',     Icon: Webhook },
+      { href: '/admin/loyalty',  label: 'Loyalty Codes',      Icon: Tag },
+      { href: '/admin/settings', label: 'Settings',           Icon: Settings },
     ],
   },
 ];
 
-const ALL_NAV = NAV_GROUPS.flatMap(g => g.items);
+const ADMIN_ONLY_HREFS = new Set(['/admin/permissions', '/admin/webhooks', '/admin/settings', '/admin/shop', '/admin/finance']);
 
 export function AdminLayout(): React.ReactElement {
   const { isAdmin, isLoading, signOut, profile } = useAuth();
@@ -86,19 +89,30 @@ export function AdminLayout(): React.ReactElement {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const initial = profile?.username?.[0]?.toUpperCase() ?? 'A';
-  const isSuper = profile?.role === 'ADMIN';
-  const roleCls = isSuper
-    ? 'bg-red-500/20 text-red-400 border-red-500/30'
-    : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+  const isSuperAdmin = profile?.role === 'SUPER_ADMIN';
+  const isFullAdmin = isSuperAdmin || profile?.role === 'ADMIN';
+  const visibleNavGroups = NAV_GROUPS
+    .map((group) => ({
+      ...group,
+      items: isFullAdmin ? group.items : group.items.filter((item) => !ADMIN_ONLY_HREFS.has(item.href)),
+    }))
+    .filter((group) => group.items.length > 0);
+  const visibleAllNav = visibleNavGroups.flatMap((g) => g.items);
 
-  const currentPage = ALL_NAV.find(n =>
+  const roleCls = isSuperAdmin
+    ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+    : profile?.role === 'ADMIN'
+      ? 'bg-red-500/20 text-red-400 border-red-500/30'
+      : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+
+  const currentPage = visibleAllNav.find(n =>
     (n as { exact?: boolean }).exact
       ? location.pathname === n.href
       : location.pathname.startsWith(n.href)
   );
 
   const filtered = searchQ.length >= 2
-    ? ALL_NAV.filter(n => n.label.toLowerCase().includes(searchQ.toLowerCase()))
+    ? visibleAllNav.filter(n => n.label.toLowerCase().includes(searchQ.toLowerCase()))
     : [];
 
   // ── Sidebar inner content ─────────────────────────────────────────────────
@@ -107,8 +121,8 @@ export function AdminLayout(): React.ReactElement {
       {/* Brand */}
       <div className={`flex items-center p-5 border-b border-border ${collapsed && !mobile ? 'justify-center' : 'gap-3'}`}>
         <Link to="/" className="flex items-center gap-3 group flex-shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center group-hover:scale-105 transition-transform flex-shrink-0">
-            <Shield className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-card group-hover:scale-105 transition-transform flex-shrink-0">
+            <img src="/pulseplay-logo-256.jpg" alt="" className="w-full h-full object-cover object-center" />
           </div>
           {(!collapsed || mobile) && (
             <div>
@@ -118,13 +132,13 @@ export function AdminLayout(): React.ReactElement {
           )}
         </Link>
         {!mobile && (
-          <button onClick={() => setCollapsed(p => !p)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="ml-auto p-1.5 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white/60 transition-all flex-shrink-0">
-            {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+          <button type="button" onClick={() => setCollapsed(p => !p)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="ml-auto w-11 h-11 -mr-2 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white flex items-center justify-center transition-all flex-shrink-0">
+            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
         )}
         {mobile && (
-          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="ml-auto p-1.5 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white/70 transition-all">
+          <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu" className="ml-auto w-11 h-11 -mr-2 rounded-lg hover:bg-white/[0.08] text-white/60 hover:text-white flex items-center justify-center transition-all">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -135,8 +149,8 @@ export function AdminLayout(): React.ReactElement {
         <div className="px-3 pt-3 pb-1 relative">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60 pointer-events-none" />
-            <Input placeholder="Quick search…" value={searchQ} onChange={e => setSearchQ(e.target.value)}
-              className="pl-8 h-9 text-sm bg-muted placeholder:text-muted-foreground" />
+            <Input aria-label="Quick search admin pages" placeholder="Quick search…" value={searchQ} onChange={e => setSearchQ(e.target.value)}
+              className="pl-8 h-10 text-sm bg-muted placeholder:text-muted-foreground" />
           </div>
           {searchQ.length >= 2 && filtered.length > 0 && (
             <div className="absolute left-3 right-3 top-full mt-0.5 z-50 rounded-xl bg-card border border-border overflow-hidden shadow-2xl">
@@ -153,7 +167,7 @@ export function AdminLayout(): React.ReactElement {
 
       {/* Nav */}
       <nav className="flex-1 p-3 overflow-y-auto space-y-3">
-        {NAV_GROUPS.map(group => (
+        {visibleNavGroups.map(group => (
           <div key={group.label}>
             {(!collapsed || mobile) && (
               <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider px-3 pb-1.5 pt-0.5">{group.label}</p>
@@ -167,7 +181,7 @@ export function AdminLayout(): React.ReactElement {
                 return (
                   <Link key={item.href} to={item.href} onClick={() => setMobileOpen(false)}
                     title={collapsed && !mobile ? item.label : undefined}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors duration-150 group relative ${
+                    className={`flex items-center gap-3 px-3 min-h-[44px] rounded-lg transition-colors duration-150 group relative ${
                       isActive
                         ? 'bg-accent text-foreground'
                         : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
@@ -252,8 +266,8 @@ export function AdminLayout(): React.ReactElement {
       {/* Main */}
       <div className={`flex-1 min-h-screen flex flex-col transition-all duration-300 ${collapsed ? 'lg:ml-16' : 'lg:ml-64'}`}>
         {/* Topbar */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 px-4 lg:px-6 py-3 border-b border-border bg-background/80 backdrop-blur-xl">
-          <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-accent transition-colors">
+        <div className="sticky top-0 z-20 flex items-center gap-3 px-4 lg:px-6 py-2.5 border-b border-border bg-background/80 backdrop-blur-xl">
+          <button type="button" aria-label="Open admin menu" onClick={() => setMobileOpen(true)} className="lg:hidden w-11 h-11 -ml-2 rounded-lg hover:bg-accent flex items-center justify-center transition-colors">
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2 text-sm">

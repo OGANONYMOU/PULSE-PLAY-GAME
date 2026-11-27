@@ -75,8 +75,9 @@ function VideoPlayer({ objectKey, thumbnailKey, title }: { objectKey: string; th
 
       {/* Controls */}
       {isVideo && (
-        <button onClick={e => { e.stopPropagation(); setMuted(v => !v); }}
-          className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white transition-all">
+        <button type="button" onClick={e => { e.stopPropagation(); setMuted(v => !v); }}
+          aria-label={muted ? 'Unmute video' : 'Mute video'}
+          className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white transition-all">
           {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
       )}
@@ -222,20 +223,25 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
               </p>
             </div>
             <div className="relative flex-shrink-0">
-              <button onClick={() => setMenuOpen(v => !v)}
-                className="w-7 h-7 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white/60 transition-all">
+              <button type="button" onClick={() => setMenuOpen(v => !v)}
+                aria-label="Clip options"
+                className="w-11 h-11 -mr-2 -mt-2 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white transition-all">
                 <MoreHorizontal className="w-4 h-4" />
               </button>
               <AnimatePresence>
                 {menuOpen && (
                   <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 top-8 z-20 w-36 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
-                    <button onClick={() => { setShowReport(true); setMenuOpen(false); }}
+                    className="absolute right-0 top-9 z-20 w-36 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+                    <button type="button" onClick={() => {
+                      setMenuOpen(false);
+                      if (!isAuthenticated) { toast.error('Sign in to report clips'); return; }
+                      setShowReport(true);
+                    }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-white/60 hover:bg-white/5 hover:text-white transition-all">
                       <Flag className="w-3.5 h-3.5" />Report
                     </button>
                     {(isAdmin || user?.id === clip.user_id) && (
-                      <button onClick={handleDelete}
+                      <button type="button" onClick={handleDelete}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-red-400 hover:bg-red-500/10 transition-all">
                         <X className="w-3.5 h-3.5" />Delete
                       </button>
@@ -248,20 +254,24 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
 
           {/* Actions */}
           <div className="flex items-center gap-1">
-            <button onClick={handleLike}
-              className={'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs transition-all ' +
+            <button type="button" onClick={handleLike} aria-label="Like clip"
+              className={'flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs transition-all ' +
                 (liked ? 'text-red-400 bg-red-500/10' : 'text-white/60 hover:text-red-400 hover:bg-white/5')}>
               <Heart className={'w-3.5 h-3.5 ' + (liked ? 'fill-red-400' : '')} /><span>{likes > 0 ? likes : ''}</span>
             </button>
-            <button onClick={() => setShowComments(v => !v)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-white/70 hover:bg-white/5 transition-all">
+            <button type="button" onClick={() => setShowComments(v => !v)} aria-label="Toggle comments"
+              className="flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs text-white/60 hover:text-white/70 hover:bg-white/5 transition-all">
               <MessageSquare className="w-3.5 h-3.5" /><span>{clip.comments_count > 0 ? clip.comments_count : 'Comment'}</span>
             </button>
-            <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-cyan-400 hover:bg-white/5 transition-all">
+            <button type="button" onClick={() => {
+              if (!isAuthenticated) { toast.error('Sign in to repost clips'); return; }
+              toast.info('Reposts coming soon');
+            }} aria-label="Repost clip"
+              className="flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs text-white/60 hover:text-cyan-400 hover:bg-white/5 transition-all">
               <Repeat2 className="w-3.5 h-3.5" /><span>{clip.reposts_count > 0 ? clip.reposts_count : ''}</span>
             </button>
-            <button onClick={() => setShowShare(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-white/60 hover:text-purple-400 hover:bg-white/5 transition-all">
+            <button type="button" onClick={() => setShowShare(true)} aria-label="Share clip"
+              className="flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs text-white/60 hover:text-purple-400 hover:bg-white/5 transition-all">
               <Share2 className="w-3.5 h-3.5" /><span>Share</span>
             </button>
             <div className="ml-auto flex items-center gap-1 text-[11px] text-white/60">

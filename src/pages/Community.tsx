@@ -294,11 +294,9 @@ export function Community() {
                   <div className="flex items-center gap-2 text-muted-foreground text-sm">
                     <Lock className="w-4 h-4" />Sign in to join the conversation
                   </div>
-                  <Link to="/signin">
-                    <Button size="sm" className="bg-primary text-white text-xs">
-                      Sign In
-                    </Button>
-                  </Link>
+                  <Button asChild size="sm" className="bg-primary text-white text-xs min-h-[40px]">
+                    <Link to="/signin">Sign In</Link>
+                  </Button>
                 </div>
               )}
             </div>
@@ -450,31 +448,42 @@ export function Community() {
 
             {/* Trending topics — clicking sets the tag filter */}
             <div className="gaming-card p-5">
-              <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+              <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-cyan-400" />Trending Topics
-              </h3>
+              </h2>
               <div className="space-y-1">
-                {TRENDING.map(({ label, filter }) => (
-                  <button key={label} onClick={() => setActiveFilter(filter)}
-                    className="w-full flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-foreground/30 transition-all group text-left">
-                    <Hash className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                    <span className="text-sm group-hover:text-cyan-400 transition-colors flex-1">{label}</span>
-                    <Zap className="w-3 h-3 text-transparent group-hover:text-cyan-400/60 transition-all" />
-                  </button>
-                ))}
+                {TRENDING.map(({ label, filter }) => {
+                  const isActive = activeFilter === filter;
+                  return (
+                    <button key={label} type="button" onClick={() => {
+                      setActiveFilter(isActive ? 'all' : filter);
+                      toast.info(isActive ? 'Showing all posts' : `Filtered by ${label}`);
+                    }}
+                      aria-pressed={isActive}
+                      className={`w-full flex items-center gap-2 py-2.5 px-2.5 rounded-lg border transition-all group text-left ${
+                        isActive
+                          ? 'bg-primary/15 border-primary/40 text-white'
+                          : 'hover:bg-white/5 border-transparent hover:border-foreground/30'
+                      }`}>
+                      <Hash className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={`text-sm transition-colors flex-1 ${isActive ? 'text-white font-medium' : 'group-hover:text-cyan-400'}`}>{label}</span>
+                      <Zap className={`w-3 h-3 transition-all ${isActive ? 'text-primary' : 'text-transparent group-hover:text-cyan-400/60'}`} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Live tournaments */}
             {live.length > 0 && (
               <div className="gaming-card p-5">
-                <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+                <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-yellow-400" />Live Now
-                </h3>
+                </h2>
                 <div className="space-y-3">
                   {live.slice(0, 3).map(t => (
-                    <Link to="/tournaments" key={t.id}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+                    <Link to={`/tournaments/${t.id}`} key={t.id}
+                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors">
                       <span className="text-xl">{(t as { games?: { icon?: string } }).games?.icon ?? '🎮'}</span>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{t.name}</div>
@@ -490,9 +499,9 @@ export function Community() {
 
             {/* Community Rules */}
             <div className="gaming-card p-5">
-              <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+              <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-purple-400" />Community Rules
-              </h3>
+              </h2>
               <ol className="space-y-2.5">
                 {RULES.map((rule, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
@@ -510,21 +519,17 @@ export function Community() {
                   <div className="w-12 h-12 rounded-full bg-white/5 border border-border flex items-center justify-center mx-auto mb-3">
                     <Lock className="w-5 h-5 text-muted-foreground" />
                   </div>
-                  <h3 className="font-bold mb-1 text-sm">Join the Community</h3>
+                  <h2 className="font-bold mb-1 text-sm">Join the Community</h2>
                   <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
                     Post, comment, like, and compete with players across Africa.
                   </p>
                   <div className="space-y-2">
-                    <Link to="/register">
-                      <Button className="w-full bg-primary text-white text-sm">
-                        Create Account
-                      </Button>
-                    </Link>
-                    <Link to="/signin">
-                      <Button variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white">
-                        Already a member? Sign in
-                      </Button>
-                    </Link>
+                    <Button asChild className="w-full bg-primary text-white text-sm min-h-[44px]">
+                      <Link to="/register">Create Account</Link>
+                    </Button>
+                    <Button asChild variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white min-h-[44px]">
+                      <Link to="/signin">Already a member? Sign in</Link>
+                    </Button>
                   </div>
                 </div>
               </div>

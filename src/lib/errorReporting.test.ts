@@ -1,19 +1,21 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 async function load(endpoint?: string) {
   vi.resetModules();
   vi.stubEnv('VITE_ERROR_ENDPOINT', endpoint ?? '');
   const beacon = vi.fn(() => true);
-  // @ts-expect-error minimal browser globals for the node test environment
-  globalThis.window = { location: { pathname: '/tournaments/1' }, addEventListener: vi.fn() };
-  // @ts-expect-error see above
-  globalThis.navigator = { sendBeacon: beacon };
+  vi.stubGlobal('window', { location: { pathname: '/tournaments/1' }, addEventListener: vi.fn() });
+  vi.stubGlobal('navigator', { sendBeacon: beacon });
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const mod = await import('./errorReporting');
   return { ...mod, beacon };
 }
 
 beforeEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('reportError', () => {
   it('always logs and returns a reference id', async () => {

@@ -1579,6 +1579,7 @@ export function AdminTournaments(): React.ReactElement {
             variant="outline"
             onClick={fetchTournaments}
             disabled={isLoading}
+            aria-label="Refresh tournaments"
             className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
@@ -1604,7 +1605,7 @@ export function AdminTournaments(): React.ReactElement {
           { label: 'Upcoming', value: kpis.upcoming, icon: Calendar, color: 'purple' },
           { label: 'Completed', value: kpis.completed, icon: CheckCircle2, color: 'green' },
           { label: 'Critical', value: kpis.critical, icon: AlertOctagon, color: 'orange' },
-          { label: 'Prize Pool', value: `₦${(kpis.totalPrize / 1000).toFixed(0)}K`, icon: DollarSign, color: 'yellow' },
+          { label: 'Prize Pool', value: `₦${Math.round(kpis.totalPrize / 1000).toLocaleString()}K`, icon: DollarSign, color: 'yellow' },
         ].map(({ label, value, icon: Icon, color }) => (
           <Card key={label} className="bg-card border-border">
             <CardContent className="p-4 flex items-center gap-3">
@@ -1623,6 +1624,7 @@ export function AdminTournaments(): React.ReactElement {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search tournaments"
             placeholder="Search tournaments by name, game, or region..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -1648,7 +1650,7 @@ export function AdminTournaments(): React.ReactElement {
       ) : filteredTournaments.length === 0 ? (
         <div className="text-center py-12">
           <Trophy className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-          <h3 className="text-lg font-medium text-white mb-2">No tournaments found</h3>
+          <h2 className="text-lg font-medium text-white mb-2">No tournaments found</h2>
           <p className="text-muted-foreground">Try adjusting your filters or search query</p>
         </div>
       ) : (
@@ -1683,9 +1685,9 @@ export function AdminTournaments(): React.ReactElement {
                         {/* Tournament Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-orbitron font-bold text-white truncate">
+                            <h2 className="font-orbitron font-bold text-white truncate">
                               {tournament.name}
-                            </h3>
+                            </h2>
                             {tournament.is_featured && (
                               <Crown className="w-4 h-4 text-yellow-400" />
                             )}

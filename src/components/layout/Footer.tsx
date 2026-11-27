@@ -1,12 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Gamepad2, Twitter, Instagram, MessageCircle, Github } from 'lucide-react';
-
-const socialLinks = [
-  { href: 'https://twitter.com', icon: Twitter,       label: 'Twitter' },
-  { href: 'https://instagram.com', icon: Instagram,   label: 'Instagram' },
-  { href: 'https://discord.com', icon: MessageCircle, label: 'Discord' },
-  { href: 'https://github.com', icon: Github,         label: 'Github' },
-];
 
 const footerLinks = [
   {
@@ -46,36 +38,22 @@ export function Footer() {
           {/* Brand — full width on mobile, 2 cols on lg */}
           <div className="col-span-2 lg:col-span-2">
             <Link to="/" className="inline-flex items-center gap-3 group mb-4">
-              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
-                <Gamepad2 className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/15 bg-card flex-shrink-0">
+                <img src="/pulseplay-logo-256.jpg" alt="" className="w-full h-full object-cover object-center" />
               </div>
-              <span className="font-orbitron text-lg font-bold text-primary">PulsePlay</span>
+              <span className="font-orbitron text-lg font-bold text-foreground">PulsePlay</span>
             </Link>
-            <p className="text-muted-foreground text-sm max-w-xs mb-5 leading-relaxed">
+            <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">
               Nigeria's ultimate mobile gaming community. Compete in tournaments, connect with players, and win real prizes.
             </p>
-            <div className="flex gap-2 flex-wrap">
-              {socialLinks.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="w-9 h-9 rounded-xl bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors"
-                >
-                  <s.icon className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Link columns — each takes 1 col, wrapping naturally on mobile */}
           {footerLinks.map((section) => (
             <div key={section.title}>
-              <h3 className="font-orbitron font-bold text-xs uppercase tracking-wider mb-3 text-foreground">
+              <h2 className="font-orbitron font-bold text-xs uppercase tracking-wider mb-3 text-foreground">
                 {section.title}
-              </h3>
+              </h2>
               <ul className="space-y-2.5">
                 {section.links.map((link) => (
                   <li key={link.label}>

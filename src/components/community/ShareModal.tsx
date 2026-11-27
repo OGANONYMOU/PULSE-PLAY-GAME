@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, Copy, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -39,14 +40,14 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
     setTimeout(() => setCopied(false), 2000); toast.success('Link copied!');
   };
 
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <motion.div role="dialog" aria-modal="true" aria-label="Share" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        className="w-full max-w-sm mx-auto bg-card border border-border rounded-3xl shadow-2xl overflow-hidden">
+        className="w-full max-w-sm max-h-[90dvh] overflow-y-auto mx-auto bg-card border border-border rounded-3xl shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-orbitron font-bold text-sm text-white">Share</h2>
-          <button onClick={onClose} className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Close share dialog" className="w-11 h-11 -mr-2 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5">
           <div className="p-3 rounded-xl bg-white/[0.04] border border-border mb-4">
@@ -68,6 +69,7 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
           </button>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 }

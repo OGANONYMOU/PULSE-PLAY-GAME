@@ -3,8 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Sword, Share2, ArrowLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ShareModal } from '@/components/community/ShareModal';
+import { PlayerCard3D } from '@/components/ui-custom/PlayerCard3D';
 import { AnimatePresence } from 'framer-motion';
 
 type RivalProfile = { id: string; username: string; avatar_url: string | null; matches_played: number; matches_won: number; gamercred_score: number | null };
@@ -17,6 +17,10 @@ export function RivalryPage() {
   const [profB, setProfB] = useState<RivalProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [showShare, setShowShare] = useState(false);
+
+  useEffect(() => {
+    if (playerA && playerB) document.title = `${playerA} vs ${playerB} — PulsePlay`;
+  }, [playerA, playerB]);
 
   useEffect(() => {
     const load = async () => {
@@ -87,25 +91,26 @@ export function RivalryPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-4 items-center">
-              {/* Player A */}
-              <div className="text-center">
-                <Avatar className="h-16 w-16 mx-auto mb-3 ring-2 ring-cyan-500/40">
-                  <AvatarImage src={profA.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-primary text-white font-orbitron font-black text-xl">
-                    {profA.username[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <Link to={`/profile/${profA.username}`} className="font-orbitron font-black text-lg text-white hover:text-cyan-400 transition-colors block">{profA.username}</Link>
-                {profA.gamercred_score != null && profA.gamercred_score > 0 && (
-                  <p className="text-xs text-cyan-400 font-mono mt-1">{profA.gamercred_score.toLocaleString()} GC</p>
-                )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              {/* Player A 3D Card */}
+              <div className="flex flex-col items-center">
+                <Link to={`/profile/${profA.username}`} className="w-full flex justify-center">
+                  <PlayerCard3D
+                    username={profA.username}
+                    avatarUrl={profA.avatar_url}
+                    gamerCred={profA.gamercred_score ?? 1000}
+                    wins={profA.matches_won ?? 0}
+                    matchesPlayed={profA.matches_played ?? 0}
+                    winRate={profA.matches_played > 0 ? Math.round((profA.matches_won / profA.matches_played) * 100) : 0}
+                    compact
+                  />
+                </Link>
               </div>
 
               {/* Score */}
-              <div className="text-center">
+              <div className="text-center py-2">
                 <div className="text-[11px] text-white/60 uppercase tracking-widest font-mono mb-2">Rivalry Record</div>
-                <div className="font-orbitron font-black text-3xl sm:text-5xl text-white">
+                <div className="font-orbitron font-black text-4xl sm:text-5xl text-white tabular-nums">
                   <span className="text-cyan-400">{winsA}</span>
                   <span className="text-white/60 mx-2">–</span>
                   <span className="text-pink-400">{winsB}</span>
@@ -117,18 +122,19 @@ export function RivalryPage() {
                 </div>
               </div>
 
-              {/* Player B */}
-              <div className="text-center">
-                <Avatar className="h-16 w-16 mx-auto mb-3 ring-2 ring-pink-500/40">
-                  <AvatarImage src={profB.avatar_url ?? undefined} alt="" />
-                  <AvatarFallback className="bg-primary text-white font-orbitron font-black text-xl">
-                    {profB.username[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <Link to={`/profile/${profB.username}`} className="font-orbitron font-black text-lg text-white hover:text-pink-400 transition-colors block">{profB.username}</Link>
-                {profB.gamercred_score != null && profB.gamercred_score > 0 && (
-                  <p className="text-xs text-pink-400 font-mono mt-1">{profB.gamercred_score.toLocaleString()} GC</p>
-                )}
+              {/* Player B 3D Card */}
+              <div className="flex flex-col items-center">
+                <Link to={`/profile/${profB.username}`} className="w-full flex justify-center">
+                  <PlayerCard3D
+                    username={profB.username}
+                    avatarUrl={profB.avatar_url}
+                    gamerCred={profB.gamercred_score ?? 1000}
+                    wins={profB.matches_won ?? 0}
+                    matchesPlayed={profB.matches_played ?? 0}
+                    winRate={profB.matches_played > 0 ? Math.round((profB.matches_won / profB.matches_played) * 100) : 0}
+                    compact
+                  />
+                </Link>
               </div>
             </div>
 

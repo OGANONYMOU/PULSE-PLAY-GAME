@@ -44,7 +44,9 @@ export function Clips(): React.ReactElement {
                   <div className="font-bold">{currentLeader.title}</div>
                   <div className="text-xs text-muted-foreground">by @{currentLeader.profiles?.username}</div>
                 </div>
-                <Badge className="ml-2 bg-yellow-500 text-white">{currentLeader.likes_count} likes</Badge>
+                <Badge className="ml-2 bg-yellow-500 text-white">
+                  {currentLeader.likes_count} {currentLeader.likes_count === 1 ? 'like' : 'likes'}
+                </Badge>
               </div>
             )}
 

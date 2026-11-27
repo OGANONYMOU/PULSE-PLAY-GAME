@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Camera, Edit2, Save, X, Twitter, Trophy, Flame, Calendar, MessageSquare, Shield, User, ExternalLink, Star, Zap, Loader2, Share2, Award, TrendingUp, Target, Swords, Gem } from 'lucide-react';
 import { LevelBadge } from '@/components/ui-custom/LevelBadge';
+import { PlayerCard3D } from '@/components/ui-custom/PlayerCard3D';
 import { useGamerCred } from '@/hooks/useGamerCred';
 import { useWallet } from '@/hooks/useWallet';
 import { supabase } from '@/lib/supabase';
@@ -500,31 +501,51 @@ export function Profile(): React.ReactElement {
           <EditPanel show={isEditing} form={editForm} saving={isSaving} onChange={setEditForm} onSave={handleSave} onCancel={() => setIsEditing(false)} />
         </div>
 
-        {/* Level progress card */}
-        <div className="mb-4 p-4 rounded-2xl bg-white/5 border border-border">
-          <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <LevelBadge level={level} xp={xp} size="md" />
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="text-white font-bold">{xp.toLocaleString()}</span> XP total
-              </span>
-              <span className="flex items-center gap-1">
-                <Zap className={`w-3.5 h-3.5 ${credTier.color}`} />
-                <span className={`font-bold ${credTier.color}`}>{credScore}</span> GamerCred
-              </span>
-            </div>
+        {/* 3D Holographic GamerCred Card + Level Progress */}
+        <div className="mb-5 grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-stretch">
+          <div className="flex justify-center md:justify-start">
+            <PlayerCard3D
+              username={profile.username}
+              avatarUrl={profile.avatar_url}
+              gamerCred={credScore}
+              level={level}
+              winRate={winRate}
+              wins={wins}
+              matchesPlayed={matchesPlayed}
+              region={(profile as { region?: string | null }).region ?? null}
+              verified={credScore >= 900}
+              compact
+            />
           </div>
-          <div className="space-y-1">
-            <div className="flex justify-between text-[11px] text-muted-foreground">
-              <span>Level {level} → {level + 1}</span>
-              <span>{levelMeta.progressPct}% · {levelMeta.xpRemaining > 0 ? `${levelMeta.xpRemaining} XP to go` : 'Max!'}</span>
+
+          <div className="p-5 rounded-2xl bg-card border border-border flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+              <LevelBadge level={level} xp={xp} size="md" />
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-white font-bold tabular-nums">{xp.toLocaleString()}</span> XP total
+                </span>
+                <span className="flex items-center gap-1">
+                  <Zap className={`w-3.5 h-3.5 ${credTier.color}`} />
+                  <span className={`font-bold tabular-nums ${credTier.color}`}>{credScore}</span> GamerCred
+                </span>
+              </div>
             </div>
-            <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-700"
-                style={{ width: `${levelMeta.progressPct}%` }}
-              />
+            <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+              Your 3D GamerCred card updates automatically from verified tournament matches, wins, and community standing.
+            </p>
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-[11px] text-muted-foreground">
+                <span>Level {level} → {level + 1}</span>
+                <span>{levelMeta.progressPct}% · {levelMeta.xpRemaining > 0 ? `${levelMeta.xpRemaining} XP to go` : 'Max!'}</span>
+              </div>
+              <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-700"
+                  style={{ width: `${levelMeta.progressPct}%` }}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -550,7 +571,7 @@ export function Profile(): React.ReactElement {
         <div className="rounded-2xl bg-white/5 border border-border overflow-hidden">
           <div className="flex border-b border-border">
             {tabs.map((tab) => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all flex-1 justify-center min-h-[44px] ' + (activeTab === tab.id ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5' : 'text-white/60 hover:text-white/70 hover:bg-white/5')}>
+              <button key={tab.id} type="button" aria-label={tab.label} onClick={() => setActiveTab(tab.id)} className={'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all flex-1 justify-center min-h-[44px] ' + (activeTab === tab.id ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5' : 'text-white/60 hover:text-white/70 hover:bg-white/5')}>
                 <tab.icon className="w-4 h-4" /><span className="hidden sm:inline">{tab.label}</span>
               </button>
             ))}

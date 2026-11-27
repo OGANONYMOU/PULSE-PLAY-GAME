@@ -134,8 +134,8 @@ function GameCard({ game, onEdit, onDelete, index }: {
   onDelete: () => void;
   index: number;
 }) {
-  const category = CATEGORIES.find(c => c.id === game.category);
-  const statusConfig = STATUS_CONFIG[game.status];
+  const category = CATEGORIES.find(c => c.id === game.category?.toLowerCase()) ?? CATEGORIES[CATEGORIES.length - 1];
+  const statusConfig = STATUS_CONFIG[game.status] ?? STATUS_CONFIG.active;
 
   return (
     <motion.div
@@ -180,26 +180,30 @@ function GameCard({ game, onEdit, onDelete, index }: {
             </span>
             <span className="flex items-center gap-1">
               <Users className="w-3 h-3" />
-              {game.player_count.toLocaleString()}
+              {(game.player_count ?? 0).toLocaleString()}
             </span>
             <span className="flex items-center gap-1">
               <Trophy className="w-3 h-3" />
-              {game.tournament_count}
+              {game.tournament_count ?? 0}
             </span>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           <button
+            type="button"
             onClick={onEdit}
-            className="p-2 rounded-lg bg-muted hover:bg-cyan-500/20 text-muted-foreground hover:text-cyan-400 transition-all"
+            aria-label={`Edit ${game.name}`}
+            className="w-11 h-11 rounded-lg bg-muted hover:bg-cyan-500/20 text-muted-foreground hover:text-cyan-400 flex items-center justify-center transition-all"
           >
             <Pencil className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={onDelete}
-            className="p-2 rounded-lg bg-muted hover:bg-red-500/20 text-muted-foreground hover:text-red-400 transition-all"
+            aria-label={`Delete ${game.name}`}
+            className="w-11 h-11 rounded-lg bg-muted hover:bg-red-500/20 text-muted-foreground hover:text-red-400 flex items-center justify-center transition-all"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -657,8 +661,9 @@ export function AdminGames(): React.ReactElement {
           )}
           <Button
             variant="outline"
-            onClick={() => setIsLoading(true)}
+            onClick={fetchGames}
             disabled={isLoading}
+            aria-label="Refresh games"
             className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
@@ -677,7 +682,6 @@ export function AdminGames(): React.ReactElement {
         <StatCard
           title="Active Players"
           value={stats.totalPlayers}
-          change="+12% this month"
           icon={Users}
           color="bg-green-500/20"
         />
@@ -689,7 +693,7 @@ export function AdminGames(): React.ReactElement {
         />
         <StatCard
           title="Avg Popularity"
-          value={Math.round(games.reduce((s, g) => s + g.popularity_score, 0) / (games.length || 1))}
+          value={Math.round(games.reduce((s, g) => s + (g.popularity_score ?? 0), 0) / (games.length || 1))}
           icon={TrendingUp}
           color="bg-purple-500/20"
         />
@@ -700,6 +704,7 @@ export function AdminGames(): React.ReactElement {
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search games"
             placeholder="Search games by name or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

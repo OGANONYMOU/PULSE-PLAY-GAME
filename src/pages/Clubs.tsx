@@ -177,8 +177,29 @@ function ClubCard({ club, index, onJoin, joining }: {
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04 }}
-      className="group relative p-5 rounded-2xl bg-white/[0.03] border border-border hover:border-foreground/30 hover:bg-white/5 transition-all cursor-pointer">
+      className="group relative rounded-2xl bg-card border border-border hover:border-foreground/30 transition-all overflow-hidden">
 
+      {/* Diagonal esports clan banner header (Total Showdown pattern) */}
+      <div
+        className="relative h-12 px-4 flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-primary/15 via-card to-card"
+        style={{
+          backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 6px, transparent 6px, transparent 14px)',
+        }}
+      >
+        <span className="text-[11px] font-mono font-bold text-white/75 tracking-wider">[{club.tag}]</span>
+        {club.is_public ? (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Recruiting
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/60 bg-white/5 border border-border px-2.5 py-0.5 rounded-full">
+            <Lock className="w-2.5 h-2.5" />Invite Only
+          </span>
+        )}
+      </div>
+
+      <div className="p-5">
       {/* Top row */}
       <div className="flex items-start gap-4 mb-4">
         {/* Club logo / placeholder */}
@@ -270,6 +291,7 @@ function ClubCard({ club, index, onJoin, joining }: {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </motion.div>
   );
 }
@@ -378,7 +400,7 @@ export function Clubs(): React.ReactElement {
   return (
     <div className="min-h-screen pt-20 sm:pt-24 pb-16">
       <ClubsSEO />
-      <div className="page-shell max-w-6xl">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
         {/* Hero */}
         <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
@@ -395,13 +417,13 @@ export function Clubs(): React.ReactElement {
         </motion.div>
 
         {/* Controls */}
-        <div className="flex flex-col items-start justify-between gap-4 mb-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-stretch justify-between gap-4 mb-6 sm:flex-row sm:items-center">
           {/* Tabs */}
-          <div className="pill-scroll w-full rounded-xl bg-white/5 border border-border p-1 sm:w-auto">
+          <div className="flex items-center gap-1 overflow-x-auto w-full rounded-xl bg-white/5 border border-border p-1 sm:w-auto">
             {TABS.map(t => (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                className={'flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ' +
-                  (tab === t.id ? 'bg-white/[0.12] text-white' : 'text-white/60 hover:text-white/70')}>
+              <button key={t.id} type="button" onClick={() => setTab(t.id)}
+                className={'flex items-center justify-center gap-1.5 px-4 min-h-[40px] rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-1 sm:flex-none ' +
+                  (tab === t.id ? 'bg-white/[0.12] text-white' : 'text-white/60 hover:text-white/80')}>
                 <t.icon className="w-3.5 h-3.5" />{t.label}
                 {t.id === 'mine' && clubs.filter(c => c.my_membership).length > 0 && (
                   <span className="ml-1 text-[11px] px-1.5 rounded-full bg-cyan-500/25 text-cyan-400 font-bold">
@@ -416,8 +438,8 @@ export function Clubs(): React.ReactElement {
             {tab !== 'leaderboard' && (
               <div className="relative flex-1 sm:flex-none">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
-                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search clubs…"
-                  className="pl-8 h-9 bg-white/5 border-border text-white placeholder:text-white/50 text-sm w-full sm:w-48" />
+                <Input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search clubs" placeholder="Search clubs…"
+                  className="pl-8 h-10 bg-white/5 border-border text-white placeholder:text-white/50 text-sm w-full sm:w-56" />
               </div>
             )}
             {isAuthenticated && !profile?.is_banned && (

@@ -103,8 +103,8 @@ export function ClipUpload(): React.ReactElement {
   return (
     <div className="min-h-screen pt-20 sm:pt-24 px-4 sm:px-6 pb-16">
       <div className="max-w-2xl mx-auto">
-        <button onClick={() => navigate('/clips')}
-          className="flex items-center gap-2 text-muted-foreground hover:text-white text-sm mb-6 transition-colors">
+        <button type="button" onClick={() => navigate('/clips')}
+          className="flex items-center gap-2 text-muted-foreground hover:text-white text-sm mb-4 min-h-[44px] transition-colors">
           <ChevronLeft className="w-4 h-4" /> Back to Clips
         </button>
 
@@ -165,23 +165,23 @@ export function ClipUpload(): React.ReactElement {
 
           {/* Title */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Title *</label>
-            <Input value={title} onChange={e => setTitle(e.target.value)}
+            <label htmlFor="clip-title" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Title *</label>
+            <Input id="clip-title" value={title} onChange={e => setTitle(e.target.value)}
               placeholder="Insane 1v4 clutch in CODM ranked…" maxLength={120} />
             <p className="text-xs text-muted-foreground text-right">{title.length}/120</p>
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Description</label>
-            <Textarea value={description} onChange={e => setDesc(e.target.value)}
+            <label htmlFor="clip-desc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Description</label>
+            <Textarea id="clip-desc" value={description} onChange={e => setDesc(e.target.value)}
               placeholder="What happened in this clip?" rows={3} maxLength={500} />
           </div>
 
           {/* Game */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Game</label>
-            <select value={gameId} onChange={e => setGameId(e.target.value)}
+            <label htmlFor="clip-game" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Game</label>
+            <select id="clip-game" value={gameId} onChange={e => setGameId(e.target.value)}
               className="w-full h-10 px-3 rounded-xl bg-background border border-input text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
               <option value="">— Select game —</option>
               {games.map(g => (

@@ -125,7 +125,7 @@ export function AdminAnnouncements() {
                         {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
                       </span>
                     </div>
-                    <h3 className="font-orbitron font-bold mb-1">{a.title}</h3>
+                    <h2 className="font-orbitron font-bold mb-1">{a.title}</h2>
                     <p className="text-sm text-muted-foreground">{a.content}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">

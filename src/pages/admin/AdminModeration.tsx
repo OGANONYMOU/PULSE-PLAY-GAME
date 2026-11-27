@@ -826,6 +826,7 @@ export function AdminModeration(): React.ReactElement {
             variant="outline"
             onClick={fetchReports}
             disabled={isLoading}
+            aria-label="Refresh reports"
             className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
@@ -886,6 +887,7 @@ export function AdminModeration(): React.ReactElement {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
+          aria-label="Search moderation reports"
           placeholder="Search reports by reporter, content author, or description..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -987,7 +989,7 @@ export function AdminModeration(): React.ReactElement {
       ) : filteredReports.length === 0 ? (
         <div className="text-center py-12">
           <ShieldCheck className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-          <h3 className="text-lg font-medium text-white mb-2">No reports found</h3>
+          <h2 className="text-lg font-medium text-white mb-2">No reports found</h2>
           <p className="text-muted-foreground">All caught up! Check back later.</p>
         </div>
       ) : (
@@ -1032,9 +1034,9 @@ export function AdminModeration(): React.ReactElement {
                         {/* Report Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-medium text-white capitalize">
+                            <h2 className="font-medium text-white capitalize">
                               {report.type} Report
-                            </h3>
+                            </h2>
                             <Badge className={cn("border text-[11px]", PRIORITY_COLORS[report.priority])}>
                               {report.priority}
                             </Badge>

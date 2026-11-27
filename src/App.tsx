@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { OfflineBanner } from '@/components/layout/OfflineBanner';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { AppLoader } from '@/components/AppLoader';
 import { Toaster } from '@/components/ui/sonner';
@@ -33,9 +34,15 @@ const ResetPassword  = lazy(() => import('@/pages/ResetPassword').then(m => ({ d
 const AuthCallback = lazy(() => import('@/pages/AuthCallback').then(m => ({ default: m.AuthCallback })));
 const Profile      = lazy(() => import('@/pages/Profile').then(m => ({ default: m.Profile })));
 const Wallet       = lazy(() => import('@/pages/Wallet').then(m => ({ default: m.Wallet })));
+const RewardShop   = lazy(() => import('@/pages/RewardShop').then(m => ({ default: m.RewardShop })));
 const NotFound     = lazy(() => import('@/pages/NotFound').then(m => ({ default: m.NotFound })));
-const RivalryPage  = lazy(() => import('@/pages/Rivalry').then(m => ({ default: m.RivalryPage })));
-const Terms        = lazy(() => import('@/pages/Terms').then(m => ({ default: m.Terms })));
+const RivalryPage    = lazy(() => import('@/pages/Rivalry').then(m => ({ default: m.RivalryPage })));
+const MatchRoom      = lazy(() => import('@/pages/MatchRoom').then(m => ({ default: m.MatchRoom })));
+const TeamInvite     = lazy(() => import('@/pages/TeamInvite').then(m => ({ default: m.TeamInvite })));
+const OrganizerSpace = lazy(() => import('@/pages/OrganizerSpace').then(m => ({ default: m.OrganizerSpace })));
+const PublicMatchRecord = lazy(() => import('@/pages/PublicMatchRecord').then(m => ({ default: m.PublicMatchRecord })));
+const CastMatchOverlay  = lazy(() => import('@/pages/CastMatchOverlay').then(m => ({ default: m.CastMatchOverlay })));
+const Terms          = lazy(() => import('@/pages/Terms').then(m => ({ default: m.Terms })));
 const Privacy      = lazy(() => import('@/pages/Privacy').then(m => ({ default: m.Privacy })));
 
 // ── Admin chunk ───────────────────────────────────────────────────────────────
@@ -51,6 +58,9 @@ const AdminAnalytics     = lazy(() => import('@/pages/admin/AdminAnalytics').the
 const AdminSettings      = lazy(() => import('@/pages/admin/AdminSettings').then(m => ({ default: m.AdminSettings })));
 const AdminAuditLog      = lazy(() => import('@/pages/admin/AdminAuditLog').then(m => ({ default: m.AdminAuditLog })));
 const AdminLoyalty       = lazy(() => import('@/pages/admin/AdminLoyalty').then(m => ({ default: m.AdminLoyalty })));
+const AdminShop          = lazy(() => import('@/pages/admin/AdminShop').then(m => ({ default: m.AdminShop })));
+const AdminFinance       = lazy(() => import('@/pages/admin/AdminFinance').then(m => ({ default: m.AdminFinance })));
+const AdminWebhooks      = lazy(() => import('@/pages/admin/AdminWebhooks').then(m => ({ default: m.AdminWebhooks })));
 const AdminOrganizers    = lazy(() => import('@/pages/admin/AdminOrganizers').then(m => ({ default: m.AdminOrganizers })));
 const AdminPermissions   = lazy(() => import('@/pages/admin/AdminPermissions').then(m => ({ default: m.AdminPermissions })));
 const AdminModeration    = lazy(() => import('@/pages/admin/AdminModeration').then(m => ({ default: m.AdminModeration })));
@@ -196,12 +206,12 @@ function AppContent(): React.ReactElement {
 
   if (isLoading) return <AppLoader />;
 
-  // /admin is a self-contained app shell (own sidebar + topbar): no public navbar/footer on top of it
-  const inAdmin = location.pathname.startsWith('/admin');
+  // /admin and /cast/* are chrome-less / self-contained shells: no public navbar/footer on top
+  const hideChrome = location.pathname.startsWith('/admin') || location.pathname.startsWith('/cast');
 
   return (
     <div className="relative min-h-screen">
-      {!inAdmin && <Navbar />}
+      {!hideChrome && <Navbar />}
       <main className="relative z-10">
         <PageTransition>
           <Suspense fallback={<PageSkeleton />}>
@@ -226,6 +236,12 @@ function AppContent(): React.ReactElement {
               <Route path="/profile"           element={<RequireAuth><Profile /></RequireAuth>} />
               <Route path="/profile/:username" element={<Profile />} />
               <Route path="/wallet"            element={<RequireAuth><Wallet /></RequireAuth>} />
+              <Route path="/shop"              element={<RewardShop />} />
+              <Route path="/match-room/:matchId" element={<RequireAuth><MatchRoom /></RequireAuth>} />
+              <Route path="/match/:matchId"      element={<PublicMatchRecord />} />
+              <Route path="/cast/match/:matchId" element={<CastMatchOverlay />} />
+              <Route path="/team-invite/:token"  element={<TeamInvite />} />
+              <Route path="/space/:slug"         element={<OrganizerSpace />} />
               <Route path="/rivalry/:playerA/:playerB" element={<RivalryPage />} />
               <Route path="/organizers"            element={<AdminOrganizers />} />
               <Route path="/terms"                 element={<Terms />} />
@@ -248,6 +264,9 @@ function AppContent(): React.ReactElement {
                 <Route path="settings"            element={<AdminSettings />} />
                 <Route path="audit"               element={<AdminAuditLog />} />
                 <Route path="loyalty"             element={<AdminLoyalty />} />
+                <Route path="shop"                element={<AdminShop />} />
+                <Route path="finance"             element={<AdminFinance />} />
+                <Route path="webhooks"            element={<AdminWebhooks />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
@@ -255,8 +274,9 @@ function AppContent(): React.ReactElement {
           </Suspense>
         </PageTransition>
       </main>
-      {!inAdmin && <Footer />}
-      {!inAdmin && <MobileBottomNav />}
+      {!hideChrome && <Footer />}
+      {!hideChrome && <MobileBottomNav />}
+      {!location.pathname.startsWith('/cast') && <OfflineBanner />}
     </div>
   );
 }
@@ -270,7 +290,7 @@ function App(): React.ReactElement {
             <ScrollToTop />
             <PrefetchCritical />
             <AppContent />
-            <Toaster richColors closeButton position="top-right" />
+            <Toaster richColors closeButton position="top-right" offset={72} />
             <Analytics />
             <SpeedInsights />
           </Router></MotionConfig>

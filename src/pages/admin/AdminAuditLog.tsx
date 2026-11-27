@@ -524,6 +524,7 @@ export function AdminAuditLog(): React.ReactElement {
               setTimeout(() => setIsLoading(false), 500);
             }}
             disabled={isLoading}
+            aria-label="Refresh audit log"
             className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
@@ -542,7 +543,7 @@ export function AdminAuditLog(): React.ReactElement {
         <StatCard
           title="Today"
           value={stats.todayEntries}
-          change="+12% vs yesterday"
+          change=""
           icon={Calendar}
           color="bg-green-500/20"
         />
@@ -565,6 +566,7 @@ export function AdminAuditLog(): React.ReactElement {
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search audit log"
             placeholder="Search by action, actor, or target..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -656,7 +658,7 @@ export function AdminAuditLog(): React.ReactElement {
           ) : paginatedLogs.length === 0 ? (
             <div className="text-center py-12">
               <Activity className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-              <h3 className="text-lg font-medium text-white mb-2">No audit entries found</h3>
+              <h2 className="text-lg font-medium text-white mb-2">No audit entries found</h2>
               <p className="text-muted-foreground">Try adjusting your filters</p>
             </div>
           ) : (

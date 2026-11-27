@@ -385,6 +385,102 @@ r=await tryq(U.eve,"select public.award_gamercred($1,'daily_login',0,'{}') as re
 r=await tryq(U.eve,"select public.award_gamercred($1,'daily_login',0,'{}') as res",[U.eve]);
 check('a repeated one-shot award reports 0 XP instead of failing', r.ok && r.rows[0].res.xp_gained===0, JSON.stringify(r));
 
+// -- Phase 1: private match_room_messages RLS & evidence OCR columns
+const MR='90000000-0000-0000-0000-000000000001';
+await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id) values($1,$2,1,'awaiting_proof',$3,$4) on conflict (id) do nothing",[MR,TFREE,U.alice,U.bob]);
+r=await tryq(U.alice,"insert into public.match_room_messages(match_id,sender_id,body,kind) values($1,$2,'Lobby code 4491','chat')",[MR,U.alice]);
+check('match participant can post chat to their match room', r.ok, r.err);
+r=await tryq(U.alice,"insert into public.match_room_messages(match_id,sender_id,body,kind) values($1,$2,'Fake ruling','ruling')",[MR,U.alice]);
+check('match participant cannot forge staff ruling message', !r.ok, JSON.stringify(r));
+r=await tryq(U.bob,"select count(*)::int c from public.match_room_messages where match_id=$1",[MR]);
+check('opponent can read match room chat', r.ok && r.rows?.[0]?.c===1, JSON.stringify(r));
+r=await tryq(U.eve,"select count(*)::int c from public.match_room_messages where match_id=$1",[MR]);
+check('unrelated user cannot read private match room chat', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+r=await tryq(U.eve,"insert into public.match_room_messages(match_id,sender_id,body,kind) values($1,$2,'Intruder','chat')",[MR,U.eve]);
+check('unrelated user cannot post into private match room', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.evidence_objects(match_id,user_id,kind,object_key,sha256,ocr_game_family,ocr_confidence,ocr_mismatch_flagged) values($1,$2,'screenshot','proof:m1.png','abc','efootball',92.5,false)",[MR,U.alice]);
+check('participant can submit evidence with OCR metadata', r.ok, r.err);
+r=await tryq(U.bob,"select count(*)::int c from public.evidence_objects where match_id=$1",[MR]);
+check('opponent can view match evidence in same room', r.ok && r.rows?.[0]?.c>=1, JSON.stringify(r));
+
+// -- Phase 2: 3-bucket wallet & Digital Reward Shop RPC integrity
+await sup("update public.profiles set gamercred_score=100 where id=$1",[U.bob]);
+await sup("update public.profiles set gamercred_score=950 where id=$1",[U.alice]);
+await sup("insert into public.pulsepoints_ledger(user_id,delta,reason,balance_after,bucket) values($1,2000,'shop-seed',2500,'credits')",[U.alice]);
+const shopItem=(await sup("select id, cost_pp from public.reward_shop_items where slug='ng-airtime-1000'"))[0];
+r=await tryq(U.alice,"select public.get_wallet_buckets() as b");
+check('get_wallet_buckets returns 3-bucket breakdown', r.ok && Number(r.rows?.[0]?.b?.total_balance)>=2000, JSON.stringify(r));
+r=await tryq(U.bob,"select public.redeem_reward_item($1,'08012345678')",[shopItem.id]);
+check('low GamerCred user is blocked from redeeming gated shop item', !r.ok && /GamerCred/.test(r.err), JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.reward_redemptions(item_id,user_id,cost_pp,delivery_target,status) values($1,$2,1,'x','fulfilled')",[shopItem.id,U.alice]);
+check('direct client insert into reward_redemptions is denied', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"select public.redeem_reward_item($1,'08012345678 MTN') as res",[shopItem.id]);
+const redId=r.rows?.[0]?.res?.redemption_id;
+check('eligible user can redeem shop item via RPC', r.ok && !!redId, JSON.stringify(r));
+r=await tryq(U.eve,"select count(*)::int c from public.reward_redemptions where id=$1",[redId]);
+check('unrelated user cannot read another user redemption', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+r=await tryq(U.alice,"select public.fulfill_reward_redemption($1,'fulfill','FAKE-CODE')",[redId]);
+check('non-staff cannot self-fulfill a redemption', !r.ok, JSON.stringify(r));
+r=await tryq(U.adm,"select public.fulfill_reward_redemption($1,'reject',null,'Invalid phone') as res",[redId]);
+check('staff reject atomically refunds PulsePoints', r.ok && r.rows?.[0]?.res?.status==='refunded', JSON.stringify(r));
+
+// -- Phase 3: Multi-stage tournaments & Team Invite Links RLS/RPC
+r=await tryq(U.eve,"insert into public.tournament_stages(tournament_id,stage_order,name,format) values($1,1,'Groups','group_stage')",[TFREE]);
+check('non-manager cannot add stages to a tournament', !r.ok, JSON.stringify(r));
+r=await tryq(U.sup,"insert into public.tournament_stages(tournament_id,stage_order,name,format,advance_count) values($1,1,'Group Stage','group_stage',8),($1,2,'Playoffs','single_elimination',1)",[TFREE]);
+check('tournament manager can configure multi-stage brackets', r.ok, r.err);
+r=await tryq(U.alice,"insert into public.team_invites(tournament_id,captain_id,team_name,token,max_uses) values($1,$2,'Lagos Vipers','VIPERS-2026',2)",[TFREE,U.alice]);
+check('captain can create a squad invite link', r.ok, r.err);
+r=await tryq(U.bob,"select public.accept_team_invite('VIPERS-2026') as res");
+check('player can accept valid squad invite link via RPC', r.ok && r.rows?.[0]?.res?.team_name==='Lagos Vipers', JSON.stringify(r));
+r=await tryq(U.eve,"insert into public.team_invite_members(invite_id,user_id) select id,$1 from public.team_invites where token='VIPERS-2026'",[U.eve]);
+check('direct client insert into team_invite_members is denied', !r.ok, JSON.stringify(r));
+
+// -- Phase 5: Anti-smurfing Gaming IDs, Skill Divisions & Organizer Webhooks RLS
+r=await tryq(U.alice,"insert into public.user_game_accounts(user_id,game_slug,in_game_uid,in_game_name,verification_status) values($1,'pubg','519283740','AlicePUBG','verified')",[U.alice]);
+check('user cannot self-verify a game account on insert', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.user_game_accounts(user_id,game_slug,in_game_uid,in_game_name) values($1,'pubg','519283740','AlicePUBG') returning id",[U.alice]);
+const gidId=r.rows?.[0]?.id;
+check('user can link a pending game account', r.ok && !!gidId, JSON.stringify(r));
+r=await tryq(U.bob,"insert into public.user_game_accounts(user_id,game_slug,in_game_uid,in_game_name) values($1,'pubg','519283740','SmurfBob')",[U.bob]);
+check('duplicate in-game UID across accounts is blocked (anti-smurf)', !r.ok, JSON.stringify(r));
+r=await tryq(U.adm,"select public.verify_game_account($1,'verified') as res",[gidId]);
+check('staff can verify linked game account via RPC', r.ok && r.rows?.[0]?.res?.verification_status==='verified', JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.skill_divisions(user_id,game_slug,division,rating) values($1,'pubg','pro',2500)",[U.alice]);
+check('user cannot self-promote skill division', !r.ok, JSON.stringify(r));
+const ORG5='95000000-0000-0000-0000-000000000001';
+await sup("insert into public.organizers(id,owner_id) values($1,$2) on conflict (id) do nothing",[ORG5,U.alice]);
+r=await tryq(U.alice,"insert into public.organizer_webhooks(organizer_id,target_url,channel_type,created_by) values($1,'https://discord.com/api/webhooks/123/abc','discord',$2)",[ORG5,U.alice]);
+check('organizer owner can register HTTPS Discord webhook', r.ok, r.err);
+r=await tryq(U.eve,"select count(*)::int c from public.organizer_webhooks where organizer_id=$1",[ORG5]);
+check('unrelated user cannot read organizer webhook signing secrets', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+
+// -- Phase 8 Audit Remediation: AUD-001 (pulsepoints_balances) & AUD-002 (avatars bucket)
+r=await tryq(null,"select * from public.pulsepoints_balances");
+check('AUD-001: anon cannot read pulsepoints_balances view', !r.ok, JSON.stringify(r));
+r=await tryq(U.bob,"select count(*)::int c from public.pulsepoints_balances where user_id=$1",[U.alice]);
+check('AUD-001: user cannot read another user balance via pulsepoints_balances', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+r=await tryq(U.alice,"select count(*)::int c from public.pulsepoints_balances where user_id=$1",[U.alice]);
+check('AUD-001: user can read own balance via pulsepoints_balances', r.ok && r.rows?.[0]?.c===1, JSON.stringify(r));
+
+// -- Paystack Sandbox Payments: strict RLS, service_role-only settlement, idempotency & amount guard
+r=await tryq(null,"select * from public.payment_orders");
+check('Paystack: anon cannot read payment_orders', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"insert into public.payment_orders(user_id,reference,amount_kobo,tokens_credited,status) values($1,'PP-FORGE-1',100000,1000,'succeeded')",[U.alice]);
+check('Paystack: user cannot forge a succeeded payment_order', !r.ok, JSON.stringify(r));
+r=await tryq(U.alice,"select public.credit_paystack_order('PP-TEST-1',100000)");
+check('Paystack: authenticated user cannot call credit_paystack_order RPC', !r.ok, JSON.stringify(r));
+await sup("insert into public.payment_orders(user_id,mode,reference,amount_kobo,currency,tokens_credited,status) values($1,'test','PP-TEST-1000',100000,'NGN',1000,'pending') on conflict (reference) do nothing",[U.bob]);
+let errAmt=false;
+try { await sup("select public.credit_paystack_order('PP-TEST-1000',50000,'evt-bad','{}')"); } catch { errAmt=true; }
+check('Paystack: mismatched kobo amount is rejected by credit_paystack_order', errAmt);
+const pay1=(await sup("select public.credit_paystack_order('PP-TEST-1000',100000,'evt-ok','{}') as res"))[0].res;
+check('Paystack: valid settlement credits entry_tokens bucket', pay1.already_settled===false && pay1.tokens_credited===1000, JSON.stringify(pay1));
+const pay2=(await sup("select public.credit_paystack_order('PP-TEST-1000',100000,'evt-ok','{}') as res"))[0].res;
+check('Paystack: webhook retry is idempotent (0 double-credit)', pay2.already_settled===true && pay2.tokens_credited===0, JSON.stringify(pay2));
+r=await tryq(U.eve,"select count(*)::int c from public.payment_orders where reference='PP-TEST-1000'");
+check('Paystack: unrelated user cannot read another user payment order', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+
 // default privileges: no function executable by anon except allowlist
 const leak=await sup(`select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f'
   and has_function_privilege('anon',p.oid,'execute') and p.proname not in ('auth_role','is_admin','is_staff','is_admin_or_moderator','has_global_permission','can_host_for_organizer','get_tournament_role','get_my_tournament_role','get_community_stats','auto_expire_tournaments') and p.proname not like 'uuid%'`);

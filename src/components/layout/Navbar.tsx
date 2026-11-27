@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Gamepad2, User, LogOut, Shield, Bell, CheckCheck, Trophy, MessageSquare, Star, Zap, Info, Wallet as WalletIcon } from 'lucide-react';
+import { Menu, X, User, LogOut, Shield, Bell, CheckCheck, Trophy, MessageSquare, Star, Zap, Info, Wallet as WalletIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -145,13 +145,11 @@ export function Navbar(): React.ReactElement {
           <div className="flex items-center justify-between gap-2 sm:gap-4">
 
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group flex-shrink-0">
-              <div className="relative">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                </div>
+            <Link to="/" aria-label="PulsePlay Home" className="flex items-center gap-2.5 group flex-shrink-0 min-h-[44px] min-w-[44px]">
+              <div className="relative w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-card flex-shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <img src="/pulseplay-logo-256.jpg" alt="" className="w-full h-full object-cover object-center" />
               </div>
-              <span className="text-base sm:text-lg font-semibold tracking-tight text-foreground hidden sm:block select-none">
+              <span className="text-base sm:text-lg font-semibold tracking-tight text-foreground select-none">
                 PulsePlay
               </span>
             </Link>
@@ -163,19 +161,14 @@ export function Navbar(): React.ReactElement {
                   key={link.href}
                   to={link.href}
                   onMouseEnter={() => prefetchRoute(link.href)}
-                  className={`nav-link ${location.pathname === link.href ? 'active' : ''}`}
+                  className={`nav-link py-2.5 ${location.pathname === link.href ? 'active' : ''}`}
                 >
                   {link.label}
                 </Link>
               ))}
             </div>
 
-            {/* Mobile - just show page title instead of nav links */}
-            <div className="flex-1 lg:hidden px-3">
-              <span className="text-sm font-semibold text-foreground truncate">
-                {navLinks.find(n => location.pathname === n.href)?.label || 'PulsePlay'}
-              </span>
-            </div>
+            <div className="flex-1 lg:hidden" />
 
             {/* Right actions */}
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -224,8 +217,8 @@ export function Navbar(): React.ReactElement {
                   {/* Avatar dropdown */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button aria-label="Account menu" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border overflow-hidden hover:border-foreground/40 transition-colors flex-shrink-0">
-                        <Avatar className="h-full w-full">
+                      <button type="button" aria-label="Account menu" className="h-11 w-11 rounded-full flex items-center justify-center flex-shrink-0 hover:bg-accent/50 transition-colors">
+                        <Avatar className="h-9 w-9 border border-border">
                           <AvatarImage src={avatarSrc} alt={profile?.username ?? "Your avatar"} />
                           <AvatarFallback className="bg-primary text-white text-xs font-bold">
                             {profile?.username?.[0]?.toUpperCase() ?? 'U'}
@@ -278,11 +271,11 @@ export function Navbar(): React.ReactElement {
                 /* Desktop auth buttons — visible from md upward */
                 <div className="hidden md:flex items-center gap-2">
                   <Button asChild variant="ghost" size="sm"
-                    className="text-muted-foreground hover:text-foreground text-sm font-medium h-8 px-3">
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium h-10 px-4">
                     <Link to="/signin">Sign In</Link>
                   </Button>
                   <Button asChild size="sm"
-                    className="rounded-full text-sm font-medium px-4 h-8">
+                    className="rounded-full text-sm font-medium px-5 h-10">
                     <Link to="/register">Join Free</Link>
                   </Button>
                 </div>
@@ -291,7 +284,7 @@ export function Navbar(): React.ReactElement {
               {/* Hamburger — shown below lg */}
               <Button
                 variant="ghost" size="icon"
-                className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 border border-border hover:bg-white/10 rounded-xl flex-shrink-0"
+                className="lg:hidden w-11 h-11 border border-border hover:bg-white/10 rounded-xl flex-shrink-0"
                 onClick={() => setMobileOpen(v => !v)}
                 aria-label="Toggle menu"
                 aria-expanded={mobileOpen}

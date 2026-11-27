@@ -34,11 +34,11 @@ const CATEGORIES = [
 ];
 
 const BADGE_COLORS: Record<string, string> = {
-  'Most Popular': 'bg-purple-500',
-  Trending:       'bg-cyan-500',
-  New:            'bg-pink-500',
-  Featured:       'bg-yellow-500',
-  Hot:            'bg-red-500',
+  'Most Popular': 'bg-purple-700 text-white',
+  Trending:       'bg-cyan-700 text-white',
+  New:            'bg-pink-700 text-white',
+  Featured:       'bg-amber-700 text-white',
+  Hot:            'bg-red-700 text-white',
 };
 
 function GameSkeleton(): React.ReactElement {
@@ -78,7 +78,7 @@ function FeaturedBanner(p: { game: Game; stats: PlatformStats | null }): React.R
       <div className="gaming-card p-5 sm:p-8 md:p-12 relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div>
-            <Badge className="mb-4 bg-yellow-600">
+            <Badge className="mb-4 bg-amber-400 text-black font-bold">
               <Star className="w-3 h-3 mr-1" />Featured Game of the Month
             </Badge>
             <h2 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">{g.name}</h2>
@@ -117,7 +117,7 @@ function FeaturedBanner(p: { game: Game; stats: PlatformStats | null }): React.R
 const GameCard = memo(function GameCard(p: { game: Game; index: number }): React.ReactElement {
   const g = p.game;
   const img = resolveGameImage(g.name, g.image_url);
-  const badgeColor = g.badge ? (BADGE_COLORS[g.badge] ?? 'bg-purple-500') : '';
+  const badgeColor = g.badge ? (BADGE_COLORS[g.badge] ?? 'bg-purple-700 text-white') : '';
   const players = g.player_count >= 1000 ? (g.player_count / 1000).toFixed(1) + 'K' : String(g.player_count);
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(p.index * 0.05, 0.3) }}>
@@ -207,7 +207,6 @@ export function Games(): React.ReactElement {
   const isFiltered = search.trim() !== '' || category !== 'all';
 
   const filtered = allGames.filter((g) => {
-    if (g.featured && !isFiltered) return false;
     const q = search.toLowerCase();
     const matchSearch = g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
     const matchCat = category === 'all' || g.category === category;
@@ -231,6 +230,7 @@ export function Games(): React.ReactElement {
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
             <Input
+              aria-label="Search games"
               placeholder="Search games..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}

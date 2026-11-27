@@ -307,7 +307,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           type: mapAuditToActivityType(log.action_type as string),
           severity: log.severity as AdminActivity['severity'],
           title: formatActivityTitle(log),
-          description: log.details as string || '',
+          description: typeof log.details === 'string'
+            ? log.details
+            : (log.details && typeof log.details === 'object' && Object.keys(log.details as object).length > 0
+              ? JSON.stringify(log.details)
+              : ''),
           actor: log.actor_id ? {
             id: log.actor_id as string,
             username: log.actor_username as string || 'Unknown',
