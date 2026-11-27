@@ -13,6 +13,7 @@ import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { checkRedemptionEligibility } from '@/lib/wallet/buckets';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 interface ShopItem {
   id: string;
@@ -307,12 +308,7 @@ export function RewardShop(): React.ReactElement {
 
         {/* Inline Redemption Confirmation Modal */}
         {selectedItem && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Confirm redemption of ${selectedItem.title}`}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          >
+          <ModalShell label="Confirm redemption" onClose={() => setSelectedItem(null)} className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <form
               onSubmit={handleRedeem}
               className="max-w-md w-full rounded-2xl border border-cyan-500/40 bg-[#0d111a] p-6 space-y-4 shadow-2xl"
@@ -362,7 +358,7 @@ export function RewardShop(): React.ReactElement {
                 </Button>
               </div>
             </form>
-          </div>
+          </ModalShell>
         )}
 
         {/* My Redemptions History */}

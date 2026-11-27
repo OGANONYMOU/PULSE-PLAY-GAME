@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Download, Share2, X, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { ModalShell } from '@/components/ui/modal-shell';
 import {
   buildWhatsAppShareUrl,
   buildXShareUrl,
@@ -36,12 +37,7 @@ export function ShareResultCardModal({ spec, open, onClose }: ShareResultCardMod
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Share Match Card"
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-    >
+    <ModalShell label="Share match card" onClose={onClose} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="max-w-lg w-full rounded-2xl border border-cyan-500/40 bg-[#0c111d] p-5 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-orbitron text-sm font-bold text-white flex items-center gap-2">
@@ -100,6 +96,6 @@ export function ShareResultCardModal({ spec, open, onClose }: ShareResultCardMod
           </Button>
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }

@@ -22,6 +22,7 @@ import { TournamentOrganizerPanel } from '@/components/tournament/Tournamentorga
 import { BRGameResultModal, type BRScoringConfig } from '@/components/tournament/BRGameResultModal';
 import { RoomCodePanel } from '@/components/tournament/RoomCodePanel';
 import { uploadProof, resolveProofUrl, safeExt } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type TournamentFull = {
@@ -691,7 +692,7 @@ function WithdrawConfirmModal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+    <ModalShell label="Withdraw from tournament" onClose={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -756,7 +757,7 @@ function WithdrawConfirmModal({
           </button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -1495,12 +1496,7 @@ export function TournamentDetail() {
       {/* IGN Modal */}
       <AnimatePresence>
         {showIGNModal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="join-tournament-title"
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          >
+          <ModalShell label="Enter in-game name" onClose={() => setShowIGNModal(false)} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
               className="w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl">
               <h3 id="join-tournament-title" className="font-orbitron font-bold text-base text-white mb-2">Register for Tournament</h3>
@@ -1519,7 +1515,7 @@ export function TournamentDetail() {
                 </button>
               </div>
             </motion.div>
-          </div>
+          </ModalShell>
         )}
       </AnimatePresence>
 

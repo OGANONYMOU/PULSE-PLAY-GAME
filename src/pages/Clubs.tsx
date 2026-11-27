@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { ClubsSEO } from '@/components/SEO';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type Club = {
@@ -76,7 +77,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
   const inputCls = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 h-9 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Create club" onClose={p.onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.18 }}
         className="dialog-mobile w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
@@ -134,7 +135,7 @@ function CreateClubModal(p: { games: Game[]; onClose: () => void; onCreated: (id
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 

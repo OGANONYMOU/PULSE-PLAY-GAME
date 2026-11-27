@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { uploadProof, safeExt } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -538,7 +539,7 @@ export function FixtureResultModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <ModalShell label="Fixture result" onClose={onClose} className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
         {/* Backdrop */}
         <motion.div
           className="absolute inset-0 bg-black/75 backdrop-blur-sm"
@@ -966,7 +967,7 @@ export function FixtureResultModal({
             )}
           </div>
         </motion.div>
-      </div>
+      </ModalShell>
     </AnimatePresence>
   );
 }

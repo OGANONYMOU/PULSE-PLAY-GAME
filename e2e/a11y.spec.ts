@@ -8,7 +8,7 @@ for (const path of PAGES) {
   test(`a11y: ${path} has no serious or critical violations`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState('networkidle').catch(() => {});
-    await page.waitForTimeout(500); // let the page transition settle
+    await page.waitForTimeout(1500); // staggered framer-motion fade-ins must finish or axe reads half-transparent text
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();

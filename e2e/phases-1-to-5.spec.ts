@@ -105,3 +105,23 @@ test('Phase 2 & 5 Admin: /admin/shop and /admin/webhooks render cleanly with zer
     expect(bad.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   }
 });
+
+test('modal a11y: shop dialog takes focus and closes on Escape', async ({ page }) => {
+  await mockSupabase(page, {
+    user: MEMBER,
+    tables: {
+      my_profile: [profileRow(MEMBER, 'USER', { gamercred_score: 950 })],
+      profiles: [profileRow(MEMBER, 'USER', { gamercred_score: 950 })],
+      pulsepoints_ledger: [{ user_id: MEMBER.id, delta: 2500, bucket: 'credits' }],
+      reward_shop_items: [SHOP_ITEM],
+      reward_redemptions: [],
+    },
+  });
+  await page.goto('/shop');
+  await page.getByRole('button', { name: /^redeem pp$/i }).first().click();
+  const dialog = page.getByRole('dialog', { name: /confirm redemption/i });
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

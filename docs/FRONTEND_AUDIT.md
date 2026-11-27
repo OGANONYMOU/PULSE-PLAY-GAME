@@ -95,6 +95,17 @@ requests across Navbar/page/panel, no stale-while-revalidate, ad-hoc loading/err
 
 After: `tsc` clean, `vitest` 54/54, `eslint` 0 errors, Playwright **107 passed / 9 skipped / 0 failed** (was 105 / 0 / 11 failed), plus the new admin test.
 
-## Deferred
-F4 (migrate 17 modals to Radix Dialog; one PR per cluster, biggest a11y win), F10/F11 (product decisions), F13 (shared zod schemas),
-F14 (introduce a query cache), F15 (split the 1000+ line pages), F16 (component tests; an e2e run against a real Supabase branch DB).
+## Second pass (all on this branch)
+| Finding | Change | Verified by |
+|---|---|---|
+| F2 | n/a (code unchanged) | new `e2e/auth-race.spec.ts`: **fails on the old AuthContext, passes on the fix** |
+| F4 | new `ui/modal-shell.tsx` (Radix Dialog: role, focus trap/return, Esc, scroll lock); 16 hand-rolled modals now use it | new modal test in `phases-1-to-5.spec.ts` (focus enters, Esc closes); whole suite |
+| F10 | `Leaderboards` routed at `/leaderboards` + footer link (your choice) | added to `routes.spec.ts` public-route checks (desktop + mobile) |
+| F11 | explained, not changed: `/organizers` self-gates by role; `AdminOrganizers` excludes MODERATOR from "manage all" | n/a |
+| a11y flake | `/tournaments` axe scan hit staggered fade-ins (1 in 40); settle wait 500 to 1500 ms | 15/15 repeats, then full suite |
+
+Final: `tsc` clean, `eslint` 0 errors (130 warnings), `vitest` 54/54, Playwright **112 passed / 9 skipped / 0 failed**.
+
+## Still open (refactors, not defects)
+F13 shared zod form schemas, F14 query cache, F15 split 1000+ line pages, F16 component tests and a real-Supabase e2e.
+Drawer backdrops (AdminDisputes, AdminMatches, TournamentDetail match drawer) are side panels, not converted.

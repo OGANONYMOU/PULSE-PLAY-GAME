@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type EntryType = 'update' | 'news';
@@ -101,9 +102,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
   const s = TYPE_STYLE[entry.type];
   const Icon = s.icon;
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <ModalShell label="Update details" onClose={onClose} className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6">
       <motion.div
         initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
@@ -151,7 +150,7 @@ function DetailDrawer({ entry, onClose, onEdit, onDelete }: {
           </Button>
         </div>
       </motion.div>
-    </motion.div>
+    </ModalShell>
   );
 }
 
@@ -205,7 +204,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
   const inp = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Edit update" onClose={onClose} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
         className="w-full sm:max-w-xl bg-card border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[96vh] flex flex-col">
         {/* Drag handle */}
@@ -308,7 +307,7 @@ function EntryModal({ initial, games, createdBy, defaultType, onClose, onSaved }
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -322,7 +321,7 @@ function DeleteConfirm({ entry, onClose, onDeleted }: { entry: GameUpdate; onClo
     else { toast.success('Deleted.'); onDeleted(); onClose(); }
   };
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Delete update" onClose={onClose} className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-3 mb-4">
@@ -342,7 +341,7 @@ function DeleteConfirm({ entry, onClose, onDeleted }: { entry: GameUpdate; onClo
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 

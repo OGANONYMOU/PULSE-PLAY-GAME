@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, Copy, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 interface ShareModalProps {
   title: string;
@@ -41,7 +42,7 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <ModalShell label="Share" onClose={onClose} className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div role="dialog" aria-modal="true" aria-label="Share" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         className="w-full max-w-sm max-h-[90dvh] overflow-y-auto mx-auto bg-card border border-border rounded-3xl shadow-2xl">
@@ -69,7 +70,7 @@ export function ShareModal({ title, url, authorUsername, type = 'post', onClose 
           </button>
         </div>
       </motion.div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 }

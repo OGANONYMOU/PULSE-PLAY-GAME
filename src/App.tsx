@@ -35,6 +35,7 @@ const AuthCallback = lazy(() => import('@/pages/AuthCallback').then(m => ({ defa
 const Profile      = lazy(() => import('@/pages/Profile').then(m => ({ default: m.Profile })));
 const Wallet       = lazy(() => import('@/pages/Wallet').then(m => ({ default: m.Wallet })));
 const RewardShop   = lazy(() => import('@/pages/RewardShop').then(m => ({ default: m.RewardShop })));
+const Leaderboards = lazy(() => import('@/pages/Leaderboards').then(m => ({ default: m.Leaderboards })));
 const NotFound     = lazy(() => import('@/pages/NotFound').then(m => ({ default: m.NotFound })));
 const RivalryPage    = lazy(() => import('@/pages/Rivalry').then(m => ({ default: m.RivalryPage })));
 const MatchRoom      = lazy(() => import('@/pages/MatchRoom').then(m => ({ default: m.MatchRoom })));
@@ -236,6 +237,7 @@ function AppContent(): React.ReactElement {
               <Route path="/clips"             element={<Clips />} />
               <Route path="/clips/upload"      element={<RequireAuth><ClipUpload /></RequireAuth>} />
               <Route path="/clubs"             element={<Clubs />} />
+              <Route path="/leaderboards"      element={<Leaderboards />} />
               <Route path="/about"             element={<About />} />
               <Route path="/signin"            element={<SignIn />} />
               <Route path="/register"          element={<Register />} />

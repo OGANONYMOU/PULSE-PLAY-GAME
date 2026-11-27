@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { useAuth } from '@/contexts/AuthContext';
 import { uploadProof, safeExt, sha256Hex } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type MatchStatus =
@@ -100,7 +101,7 @@ function NewMatchModal(p: {
   const inputCls = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 h-9 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Edit match" onClose={p.onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.18 }}
         className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
@@ -132,7 +133,7 @@ function NewMatchModal(p: {
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -469,7 +470,7 @@ export function EvidenceUploadModal(p: {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <ModalShell label="Submit evidence" onClose={p.onClose} className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.16 }}
         className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
@@ -527,6 +528,6 @@ export function EvidenceUploadModal(p: {
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }

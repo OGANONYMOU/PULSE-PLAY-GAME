@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 type Club = {
   id: string; name: string; tag: string; description: string;
@@ -25,7 +26,7 @@ function DeleteConfirm(p: { club: Club; onClose: () => void; onDeleted: () => vo
     else { toast.success('Club deleted.'); p.onDeleted(); p.onClose(); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Delete club" onClose={p.onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-3 mb-4">
@@ -42,7 +43,7 @@ function DeleteConfirm(p: { club: Club; onClose: () => void; onDeleted: () => vo
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 

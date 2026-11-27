@@ -4,6 +4,7 @@ import { X, Upload, Crosshair, Target, Loader2, CheckCircle, ChevronDown } from 
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { uploadProof, safeExt } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 export interface BRScoringConfig {
   kill_points: number;
@@ -133,7 +134,7 @@ export function BRGameResultModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-0 sm:px-4">
+      <ModalShell label="Battle royale game result" onClose={onClose} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-0 sm:px-4">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -305,7 +306,7 @@ export function BRGameResultModal({
             )}
           </div>
         </motion.div>
-      </div>
+      </ModalShell>
     </AnimatePresence>
   );
 }

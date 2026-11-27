@@ -15,6 +15,7 @@ const footerLinks = [
       { label: 'About Us', href: '/about' },
       { label: 'Clips',    href: '/clips' },
       { label: 'Clubs',    href: '/clubs' },
+      { label: 'Leaderboards', href: '/leaderboards' },
     ],
   },
   {

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mockSupabase } from './fixtures/mockSupabase';
 
-const PUBLIC = ['/', '/games', '/tournaments', '/community', '/clips', '/clubs', '/about', '/organizers', '/terms', '/privacy', '/signin', '/register', '/forgot-password', '/reset-password', '/definitely-not-a-page'];
+const PUBLIC = ['/', '/games', '/tournaments', '/community', '/clips', '/clubs', '/leaderboards', '/about', '/organizers', '/terms', '/privacy', '/signin', '/register', '/forgot-password', '/reset-password', '/definitely-not-a-page'];
 
 for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile', width: 375, height: 700 }]) {
   test.describe(`public routes @${vp.name}`, () => {

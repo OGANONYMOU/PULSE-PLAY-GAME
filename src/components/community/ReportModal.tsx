@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 const REASONS = [
   { value: 'spam',          label: 'Spam or scam' },
@@ -44,7 +45,7 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <ModalShell label="Report content" onClose={onClose} className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div role="dialog" aria-modal="true" aria-label={`Report ${contentType}`} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         className="w-full max-w-sm max-h-[90dvh] overflow-y-auto bg-card border border-border rounded-3xl shadow-2xl">
@@ -80,7 +81,7 @@ export function ReportModal({ contentType, contentId, onClose }: ReportModalProp
           </Button>
         </div>
       </motion.div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 }

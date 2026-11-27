@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { writeAuditLog, writeOutboxEvent } from '@/lib/auditLog';
 import { useAuth } from '@/contexts/AuthContext';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type DisputeState = 'open' | 'needs_more_info' | 'resolved' | 'canceled';
@@ -97,7 +98,7 @@ function ResolveModal(p: {
   const inputCls = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Adjudicate dispute" onClose={p.onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.16 }}
         className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
@@ -157,7 +158,7 @@ function ResolveModal(p: {
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 
