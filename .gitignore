@@ -8,10 +8,16 @@ dist/
 dist-ssr/
 build/
 
-# Environment variables - NEVER commit these
+# Environment variables & secrets - NEVER commit these
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
+*.pem
+*.key
+*.p12
+pulse-play-clone.zip
 
 # Logs
 npm-debug.log*
