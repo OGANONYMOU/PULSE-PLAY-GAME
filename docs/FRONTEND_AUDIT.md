@@ -106,6 +106,22 @@ After: `tsc` clean, `vitest` 54/54, `eslint` 0 errors, Playwright **107 passed /
 
 Final: `tsc` clean, `eslint` 0 errors (130 warnings), `vitest` 54/54, Playwright **112 passed / 9 skipped / 0 failed**.
 
-## Still open (refactors, not defects)
-F13 shared zod form schemas, F14 query cache, F15 split 1000+ line pages, F16 component tests and a real-Supabase e2e.
-Drawer backdrops (AdminDisputes, AdminMatches, TournamentDetail match drawer) are side panels, not converted.
+## Third pass: page splitting (mechanical, no logic changes)
+Types, helpers and sub-components moved to sibling folders by script; every moved declaration keeps its code verbatim.
+
+| Page | Before | After | New files |
+|---|---|---|---|
+| `admin/AdminTournaments` | 2124 | 1052 | `admin/tournaments/` types, utils, Badges, FilterPanel, TournamentDetailSheet |
+| `TournamentDetail` | 1549 | 806 | `tournament-detail/` types, PlayerAvatar, MatchActionDrawer, TournamentTabs, WithdrawConfirmModal |
+| `GameDetail` | 1193 | 740 | `game-detail/` types, HubCards |
+| `TournamentCreateNew` | 1147 | 525 | `tournament-create/` config, Steps |
+| `admin/AdminUsers` | 1117 | 653 | `admin/users/` types, Badges, Panels |
+| `admin/AdminModeration` | 1099 | 652 | `admin/moderation/` types, CaseSheet |
+
+Verified: `tsc` clean, `eslint` 0 errors (130 warnings, unchanged), `vitest` 54/54, all 102 route x viewport renders with 0 console/page errors and 0 overflow,
+new `e2e/split-pages.spec.ts` (admin tournaments filter panel + detail sheet, game hub; the admin test also fails identically on the pre-split code without full row dates, so it is a fixture need, not a regression),
+full Playwright **114 passed / 9 skipped / 0 failed**.
+
+## Still open
+See the closing summary of the third pass in the conversation; short version: `AdminTournaments` main component is still ~950 lines in one function; F13 shared form schemas,
+F14 query cache, F16 component tests + real-Supabase e2e; drawer backdrops; 130 lint warnings; moderator-in-AdminOrganizers decision; remaining 1000-line-class files below the 1000 mark.
