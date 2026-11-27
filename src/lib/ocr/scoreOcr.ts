@@ -149,7 +149,7 @@ function parseCodm(text: string): OcrExtractedScore {
 
   // Kills: "KILLS 18", "18 KILLS", or K/D/A "18/4/6"
   let kills: number | undefined;
-  const killsLabel = upper.match(/(?:KILLS|ELIMINATIONS)\s*[:\-]?\s*(\d{1,3})/) || upper.match(/(\d{1,3})\s*(?:KILLS|ELIMINATIONS)/);
+  const killsLabel = upper.match(/(?:KILLS|ELIMINATIONS)\s*[:-]?\s*(\d{1,3})/) || upper.match(/(\d{1,3})\s*(?:KILLS|ELIMINATIONS)/);
   const kdaMatch = upper.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})\b/);
   if (killsLabel) kills = Number(killsLabel[1]);
   else if (kdaMatch) kills = Number(kdaMatch[1]);
@@ -204,12 +204,12 @@ function parseBattleRoyale(text: string, family: 'pubg' | 'free_fire'): OcrExtra
 
   let kills: number | undefined;
   const killsMatch =
-    upper.match(/(?:ELIMINATIONS|FINISHES|KILLS|KILL)\s*[:\-]?\s*(\d{1,2})/) ||
+    upper.match(/(?:ELIMINATIONS|FINISHES|KILLS|KILL)\s*[:-]?\s*(\d{1,2})/) ||
     upper.match(/(\d{1,2})\s*(?:ELIMINATIONS|FINISHES|KILLS)/);
   if (killsMatch) kills = Number(killsMatch[1]);
 
   let damage: number | undefined;
-  const dmgMatch = upper.match(/DAMAGE\s*[:\-]?\s*(\d{2,5})/);
+  const dmgMatch = upper.match(/DAMAGE\s*[:-]?\s*(\d{2,5})/);
   if (dmgMatch) damage = Number(dmgMatch[1]);
 
   const parts: string[] = [];

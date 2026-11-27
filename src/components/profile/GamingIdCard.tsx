@@ -199,14 +199,14 @@ export function GamingIdCard({ userId, isOwnProfile }: GamingIdCardProps): React
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-white">{GAME_LABELS[acc.game_slug]}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${divMeta.colorClass}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${divMeta.colorClass}`}>
                       {divMeta.label} {div ? `(${div.rating})` : ''}
                     </span>
                   </div>
                   <p className="text-xs text-cyan-200 truncate">
                     {acc.in_game_name} <span className="text-white/45 font-mono">#{acc.in_game_uid}</span>
                   </p>
-                  <p className="text-[10px] inline-flex items-center gap-1 text-white/60">
+                  <p className="text-[11px] inline-flex items-center gap-1 text-white/60">
                     {acc.verification_status === 'verified' ? (
                       <><ShieldCheck className="w-3 h-3 text-emerald-400" /> Verified GID</>
                     ) : acc.verification_status === 'flagged' ? (

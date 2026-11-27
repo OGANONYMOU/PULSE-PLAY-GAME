@@ -31,21 +31,22 @@ export function Wallet(): React.ReactElement {
   const [ngnBalanceKobo, setNgnBalanceKobo] = useState<number>(0);
   const [ngnTxns, setNgnTxns] = useState<NgnLedgerRow[]>([]);
 
+  const userId = user?.id;
   const loadNgnWallet = useCallback(async () => {
-    if (!user?.id) return;
+    if (!userId) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sb = supabase as any;
     const [balRes, txRes] = await Promise.all([
-      sb.rpc('get_ngn_balance', { p_user_id: user.id }),
+      sb.rpc('get_ngn_balance', { p_user_id: userId }),
       sb.from('ngn_wallet_ledger')
         .select('id, delta_kobo, tx_type, description, created_at')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(20),
     ]);
     if (typeof balRes.data === 'number') setNgnBalanceKobo(balRes.data);
     setNgnTxns((txRes.data as NgnLedgerRow[]) ?? []);
-  }, [user?.id]);
+  }, [userId]);
 
   useEffect(() => {
     loadNgnWallet();

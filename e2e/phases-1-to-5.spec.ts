@@ -38,7 +38,7 @@ test('Phase 2: Player redeems a digital reward in /shop via RPC and sees dialog 
 
   await page.goto('/shop');
   await expect(page.getByText('₦1,000 Airtime / Data PIN')).toBeVisible();
-  await page.getByRole('button', { name: /^redeem$/i }).first().click();
+  await page.getByRole('button', { name: /^redeem pp$/i }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByPlaceholder(/Nigerian Phone Number/i).fill('08012345678 MTN');
   await page.getByRole('button', { name: /confirm \(1,000 pp\)/i }).click();

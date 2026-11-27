@@ -473,7 +473,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <Landmark className="w-4 h-4 text-emerald-400" /> Dedicated Virtual Account (Bank Transfer)
                 </h3>
                 {dva && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 uppercase">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 uppercase">
                     {dva.status} ({dva.mode})
                   </span>
                 )}
@@ -526,7 +526,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <ShieldCheck className="w-4 h-4 text-purple-400" /> KYC Identity Verification (BVN / NIN)
                 </h3>
                 {kyc && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${kyc.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${kyc.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
                     {kyc.status}
                   </span>
                 )}
@@ -564,7 +564,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                     maxLength={11}
                     className="bg-black/40 border-white/15 text-white text-xs"
                   />
-                  <Button type="submit" disabled={busy === 'kyc'} className="bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs">
+                  <Button type="submit" disabled={busy === 'kyc'} className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">
                     {busy === 'kyc' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify KYC'}
                   </Button>
                 </form>
@@ -793,7 +793,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                       <p className="font-bold text-white">{w.reference}</p>
                       <p className="text-white/65">Net: {formatNairaFromKobo(w.net_kobo)} (Fee: {formatNairaFromKobo(w.fee_kobo)})</p>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                       w.status === 'paid' ? 'bg-emerald-500/20 text-emerald-300'
                       : w.status === 'rejected' || w.status === 'reversed' ? 'bg-rose-500/20 text-rose-300'
                       : 'bg-amber-500/20 text-amber-300'
@@ -839,7 +839,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   size="sm"
                   disabled={busy === 'organizer_pro_monthly'}
                   onClick={() => handleSubscribe('organizer_pro_monthly')}
-                  className="w-full bg-purple-500 hover:bg-purple-400 text-white font-bold"
+                  className="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold"
                 >
                   {busy === 'organizer_pro_monthly' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subscribe to Organizer Pro'}
                 </Button>
@@ -851,7 +851,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                 {subs.map((s) => (
                   <div key={s.id} className="p-2.5 rounded-lg bg-black/30 border border-white/10 flex items-center justify-between text-xs">
                     <span className="text-white font-semibold">{s.plan_name}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 uppercase text-[10px] font-bold">{s.status}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 uppercase text-[11px] font-bold">{s.status}</span>
                   </div>
                 ))}
               </div>

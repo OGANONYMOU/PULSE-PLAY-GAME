@@ -301,7 +301,7 @@ export function AdminFinance(): React.ReactElement {
                 <p className="text-white/65">
                   Gross: {formatNairaFromKobo(w.gross_kobo)} · Fee: {formatNairaFromKobo(w.fee_kobo)} · Bank: {w.user_bank_accounts?.bank_name} ({w.user_bank_accounts?.account_number} — {w.user_bank_accounts?.account_name})
                 </p>
-                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white/10 text-cyan-300">{w.status}</span>
+                <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-white/10 text-cyan-300">{w.status}</span>
               </div>
               {w.status === 'pending_approval' && (
                 <div className="flex gap-2 shrink-0">
@@ -375,7 +375,7 @@ export function AdminFinance(): React.ReactElement {
                   <p className="font-bold text-white">{d.dispute_id} ({d.reference || 'N/A'})</p>
                   <p className="text-white/65">Frozen: {formatNairaFromKobo(d.frozen_kobo)} · Reason: {d.reason}</p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 uppercase font-bold text-[10px]">{d.status}</span>
+                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 uppercase font-bold text-[11px]">{d.status}</span>
               </div>
             ))}
           </div>
@@ -426,7 +426,7 @@ export function AdminFinance(): React.ReactElement {
                   <p className="font-bold text-white">{s.business_name} · <span className="text-cyan-300 font-mono">{s.subaccount_code}</span></p>
                   <p className="text-white/65">Account: {s.account_number} ({s.bank_name}) · Platform Split: {s.percentage_charge}%</p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 uppercase text-[10px] font-bold">{s.status}</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 uppercase text-[11px] font-bold">{s.status}</span>
               </div>
             ))}
           </div>

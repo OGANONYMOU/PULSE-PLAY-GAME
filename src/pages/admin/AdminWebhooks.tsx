@@ -185,7 +185,7 @@ export function AdminWebhooks(): React.ReactElement {
             <div key={h.id} className="rounded-2xl border border-border bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-cyan-500/20 text-cyan-300">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-cyan-500/20 text-cyan-300">
                     {h.channel_type}
                   </span>
                   <span className="text-xs font-mono text-white truncate">{h.target_url}</span>

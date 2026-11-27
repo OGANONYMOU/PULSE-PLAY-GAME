@@ -247,7 +247,7 @@ export function RewardShop(): React.ReactElement {
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                         {item.game_tag}
                       </span>
                       {item.stock_count !== null && (
@@ -383,7 +383,7 @@ export function RewardShop(): React.ReactElement {
                         {r.reward_shop_items?.title ?? 'Digital Reward'}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase inline-flex items-center gap-1 ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase inline-flex items-center gap-1 ${
                           r.status === 'fulfilled'
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : r.status === 'refunded' || r.status === 'rejected'

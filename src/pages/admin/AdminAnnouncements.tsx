@@ -133,6 +133,7 @@ export function AdminAnnouncements() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-cyan-400"
+                      aria-label={a.is_active ? 'Hide announcement' : 'Show announcement'}
                       onClick={() => handleToggleActive(a.id, a.is_active)}
                     >
                       {a.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -141,6 +142,7 @@ export function AdminAnnouncements() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      aria-label="Delete announcement"
                       onClick={() => setDeleteId(a.id)}
                     >
                       <Trash2 className="w-4 h-4" />

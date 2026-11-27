@@ -160,7 +160,7 @@ export function Leaderboards(): React.ReactElement {
   const [ppData, setPpData] = useState<PulseRow[]>([]);
   const [clData, setClData] = useState<ClubRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lastRefresh, setLastRefresh] = useState(Date.now());
+  const [lastRefresh, setLastRefresh] = useState(() => Date.now());
 
   useEffect(() => {
     setLoading(true);

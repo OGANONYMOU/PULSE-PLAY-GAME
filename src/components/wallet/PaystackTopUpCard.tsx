@@ -159,7 +159,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
                 </p>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase inline-flex items-center gap-1 shrink-0 ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase inline-flex items-center gap-1 shrink-0 ${
                   ord.status === 'succeeded'
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : ord.status === 'failed'

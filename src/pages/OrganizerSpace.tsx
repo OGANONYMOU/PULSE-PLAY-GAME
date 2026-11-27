@@ -207,7 +207,7 @@ export function OrganizerSpace(): React.ReactElement {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {circuits.map((c) => (
                 <div key={c.id} className="rounded-2xl border border-border bg-white/[0.03] p-5 space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                     {c.season_label}
                   </span>
                   <h3 className="font-orbitron font-bold text-base text-white">{c.name}</h3>
@@ -236,7 +236,7 @@ export function OrganizerSpace(): React.ReactElement {
                   className="rounded-2xl border border-border bg-white/[0.03] hover:border-cyan-500/40 transition-colors p-5 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1.5">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white/10 text-cyan-300">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-white/10 text-cyan-300">
                       {t.status}
                     </span>
                     <h3 className="font-orbitron font-bold text-sm text-white">{t.name}</h3>

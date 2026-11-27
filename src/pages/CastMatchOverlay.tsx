@@ -78,7 +78,7 @@ export function CastMatchOverlay(): React.ReactElement {
 
         <div className="px-4 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-center">
           <p className="font-orbitron font-black text-2xl text-cyan-300 leading-none">{score}</p>
-          <p className="text-[9px] font-bold uppercase tracking-widest text-white/70 mt-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/70 mt-1">
             {match?.tournaments?.name ? `${match.tournaments.name.slice(0, 22)} · R${match.round}` : 'PULSEPLAY LIVE'}
           </p>
         </div>

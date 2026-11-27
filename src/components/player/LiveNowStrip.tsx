@@ -71,7 +71,7 @@ export function LiveNowStrip(): React.ReactElement | null {
               <p className="text-xs font-semibold text-white truncate max-w-[180px]">
                 {m.tournaments?.name ?? 'Live Tournament'}
               </p>
-              <p className="text-[10px] text-white/60 uppercase tracking-wide">
+              <p className="text-[11px] text-white/60 uppercase tracking-wide">
                 Round {m.round} · {m.status === 'awaiting_proof' ? 'Awaiting Proof' : 'In Progress'}
               </p>
             </div>

@@ -752,11 +752,11 @@ export function MatchRoom(): React.ReactElement {
                             {formatDistanceToNow(new Date(ev.created_at), { addSuffix: true })}
                           </span>
                           {ev.ocr_mismatch_flagged ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                               OCR Mismatch Flagged
                             </span>
                           ) : ev.ocr_confidence != null ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                               OCR {Math.round(ev.ocr_confidence)}%
                             </span>
                           ) : null}
@@ -764,7 +764,7 @@ export function MatchRoom(): React.ReactElement {
                         {ev.ocr_extracted?.summary && (
                           <p className="text-xs text-cyan-200/90">{ev.ocr_extracted.summary}</p>
                         )}
-                        <p className="text-[10px] font-mono text-white/40 truncate">
+                        <p className="text-[11px] font-mono text-white/40 truncate">
                           SHA-256: {ev.sha256 ? `${ev.sha256.slice(0, 16)}…` : 'pending'}
                         </p>
                       </div>
@@ -818,7 +818,7 @@ export function MatchRoom(): React.ReactElement {
                         }`}
                       >
                         {!isEvent && (
-                          <p className="text-[10px] font-bold text-white/60 mb-0.5">
+                          <p className="text-[11px] font-bold text-white/60 mb-0.5">
                             {isMine ? profile?.username ?? 'You' : msg.profiles?.username ?? 'Opponent'}
                           </p>
                         )}
@@ -839,7 +839,7 @@ export function MatchRoom(): React.ReactElement {
                 maxLength={1000}
                 className="bg-black/40 border-border text-white text-xs"
               />
-              <Button type="submit" size="icon" disabled={sendingChat || !chatInput.trim()} className="bg-cyan-500 hover:bg-cyan-400 text-black shrink-0">
+              <Button type="submit" size="icon" aria-label="Send message" disabled={sendingChat || !chatInput.trim()} className="bg-cyan-500 hover:bg-cyan-400 text-black shrink-0">
                 {sendingChat ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
             </form>
