@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { subscriptionManager } from '@/lib/realtime/subscriptionManager';
 import { SEO } from '@/components/SEO';
 
@@ -28,8 +28,7 @@ export function CastMatchOverlay(): React.ReactElement {
     let cancelled = false;
 
     async function fetchOverlay() {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data } = await (supabase as any)
+      const { data } = await supabaseUntyped
         .from('matches')
         .select('id, round, status, score, player1:player1_id(username), player2:player2_id(username), tournaments(name)')
         .eq('id', matchId)

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
@@ -158,7 +158,7 @@ function ClubCard({ club, index, onJoin, joining }: {
 
   const toggleMembers = async () => {
     if (!membersLoaded) {
-      const { data } = await (supabase as any)
+      const { data } = await supabaseUntyped
         .from('club_members')
         .select('role, user_id, profiles(username, avatar_url, gamercred_score)')
         .eq('club_id', club.id)
@@ -368,6 +368,7 @@ export function Clubs(): React.ReactElement {
     setLoading(false);
   }, [user]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { load(); }, [load]);
 
   const handleJoin = async (c: Club) => {

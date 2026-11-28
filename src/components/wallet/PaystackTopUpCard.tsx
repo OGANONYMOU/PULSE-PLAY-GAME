@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { CreditCard, ShieldCheck, Loader2, CheckCircle2, Clock, XCircle, FlaskConical } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import {
   PAYSTACK_TOKEN_PACKS,
@@ -38,8 +38,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
   const keyMode = getPaystackKeyMode(getPaystackPublicKey());
 
   const loadOrders = useCallback(async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabase as any)
+    const { data } = await supabaseUntyped
       .from('payment_orders')
       .select('id, reference, mode, amount_kobo, currency, tokens_credited, status, created_at, metadata')
       .eq('user_id', userId)

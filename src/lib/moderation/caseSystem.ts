@@ -3,7 +3,7 @@
 // Full workflow system for content moderation with case tracking
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { orContains } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -450,7 +450,7 @@ export async function addCaseNote(
     }
 
     // Increment notes count on case
-    await supabase.rpc('increment_case_notes', { case_id } as any);
+    await supabaseUntyped.rpc('increment_case_notes', { case_id });
 
     return { success: true };
   } catch (err) {
@@ -683,10 +683,10 @@ async function addCaseHistory(
     created_at: new Date().toISOString(),
   };
 
-  await supabase.rpc('append_case_history', {
+  await supabaseUntyped.rpc('append_case_history', {
     case_id,
     entry: historyEntry,
-  } as any);
+  });
 }
 
 async function executeModerationAction(_params: {
@@ -713,11 +713,11 @@ async function recordOffense(
   }
 ): Promise<void> {
   // Update offender tracking
-  await supabase.rpc('record_offense', {
+  await supabaseUntyped.rpc('record_offense', {
     user_id,
     case_id: params.case_id,
     offense_type: params.offense_type,
     severity: params.severity,
     action_taken: params.action_taken,
-  } as any);
+  });
 }

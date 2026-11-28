@@ -3,7 +3,7 @@
 // Auto-triggered incidents, SLA tracking, escalation rules
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { checkServerPermission } from '@/lib/security';
 import type { AdminPermission } from '@/types/admin';
 
@@ -526,12 +526,12 @@ async function notifyAdmins(incident: Incident): Promise<void> {
   if (!admins) return;
   
   for (const admin of admins as { id: string }[]) {
-    await supabase.rpc('create_notification', {
+    await supabaseUntyped.rpc('create_notification', {
       user_id: admin.id,
       type: 'critical_incident',
       title: `Critical Incident: ${incident.title}`,
       message: incident.description,
       link: `/admin/incidents/${incident.id}`,
-    } as any);
+    });
   }
 }

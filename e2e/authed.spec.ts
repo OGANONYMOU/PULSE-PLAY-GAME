@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { mockSupabase, MEMBER, ADMIN, profileRow } from './fixtures/mockSupabase';
+import { mockSupabase, MEMBER, ADMIN, profileRow, type MockOptions } from './fixtures/mockSupabase';
 
 const TID = '33333333-3333-4333-8333-333333333333';
 const t = { id: TID, name: 'Friday Night Cup', status: 'upcoming', format: 'single_elimination', entry_fee: 50, prize_pool: 100, max_players: 16, current_players: 3, game_id: 'g1', created_by: 'x', date: new Date(Date.now() + 864e5).toISOString(), games: { id: 'g1', name: 'EA FC' } };
@@ -41,7 +41,7 @@ test('withdrawing goes through the withdraw_from_tournament RPC and reports the 
 
 test.describe('a11y (signed in)', () => {
   const admin = profileRow(ADMIN, 'ADMIN');
-  const pages: Array<[string, any]> = [
+  const pages: Array<[string, MockOptions]> = [
     ['/wallet', member], ['/profile', member], [`/tournaments/${TID}`, member],
     ['/admin', { user: ADMIN, tables: { my_profile: [admin], admin_profiles: [admin] } }],
     ['/admin/users', { user: ADMIN, tables: { my_profile: [admin], admin_profiles: [admin, profileRow(MEMBER)] } }],

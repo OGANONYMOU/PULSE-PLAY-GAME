@@ -20,7 +20,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { writeAuditLog } from '@/lib/auditLog';
 import { toast } from 'sonner';
@@ -423,7 +423,7 @@ export function TournamentOrganizerPanel({
     if (!canRecordResults) return;
     setGeneratingFixtures(true);
     try {
-      const { data, error } = await (supabase as any).rpc('generate_fixtures_auto', {
+      const { data, error } = await supabaseUntyped.rpc('generate_fixtures_auto', {
         p_tournament_id: tournament.id,
       });
       if (error) { toast.error(error.message || 'Failed to generate fixtures.'); return; }

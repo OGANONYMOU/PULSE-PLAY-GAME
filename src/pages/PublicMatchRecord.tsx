@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Trophy, Swords, Share2, Tv, Calendar, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { SITE_URL } from '@/lib/siteConfig';
@@ -41,8 +41,7 @@ export function PublicMatchRecord(): React.ReactElement {
 
     async function load() {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data } = await (supabase as any)
+        const { data } = await supabaseUntyped
           .from('matches')
           .select('id, tournament_id, round, status, score, created_at, player1:player1_id(username), player2:player2_id(username), winner:winner_id(username), tournaments(name, games(name))')
           .eq('id', matchId)

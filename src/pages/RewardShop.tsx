@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { SEO } from '@/components/SEO';
@@ -71,8 +71,7 @@ export function RewardShop(): React.ReactElement {
   const loadShop = useCallback(async () => {
     setLoading(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       const { data: itemRows } = await sb
         .from('reward_shop_items')
         .select('*')
@@ -110,8 +109,7 @@ export function RewardShop(): React.ReactElement {
     setSubmitting(true);
     try {
       const target = selectedItem.requires_delivery_id ? deliveryTarget.trim() : profile?.username ?? 'account';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       if (payMethod === 'ngn') {
         const { error } = await sb.rpc('buy_shop_item_with_ngn', {
           p_item_id: selectedItem.id,

@@ -16,7 +16,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile
           if (m.type() !== 'error') return;
           const t = m.text();
           // Supabase/network noise from the mock and benign resource misses are not app bugs.
-          if (/Failed to load resource|favicon|\/_vercel\/|ERR_/.test(t)) return;
+          if (/Failed to load resource|favicon|\/_vercel\/|ERR_|wss:\/\//.test(t)) return;
           errors.push(`console: ${t}`);
         });
         await page.goto(path);

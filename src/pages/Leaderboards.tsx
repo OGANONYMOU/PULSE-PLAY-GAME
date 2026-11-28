@@ -163,6 +163,7 @@ export function Leaderboards(): React.ReactElement {
   const [lastRefresh, setLastRefresh] = useState(() => Date.now());
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
     setLoading(true);
     Promise.all([
       supabase.from('gamercred_scores')

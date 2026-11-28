@@ -17,7 +17,7 @@ import {
   type OrganizerWithMembership, type OrganizerMemberWithProfile,
 } from '@/hooks/useOrganizers';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { escapeLike } from '@/lib/postgrestSearch';
 
@@ -178,8 +178,7 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabase as any)
+    const { data } = await supabaseUntyped
       .from('organizer_members')
       .select('*, profile:user_id(username, avatar_url, role), added_by_profile:added_by(username)')
       .eq('organizer_id', organizer.id);
@@ -187,14 +186,14 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
     setLoading(false);
   }, [organizer.id]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { loadMembers(); }, [loadMembers]);
 
   const searchForUser = async () => {
     if (!searchUser.trim()) return;
     setSearching(true);
     setFoundUser(null);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabase as any)
+    const { data } = await supabaseUntyped
       .from('profiles')
       .select('id, username, avatar_url')
       .ilike('username', escapeLike(searchUser.trim()))

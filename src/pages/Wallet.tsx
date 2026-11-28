@@ -12,7 +12,7 @@ import { FLAG_KEYS, getFlag } from '@/lib/featureFlags';
 import { PaystackTopUpCard } from '@/components/wallet/PaystackTopUpCard';
 import { FinanceSuiteTabs } from '@/components/wallet/FinanceSuiteTabs';
 import { formatNairaFromKobo } from '@/lib/payments/paystack';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 
 interface NgnLedgerRow {
   id: string;
@@ -34,8 +34,7 @@ export function Wallet(): React.ReactElement {
   const userId = user?.id;
   const loadNgnWallet = useCallback(async () => {
     if (!userId) return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sb = supabase as any;
+    const sb = supabaseUntyped;
     const [balRes, txRes] = await Promise.all([
       sb.rpc('get_ngn_balance', { p_user_id: userId }),
       sb.from('ngn_wallet_ledger')
@@ -49,6 +48,7 @@ export function Wallet(): React.ReactElement {
   }, [userId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
     loadNgnWallet();
   }, [loadNgnWallet]);
 

@@ -4,7 +4,7 @@ import {
   Loader2, Copy, CheckCircle2, CreditCard, RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -125,8 +125,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const isTestMode = getPaystackKeyMode(getPaystackPublicKey()) !== 'live';
 
   const loadFinanceData = useCallback(async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sb = supabase as any;
+    const sb = supabaseUntyped;
     const [cfgRes, bankRes, dvaRes, kycRes, wdRes, subRes] = await Promise.all([
       sb.from('finance_settings').select('*').eq('id', 1).maybeSingle(),
       sb.from('user_bank_accounts').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
@@ -274,8 +273,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     }
     setBusy('convert');
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       if (convDir === 'ngn_to_pp') {
         const kobo = nairaToKobo(amt);
         const target = convBucket === 'entry_tokens' ? 'entry_tokens' : 'credits';
@@ -302,8 +300,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     e.preventDefault();
     setBusy('transfer');
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       if (p2pAsset === 'ngn') {
         const { data, error } = await sb.rpc('internal_transfer_ngn', {
           p_recipient_username: p2pRecipient.replace(/^@/, '').trim(),
@@ -366,8 +363,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     }
     setBusy('withdraw');
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc('request_withdrawal', {
+      const { data, error } = await supabaseUntyped.rpc('request_withdrawal', {
         p_bank_account_id: selectedBankId,
         p_amount_kobo: kobo,
       });

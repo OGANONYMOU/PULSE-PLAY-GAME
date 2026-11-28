@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Gamepad2, ShieldCheck, Clock, AlertTriangle, Plus, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -60,14 +60,12 @@ export function GamingIdCard({ userId, isOwnProfile }: GamingIdCardProps): React
     setLoading(true);
     try {
       const [{ data: accRows }, { data: divRows }] = await Promise.all([
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any)
+        supabaseUntyped
           .from('user_game_accounts')
           .select('id, game_slug, in_game_uid, in_game_name, region, verification_status')
           .eq('user_id', userId)
           .order('created_at', { ascending: true }),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any)
+        supabaseUntyped
           .from('skill_divisions')
           .select('game_slug, division, rating')
           .eq('user_id', userId),
@@ -98,8 +96,7 @@ export function GamingIdCard({ userId, isOwnProfile }: GamingIdCardProps): React
 
     setSaving(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).from('user_game_accounts').insert({
+      const { error } = await supabaseUntyped.from('user_game_accounts').insert({
         user_id: userId,
         game_slug: gameSlug,
         in_game_uid: uid.trim(),
@@ -120,8 +117,7 @@ export function GamingIdCard({ userId, isOwnProfile }: GamingIdCardProps): React
   };
 
   const handleUnlink = async (id: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).from('user_game_accounts').delete().eq('id', id);
+    const { error } = await supabaseUntyped.from('user_game_accounts').delete().eq('id', id);
     if (error) toast.error(error.message);
     else {
       toast.success('Game account unlinked.');

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { format, isPast, differenceInSeconds } from 'date-fns';
@@ -331,7 +331,7 @@ export function Tournaments(): React.ReactElement {
     setLoading(true); setFetchError('');
     // Auto-expire tournaments whose end_date has passed (only when authenticated; anon lacks EXECUTE)
     if (isAuthenticated) {
-      await (supabase as any).rpc('auto_expire_tournaments');
+      await supabaseUntyped.rpc('auto_expire_tournaments');
     }
     const [{ data, error }, gRes] = await Promise.all([
       supabase.from('tournaments').select('*, games(name, icon, image_url)').order('date', { ascending: false }),
@@ -352,7 +352,9 @@ export function Tournaments(): React.ReactElement {
     if (data) setMyRegs(new Set(data.map((r: { tournament_id: string }) => r.tournament_id)));
   }, [user]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { load(); }, [load]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { loadMyRegs(); }, [loadMyRegs]);
   useEffect(() => {
     const ch = supabase.channel('t_counts')
@@ -388,8 +390,7 @@ export function Tournaments(): React.ReactElement {
     }
     setRegistering(true);
     // Joining is a single server-side transaction (capacity, window, fee, rejoin).
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).rpc('join_tournament', { p_tournament_id: t.id, p_in_game_username: null });
+    const { error } = await supabaseUntyped.rpc('join_tournament', { p_tournament_id: t.id, p_in_game_username: null });
     if (error) {
       toast.error(error.message === 'Already registered' ? 'Already registered!' : 'Registration failed: ' + error.message);
     } else {
@@ -407,8 +408,7 @@ export function Tournaments(): React.ReactElement {
       toast.error(t.status === 'ongoing' ? 'Tournament has already started.' : 'Tournament is completed.');
       return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).rpc('withdraw_from_tournament', {
+    const { error } = await supabaseUntyped.rpc('withdraw_from_tournament', {
       p_tournament_id: t.id,
     });
     if (error) {

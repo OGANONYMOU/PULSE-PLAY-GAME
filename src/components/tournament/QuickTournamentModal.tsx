@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGames } from '@/hooks/useGames';
 import { useWallet } from '@/hooks/useWallet';
@@ -35,7 +35,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
   const resolveOrganizerId = async (): Promise<string | null> => {
     if (!profile) return null;
-    const { data: existing } = await (supabase as any)
+    const { data: existing } = await supabaseUntyped
       .from('organizers')
       .select('id')
       .eq('owner_id', profile.id)
@@ -44,7 +44,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
     if (existing) return (existing as { id: string }).id;
 
     const baseName = `${profile.username}'s Tournaments`;
-    const { data: created, error } = await (supabase as any)
+    const { data: created, error } = await supabaseUntyped
       .from('organizers')
       .insert({
         name: baseName,
@@ -72,7 +72,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
     const game = games.find(g => g.id === gameId);
     const startDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-    const { data: tournament, error } = await supabase.from('tournaments').insert({
+    const { data: tournament, error } = await supabaseUntyped.from('tournaments').insert({
       organizer_id: organizerId,
       name: `${game?.name ?? 'Quick'} Pickup Tournament`,
       game_id: gameId,
@@ -91,7 +91,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
       is_public: true,
       requires_check_in: false,
       created_by: user.id,
-    } as any).select('id').single();
+    }).select('id').single();
 
     if (error || !tournament) {
       toast.error(error?.message ?? 'Failed to create tournament');
@@ -101,15 +101,15 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
     const tournamentId = (tournament as { id: string }).id;
 
-    await supabase.from('tournament_staff').insert({
+    await supabaseUntyped.from('tournament_staff').insert({
       tournament_id: tournamentId,
       user_id: user.id,
       role: 'host',
       added_by: user.id,
-    } as any);
+    });
 
     // The host joins through the same server-side path as everyone else (pays the same fee).
-    const { error: joinErr } = await (supabase as any).rpc('join_tournament', {
+    const { error: joinErr } = await supabaseUntyped.rpc('join_tournament', {
       p_tournament_id: tournamentId,
       p_in_game_username: inGameId.trim(),
     });

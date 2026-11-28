@@ -54,7 +54,7 @@ test.describe('auth flows', () => {
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: /create account|sign up|register/i }).first().click();
     await expect.poll(() => m.calls.filter((c) => c.kind === 'auth' && c.table.endsWith('/signup')).length).toBe(1);
-    const body = m.calls.find((c) => c.table.endsWith('/signup'))!.body as any;
+    const body = m.calls.find((c) => c.table.endsWith('/signup'))!.body as { data?: { terms_accepted_at?: string } };
     expect(body.data?.terms_accepted_at).toBeTruthy();
   });
 
@@ -104,7 +104,7 @@ test.describe('email links (/auth/callback)', () => {
 });
 
 test.describe('tournament join (money path)', () => {
-  const base = { user: MEMBER, tables: { my_profile: [profileRow(MEMBER)], tournaments: [tournament()], tournament_participants: [] as any[] } };
+  const base = { user: MEMBER, tables: { my_profile: [profileRow(MEMBER)], tournaments: [tournament()], tournament_participants: [] as Record<string, unknown>[] } };
 
   test('joining a paid tournament goes through the join_tournament RPC and never writes money tables', async ({ page }) => {
     const m = await mockSupabase(page, { ...base, rpc: { join_tournament: () => null } });

@@ -67,27 +67,6 @@ const AdminPermissions   = lazy(() => import('@/pages/admin/AdminPermissions').t
 const AdminModeration    = lazy(() => import('@/pages/admin/AdminModeration').then(m => ({ default: m.AdminModeration })));
 const AdminIncidents     = lazy(() => import('@/pages/admin/AdminIncidents').then(m => ({ default: m.AdminIncidents })));
 
-// ── Route prefetching ──────────────────────────────────────────────────────────
-const PREFETCH_MAP: Record<string, () => Promise<unknown>> = {
-  '/':            () => import('@/pages/Home'),
-  '/games':       () => import('@/pages/Games'),
-  '/tournaments': () => import('@/pages/Tournaments'),
-  '/community':   () => import('@/pages/Community'),
-  '/clips':       () => import('@/pages/Clips'),
-  '/clubs':       () => import('@/pages/Clubs'),
-  '/about':       () => import('@/pages/About'),
-  '/signin':      () => import('@/pages/SignIn'),
-  '/register':    () => import('@/pages/Register'),
-  '/profile':     () => import('@/pages/Profile'),
-  '/wallet':      () => import('@/pages/Wallet'),
-};
-
-export function prefetchRoute(path: string): void {
-  const fn = PREFETCH_MAP[path];
-  if (fn) fn();
-}
-
-
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 function PageSkeleton(): React.ReactElement {
   return (

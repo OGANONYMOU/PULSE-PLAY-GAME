@@ -5,7 +5,7 @@ import {
   Loader2, Layers, Globe,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 
@@ -59,8 +59,7 @@ export function OrganizerSpace(): React.ReactElement {
     async function loadSpace() {
       setLoading(true);
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: org } = await (supabase as any)
+        const { data: org } = await supabaseUntyped
           .from('organizers')
           .select('id, slug, name, description, tagline, accent_color, avatar_url, banner_url, verified_status, follower_count, tournament_count, website_url')
           .eq('slug', slug)
@@ -75,16 +74,14 @@ export function OrganizerSpace(): React.ReactElement {
         setSpace(typedOrg);
 
         const [{ data: tRows }, { data: cRows }] = await Promise.all([
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (supabase as any)
+          supabaseUntyped
             .from('tournaments')
             .select('id, name, status, date, prize_pool, current_players, max_players')
             .eq('organizer_id', typedOrg.id)
             .neq('status', 'cancelled')
             .order('date', { ascending: false })
             .limit(12),
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (supabase as any)
+          supabaseUntyped
             .from('circuits')
             .select('id, slug, name, season_label, description')
             .eq('organizer_id', typedOrg.id)

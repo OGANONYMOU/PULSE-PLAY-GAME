@@ -4,7 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Users, Calendar, Clock, Zap, Play, CheckCircle, Loader2, ArrowLeft, Sword, Crown, Flag, Bell, Info, UserCheck, UserPlus, Lock, UserX, Settings, Target, Crosshair } from 'lucide-react';
 import { FootballBracket } from '@/components/tournament/FootballBracket';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { formatDistanceToNow, format } from 'date-fns';
@@ -18,6 +18,7 @@ import { MatchActionDrawer } from './tournament-detail/MatchActionDrawer';
 import { BRStandingsTable, FixtureView, LiveFeed, ParticipantsList, StandingsTable } from './tournament-detail/TournamentTabs';
 import { WithdrawConfirmModal } from './tournament-detail/WithdrawConfirmModal';
 import { type BRStanding, type Fixture, type Match, type Participant, type Round, type Standing, type TournPost, type TournamentFull } from './tournament-detail/types';
+type OrganizerPanelProps = React.ComponentProps<typeof TournamentOrganizerPanel>;
 
 export function TournamentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -96,7 +97,7 @@ export function TournamentDetail() {
     setTournament(tRes.data as TournamentFull);
 
     // Load BR scoring config
-    const { data: brConfigData } = await (supabase as any)
+    const { data: brConfigData } = await supabaseUntyped
       .from('br_scoring_configs')
       .select('*')
       .eq('tournament_id', id)
@@ -243,7 +244,7 @@ export function TournamentDetail() {
     try {
       // One atomic server-side call: validates window + capacity, charges the fee,
       // registers (or re-registers after a withdrawal). Nothing is trusted from the client.
-      const { error } = await (supabase as any).rpc('join_tournament', {
+      const { error } = await supabaseUntyped.rpc('join_tournament', {
         p_tournament_id: tournament.id,
         p_in_game_username: inGameUsername.trim() || null,
       });
@@ -262,7 +263,7 @@ export function TournamentDetail() {
   const handleCheckIn = async () => {
     if (!user || !tournament) return;
     setCheckingIn(true);
-    const { error } = await (supabase as any).rpc('tournament_check_in', { p_tournament_id: tournament.id });
+    const { error } = await supabaseUntyped.rpc('tournament_check_in', { p_tournament_id: tournament.id });
     if (error) toast.error(error.message);
     else { toast.success('Checked in! ✅'); load(); }
     setCheckingIn(false);
@@ -272,7 +273,7 @@ export function TournamentDetail() {
     if (!user || !tournament) return;
     setWithdrawing(true);
     try {
-      const { data, error } = await (supabase as any).rpc('withdraw_from_tournament', {
+      const { data, error } = await supabaseUntyped.rpc('withdraw_from_tournament', {
         p_tournament_id: tournament.id,
       });
       if (error) {
@@ -725,10 +726,10 @@ export function TournamentDetail() {
 
         {tab === 'organizer' && isOrganizer && tournament && (
           <TournamentOrganizerPanel
-            tournament={tournament as any}
+            tournament={tournament as unknown as OrganizerPanelProps['tournament']}
             myRole={(myStaffRole ?? (isOrganizer ? 'host' : null)) as import('@/components/tournament/Fixtureresultmodal').StaffRole | null}
             isAdmin={isAdmin}
-            fixtures={fixtures as any[]}
+            fixtures={fixtures as unknown as OrganizerPanelProps['fixtures']}
             onFixturesUpdated={load}
             onTournamentStatusChange={load}
             onTournamentDeleted={() => navigate('/tournaments')}

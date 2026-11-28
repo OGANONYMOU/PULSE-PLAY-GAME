@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/contexts/AuthContext';
-import { prefetchRoute } from '@/App';
+import { prefetchRoute } from '@/lib/prefetchRoute';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useWallet } from '@/hooks/useWallet';
 import { formatDistanceToNow } from 'date-fns';
@@ -106,16 +106,19 @@ const navLinks = [
 ];
 
 export function Navbar(): React.ReactElement {
-  const [mobileOpen, setMobileOpen]     = useState(false);
   const [scrolled, setScrolled]         = useState(false);
   const [notifOpen, setNotifOpen]       = useState(false);
   const { profile, isAuthenticated, isAdmin, signOut } = useAuth();
   const location  = useLocation();
+  // Remember the path the menu was opened on: navigating elsewhere closes it, no effect needed.
+  const [openedAt, setOpenedAt]         = useState<string | null>(null);
+  const mobileOpen = openedAt === location.pathname;
+  const setMobileOpen = (next: boolean | ((v: boolean) => boolean)) =>
+    setOpenedAt((cur) => ((typeof next === 'function' ? next(cur === location.pathname) : next) ? location.pathname : null));
   const navigate  = useNavigate();
   const { notifications, unreadCount, markRead } = useNotifications();
   const { balance: ppBalance } = useWallet(profile?.id);
 
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 12);

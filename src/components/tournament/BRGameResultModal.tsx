@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Upload, Crosshair, Target, Loader2, CheckCircle, ChevronDown } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { uploadProof, safeExt } from '@/lib/proofs';
 import { ModalShell } from '@/components/ui/modal-shell';
@@ -62,7 +62,7 @@ export function BRGameResultModal({
   const [usedGames, setUsedGames] = useState<number[]>([]);
   useEffect(() => {
     if (!open) return;
-    (supabase as any)
+    supabaseUntyped
       .from('br_game_results')
       .select('game_number')
       .eq('tournament_id', tournamentId)
@@ -97,7 +97,7 @@ export function BRGameResultModal({
         proofUrl = await uploadProof(path, proofFile);   // private bucket only
       }
 
-      const { data, error } = await (supabase as any).rpc('submit_br_game_result', {
+      const { data, error } = await supabaseUntyped.rpc('submit_br_game_result', {
         p_tournament_id: tournamentId,
         p_session_number: session,
         p_game_number: gameNum,

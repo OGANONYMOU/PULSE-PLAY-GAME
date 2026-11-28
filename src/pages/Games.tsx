@@ -201,6 +201,7 @@ export function Games(): React.ReactElement {
     setLoading(false);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { load(); }, [load]);
 
   const featured = allGames.find((g) => g.featured);

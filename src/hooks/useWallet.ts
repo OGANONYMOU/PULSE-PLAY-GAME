@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { computeWalletBuckets, type WalletBuckets, type LedgerEntryLike } from '@/lib/wallet/buckets';
 
 export type WalletTxn = {
@@ -32,12 +32,10 @@ export function useWallet(userId: string | undefined) {
 
     setLoading(true);
     const [{ data: ledger }, { data: txns }] = await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('pulsepoints_ledger')
+      supabaseUntyped.from('pulsepoints_ledger')
         .select('delta, bucket')
         .eq('user_id', userId),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('tournament_wallet_transactions')
+      supabaseUntyped.from('tournament_wallet_transactions')
         .select('id, type, amount, currency, status, notes, created_at, tournament_id')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })

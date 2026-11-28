@@ -3,7 +3,7 @@
 // Evidence collection, counter-claims, referee assignment, decision enforcement
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { writeAudit } from '@/lib/audit';
 import { checkServerPermission } from '@/lib/security';
 import { createIncident } from '../incident/incidentSystem';
@@ -613,11 +613,11 @@ async function enforcePenalty(
   switch (penalty.type) {
     case 'warning':
       // Add warning to user record
-      await supabase.rpc('add_user_warning', {
+      await supabaseUntyped.rpc('add_user_warning', {
         user_id,
         reason: penalty.description,
         source: 'dispute',
-      } as any);
+      });
       break;
       
     case 'disqualification':
@@ -731,11 +731,11 @@ function calculateSLADueDate(priority: DisputePriority): string {
 async function notifyDisputeCreated(dispute_id: string, respondent_id: string): Promise<void> {
   // Implementation depends on your notification system
   // Could be push notification, email, or in-app notification
-  await supabase.rpc('create_notification', {
+  await supabaseUntyped.rpc('create_notification', {
     user_id: respondent_id,
     type: 'dispute_filed',
     title: 'Dispute Filed Against You',
     message: 'A dispute has been filed against you in a tournament. Please respond within the deadline.',
     link: `/disputes/${dispute_id}`,
-  } as any);
+  });
 }

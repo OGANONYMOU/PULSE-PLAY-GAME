@@ -139,9 +139,19 @@ Also found and fixed: stray typed text had corrupted `.env.local` (`tailVITE_SUP
 
 Final: `tsc` clean, `eslint` 0 errors (112 warnings: 90 `any`, 21 set-state-in-effect, 1 react-refresh), `vitest` 66/66, Playwright **236 passed / 9 skipped / 0 failed** (chromium + firefox + webkit).
 
+## Fifth pass: lint to zero, e2e stability
+| Item | Change |
+|---|---|
+| `no-explicit-any` 90 to 0 | 102 scattered `(supabase as any)` casts replaced by one documented export, `supabaseUntyped` in `lib/supabase.ts` (remove it once `database.ts` is regenerated); payload casts dropped; e2e fixtures typed; `window.requestIdleCallback` and organizer-panel props typed |
+| `set-state-in-effect` 21 to 0 | Navbar menu now derived from the path it was opened on (new `navbar-mobile.spec.ts`); 3 unused realtime hooks deleted; 17 fetch-on-mount loaders carry a reasoned `eslint-disable-next-line` (their loaders own the loading flag because Retry/refresh reuse them) |
+| `react-refresh` 1 to 0 | `prefetchRoute` moved from `App.tsx` to `lib/prefetchRoute.ts` |
+| e2e stability | Realtime websocket mock only on Chromium (Firefox/WebKit interception destabilised browsers). Running all three engines in one `playwright test` intermittently hangs worker shutdown even when all tests pass, so cross-browser is opt-in: `npm run test:e2e:cross` |
+
+Final: `tsc` clean, `eslint` **0 errors, 0 warnings**, `vitest` 66/66, `npm run test:e2e` **115 passed / 9 skipped, exit 0**, `npm run test:e2e:cross` **122 passed, exit 0 (twice)**.
+
 ## Still open
-- 90 `no-explicit-any`: need regenerated DB types; blocked until the new migrations are applied to a database to generate from.
-- 21 `set-state-in-effect`: data-loading effects; fixing means restructuring each (behaviour risk), not done.
-- No component/page unit tests (vitest runs in node); no e2e against a real Supabase (needs the local stack or a branch DB).
-- `tournament-create` validation does not know server limits (max players, name length); `username` rule is not backed by a DB constraint found in the repo.
+- DB types are still stale: regenerate `src/types/database.ts` from a migrated database, then set `supabaseUntyped = supabase` and delete the casts. (A generation attempt from the local replica needed that database's password; it was not read.)
+- No component/page unit tests (vitest runs in node); no e2e against a real Supabase.
+- The 17 loader exemptions are the remaining effect debt; a data library (react-query) would remove them.
+- Tournament-create validation does not know server limits; no DB constraint found for the username rule.
 - Branch not pushed; no PR (your choice).

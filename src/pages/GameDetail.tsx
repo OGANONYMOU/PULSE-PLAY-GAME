@@ -4,7 +4,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { Gamepad2, Trophy, Users, ArrowLeft, Share2, ChevronRight, Star, MessageSquare, Play, Crown, Swords, Bell, BellOff, Plus, BarChart3, Loader2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -51,7 +51,7 @@ export function GameDetail(): React.ReactElement {
     setError(null);
 
     const [gRes, tRes, clipRes, clubRes, postRes] = await Promise.all([
-      (supabase as any).from('games').select('*').eq('id', gameId).single(),
+      supabaseUntyped.from('games').select('*').eq('id', gameId).single(),
 
       supabase.from('tournaments')
         .select('id, name, status, date, prize_pool, max_players, current_players, entry_fee, tournament_family, tournament_type')
@@ -59,19 +59,19 @@ export function GameDetail(): React.ReactElement {
         .order('date', { ascending: true })
         .limit(24),
 
-      (supabase as any).from('clips')
+      supabaseUntyped.from('clips')
         .select('id, title, object_key, thumbnail_key, likes_count, views_count, created_at, profiles(username, avatar_url)')
         .eq('game_id', gameId)
         .order('likes_count', { ascending: false })
         .limit(12),
 
-      (supabase as any).from('clubs')
+      supabaseUntyped.from('clubs')
         .select('id, name, tag, description, logo_url, member_count, wins, points, is_public, game_id, games(name, icon)')
         .eq('game_id', gameId)
         .order('member_count', { ascending: false })
         .limit(12),
 
-      (supabase as any).from('posts')
+      supabaseUntyped.from('posts')
         .select('id, title, content, tag, likes, comments, created_at, author:profiles(username, avatar_url)')
         .order('created_at', { ascending: false })
         .limit(15),
@@ -105,7 +105,7 @@ export function GameDetail(): React.ReactElement {
 
     // Follow status
     if (user) {
-      const { data: fData } = await (supabase as any)
+      const { data: fData } = await supabaseUntyped
         .from('game_follows')
         .select('id')
         .eq('game_id', gameId)
@@ -124,7 +124,7 @@ export function GameDetail(): React.ReactElement {
 
       if (tIds && tIds.length > 0) {
         const ids = tIds.map((t: { id: string }) => t.id);
-        const { data: participants } = await (supabase as any)
+        const { data: participants } = await supabaseUntyped
           .from('tournament_participants')
           .select('user_id, final_placement, profiles(username, avatar_url)')
           .in('tournament_id', ids)
@@ -175,7 +175,7 @@ export function GameDetail(): React.ReactElement {
     }
 
     // Game news
-    const { data: newsData } = await (supabase as any)
+    const { data: newsData } = await supabaseUntyped
       .from('game_news')
       .select('*, profiles(username, avatar_url)')
       .eq('game_id', gameId)
@@ -201,11 +201,11 @@ export function GameDetail(): React.ReactElement {
     setFollowLoading(true);
     try {
       if (isFollowing) {
-        await (supabase as any).from('game_follows').delete().eq('game_id', gameId!).eq('user_id', user.id);
+        await supabaseUntyped.from('game_follows').delete().eq('game_id', gameId!).eq('user_id', user.id);
         setIsFollowing(false);
         setGame(prev => prev ? { ...prev, follower_count: Math.max(0, (prev.follower_count || 0) - 1) } : prev);
       } else {
-        await (supabase as any).from('game_follows').insert({ game_id: gameId!, user_id: user.id });
+        await supabaseUntyped.from('game_follows').insert({ game_id: gameId!, user_id: user.id });
         setIsFollowing(true);
         setGame(prev => prev ? { ...prev, follower_count: (prev.follower_count || 0) + 1 } : prev);
         toast.success(`Following ${game?.name}! 🎮`);

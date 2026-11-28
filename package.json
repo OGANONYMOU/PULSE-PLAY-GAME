@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:e2e:cross": "CROSS_BROWSER=1 playwright test --project=firefox --project=webkit",
     "test:db": "node supabase/tests/security.test.mjs",
     "typecheck": "tsc -b",
     "test": "vitest run"

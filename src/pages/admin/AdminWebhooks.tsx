@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Webhook, Plus, Trash2, Loader2, ShieldCheck, Copy } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,13 +39,11 @@ export function AdminWebhooks(): React.ReactElement {
     setLoading(true);
     try {
       const [{ data: hookRows }, { data: orgRows }] = await Promise.all([
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any)
+        supabaseUntyped
           .from('organizer_webhooks')
           .select('id, organizer_id, target_url, channel_type, events, signing_secret, is_active, created_at')
           .order('created_at', { ascending: false }),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any)
+        supabaseUntyped
           .from('organizers')
           .select('id, name')
           .limit(30),
@@ -82,8 +80,7 @@ export function AdminWebhooks(): React.ReactElement {
 
     setSaving(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).from('organizer_webhooks').insert({
+      const { error } = await supabaseUntyped.from('organizer_webhooks').insert({
         organizer_id: orgId,
         target_url: targetUrl.trim(),
         channel_type: channelType,
@@ -101,8 +98,7 @@ export function AdminWebhooks(): React.ReactElement {
   };
 
   const handleDelete = async (id: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).from('organizer_webhooks').delete().eq('id', id);
+    const { error } = await supabaseUntyped.from('organizer_webhooks').delete().eq('id', id);
     if (error) toast.error(error.message);
     else {
       toast.success('Webhook removed.');

@@ -12,7 +12,7 @@ export interface Call { method: string; table: string; kind: 'rest' | 'rpc' | 'a
 export interface MockOptions {
   user?: { id: string; email: string } | null;
   tables?: Record<string, Row[]>;
-  rpc?: Record<string, (args: any) => unknown | { __status: number; body: unknown }>;
+  rpc?: Record<string, (args: Record<string, unknown>) => unknown | { __status: number; body: unknown }>;
 }
 
 export const ORIGIN = 'e2e-placeholder.supabase.co';
@@ -44,7 +44,8 @@ export async function mockSupabase(page: Page, opts: MockOptions = {}) {
   // Vercel analytics scripts only exist on Vercel; stub them so a plain `vite preview` doesn't log 404s.
   await page.route('**/_vercel/**', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   // Realtime is a websocket the REST mock can't see; accept and stay silent so tests never touch a real backend.
-  await page.routeWebSocket(/\.supabase\.co\/realtime\//, () => {});
+  // Only Chromium: websocket interception in Firefox/WebKit left browsers closing mid-test or hanging at shutdown; there the socket just fails to the placeholder host (routes.spec ignores that line).
+  if (page.context().browser()?.browserType().name() === 'chromium') await page.routeWebSocket(/\.supabase\.co\/realtime\//, () => {});
   await page.route(/https:\/\/[^/]+\.supabase\.co\//, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -59,7 +60,7 @@ export async function mockSupabase(page: Page, opts: MockOptions = {}) {
       if (url.pathname.endsWith('/user')) return opts.user ? json(route, { id: opts.user.id, email: opts.user.email, aud: 'authenticated' }) : json(route, { msg: 'no session' }, 401);
       if (url.pathname.endsWith('/token')) return json(route, opts.user ? fakeSession(opts.user) : { error: 'invalid_grant', error_description: 'Invalid login credentials' }, opts.user ? 200 : 400);
       if (url.pathname.endsWith('/recover')) return json(route, {});
-      if (url.pathname.endsWith('/signup')) return json(route, { id: 'new-user', email: (body as any)?.email, identities: [{}] });
+      if (url.pathname.endsWith('/signup')) return json(route, { id: 'new-user', email: (body as { email?: string } | null)?.email, identities: [{}] });
       return json(route, {});
     }
 
@@ -68,7 +69,7 @@ export async function mockSupabase(page: Page, opts: MockOptions = {}) {
       calls.push({ method, table: name, kind: 'rpc', url: req.url(), body });
       const h = opts.rpc?.[name];
       if (!h) return json(route, null);
-      const out = h(body) as any;
+      const out = h(body as Record<string, unknown>) as { __status?: number; body?: unknown } | null;
       if (out && typeof out === 'object' && '__status' in out) return json(route, out.body, out.__status);
       return json(route, out);
     }

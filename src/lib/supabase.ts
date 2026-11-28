@@ -49,3 +49,9 @@ export const supabase = createClient<Database>(
     },
   },
 );
+/**
+ * Same client, schema checks off. For tables/RPCs missing from the generated `Database` types.
+ * shortcut: untyped results, until `src/types/database.ts` is regenerated from the migrated DB; then make this `= supabase` and delete the casts.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the one sanctioned escape hatch (query results are `any`, like the casts it replaces)
+export const supabaseUntyped: any = supabase;

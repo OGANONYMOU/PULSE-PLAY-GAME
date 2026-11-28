@@ -5,7 +5,7 @@ import { Trophy, Shield, ChevronRight, ArrowLeft, Building2, Loader2, Lock, Glob
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHostableOrganizers, useOrganizerManagement } from '@/hooks/useOrganizers';
 import { toast } from 'sonner';
@@ -82,7 +82,7 @@ export function TournamentCreateNew() {
     if (form.prize_amount > maxPrize) { toast.error('Prize pool exceeds the entry fees this tournament can collect.'); return; }
     setSaving(true);
 
-    const { data, error } = await supabase.from('tournaments').insert({
+    const { data, error } = await supabaseUntyped.from('tournaments').insert({
       organizer_id: form.organizer_id,
       name: form.name.trim(),
       game_id: form.game_id,
@@ -108,7 +108,7 @@ export function TournamentCreateNew() {
       created_by: user.id,
       season_name: form.season_name || null,
       season_year: form.season_year || null,
-    } as any).select('id').single();
+    }).select('id').single();
 
     if (error) {
       toast.error(error.message);
@@ -119,12 +119,12 @@ export function TournamentCreateNew() {
     const tId = (data as { id: string }).id;
 
     // Add creator as tournament host
-    await supabase.from('tournament_staff').insert({
+    await supabaseUntyped.from('tournament_staff').insert({
       tournament_id: tId,
       user_id: user.id,
       role: 'host',
       added_by: user.id,
-    } as any);
+    });
 
     // Audit log
     await writeAudit(
@@ -147,7 +147,7 @@ export function TournamentCreateNew() {
     // Save BR scoring config if applicable
     if (form.tournament_family === 'battle_royale' && form.br_preset) {
       const preset = BR_PRESETS[form.br_preset];
-      await (supabase as any).rpc('upsert_br_scoring_config', {
+      await supabaseUntyped.rpc('upsert_br_scoring_config', {
         p_tournament_id: tId,
         p_kill_points: form.br_kill_points ?? preset.kill_points,
         p_placement_points: preset.placement_points,

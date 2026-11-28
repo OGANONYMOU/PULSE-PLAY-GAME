@@ -4,7 +4,7 @@ import {
   CheckCircle2, XCircle, Loader2, RefreshCw, RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,8 +54,7 @@ export function AdminFinance(): React.ReactElement {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       const [wRes, pRes, dRes, oRes, sRes, cfgRes] = await Promise.all([
         sb.from('withdrawal_requests').select('*, user_bank_accounts(bank_name, account_number, account_name)').order('created_at', { ascending: false }).limit(50),
         sb.from('tournament_payout_queue').select('*').order('created_at', { ascending: false }).limit(50),
@@ -109,8 +108,7 @@ export function AdminFinance(): React.ReactElement {
   const rejectWithdrawal = async (id: string) => {
     setBusyId(id);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).rpc('admin_reject_withdrawal', {
+      const { error } = await supabaseUntyped.rpc('admin_reject_withdrawal', {
         p_request_id: id,
         p_notes: 'Rejected via Admin Finance Console',
       });
@@ -126,8 +124,7 @@ export function AdminFinance(): React.ReactElement {
     e.preventDefault();
     setBusyId('queue_winner');
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = supabaseUntyped;
       const { data: userRow } = await sb
         .from('profiles')
         .select('id, username')
@@ -155,8 +152,7 @@ export function AdminFinance(): React.ReactElement {
   const approveWinnerToWallet = async (id: string) => {
     setBusyId(id);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).rpc('admin_decide_winner_payout', {
+      const { error } = await supabaseUntyped.rpc('admin_decide_winner_payout', {
         p_payout_id: id,
         p_decision: 'approve_wallet',
         p_notes: 'Approved to winner NGN wallet',
@@ -183,8 +179,7 @@ export function AdminFinance(): React.ReactElement {
   const rejectWinnerPayout = async (id: string) => {
     setBusyId(id);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).rpc('admin_decide_winner_payout', {
+      const { error } = await supabaseUntyped.rpc('admin_decide_winner_payout', {
         p_payout_id: id,
         p_decision: 'reject',
         p_notes: 'Rejected by admin',
@@ -233,8 +228,7 @@ export function AdminFinance(): React.ReactElement {
     if (!isSuperAdmin) { toast.error('Only SUPER_ADMIN can edit Finance Settings'); return; }
     setBusyId('settings');
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any)
+      const { error } = await supabaseUntyped
         .from('finance_settings')
         .update({
           ngn_per_pp: Number(ngnPerPp),

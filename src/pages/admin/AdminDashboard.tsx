@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAdmin } from '@/contexts/AdminContext';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -209,6 +209,7 @@ function SystemHealthMonitor() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
     check();
     const t = setInterval(check, 60_000);
     return () => clearInterval(t);
@@ -283,7 +284,7 @@ function UserGrowthChart() {
   useEffect(() => {
     let alive = true;
     const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 6);
-    (supabase as any).from('admin_profiles').select('created_at').gte('created_at', since.toISOString()).limit(5000)
+    supabaseUntyped.from('admin_profiles').select('created_at').gte('created_at', since.toISOString()).limit(5000)
       .then(({ data: rows }: { data: { created_at: string }[] | null }) => {
         if (!alive) return;
         const buckets = Array.from({ length: 7 }, (_, i) => {

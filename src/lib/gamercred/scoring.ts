@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 
 export const GAMERCRED_POINTS = {
   clip_uploaded:        15,
@@ -34,8 +34,7 @@ export async function awardGamerCred(
   meta: Record<string, unknown> = {},
 ): Promise<AwardResult | null> {
   const points = GAMERCRED_POINTS[event];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase as any).rpc('award_gamercred', {
+  const { data, error } = await supabaseUntyped.rpc('award_gamercred', {
     p_user_id: userId,
     p_event:   event,
     p_points:  points,

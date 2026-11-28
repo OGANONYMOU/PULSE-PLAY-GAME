@@ -6,7 +6,7 @@ import {
   Loader2, UserX, UserCheck, Layers,
   Flag, Crown, Eye,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { useAuth } from '@/contexts/AuthContext';
@@ -101,7 +101,7 @@ export function AdminTournamentControl() {
     // tournament_type — previously this always called generate_bracket
     // directly, so picking anything other than Single Elimination in the
     // creation wizard silently produced a single-elimination bracket anyway.
-    const { error } = await (supabase as any).rpc('generate_fixtures_auto', { p_tournament_id: id });
+    const { error } = await supabaseUntyped.rpc('generate_fixtures_auto', { p_tournament_id: id });
     if (error) toast.error(error.message);
     else { toast.success('Bracket generated! 🏆'); load(); }
     setGeneratingBracket(false);
@@ -110,7 +110,7 @@ export function AdminTournamentControl() {
   const generateKnockoutStage = async () => {
     if (!id || !user) return;
     setGeneratingBracket(true);
-    const { error } = await (supabase as any).rpc('generate_knockout_from_groups', { p_tournament_id: id });
+    const { error } = await supabaseUntyped.rpc('generate_knockout_from_groups', { p_tournament_id: id });
     if (error) toast.error(error.message);
     else { toast.success('Knockout stage generated! 🏆'); load(); }
     setGeneratingBracket(false);
@@ -119,7 +119,7 @@ export function AdminTournamentControl() {
   const advanceSwissRound = async () => {
     if (!id || !user) return;
     setGeneratingBracket(true);
-    const { data, error } = await (supabase as any).rpc('advance_swiss_round', { p_tournament_id: id });
+    const { data, error } = await supabaseUntyped.rpc('advance_swiss_round', { p_tournament_id: id });
     if (error) toast.error(error.message);
     else {
       toast.success(data?.is_final_round ? 'Swiss stage complete!' : `Round ${data?.round} pairings generated.`);
@@ -131,7 +131,7 @@ export function AdminTournamentControl() {
   const forceAdvance = async (matchId: string, winnerId: string) => {
     setAdvancingMatch(matchId);
     const rpcName = tournament?.bracket_type === 'double_elimination' ? 'admin_advance_match_winner_double_elim' : 'admin_advance_match_winner';
-    const { error } = await (supabase as any).rpc(rpcName, {
+    const { error } = await supabaseUntyped.rpc(rpcName, {
       p_match_id: matchId, p_winner_id: winnerId,
     });
     if (error) toast.error(error.message);
@@ -167,7 +167,7 @@ export function AdminTournamentControl() {
     // double-elim tournament must route the loser into the losers bracket,
     // not just eliminate them like single-elimination does.
     const rpcName = tournament?.bracket_type === 'double_elimination' ? 'admin_advance_match_winner_double_elim' : 'admin_advance_match_winner';
-    await (supabase as any).rpc(rpcName, { p_match_id: matchId, p_winner_id: winnerId });
+    await supabaseUntyped.rpc(rpcName, { p_match_id: matchId, p_winner_id: winnerId });
     await writeAuditLog({ actor_id: user?.id, action: 'dispute.resolve', entity_type: 'dispute', entity_id: disputeId, data: { forced_winner: winnerId, match_id: matchId } });
     toast.success('Dispute resolved. Winner advanced.');
     load();

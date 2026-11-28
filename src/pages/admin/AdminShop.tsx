@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Gift, CheckCircle2, XCircle, Loader2, RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,8 +31,7 @@ export function AdminShop(): React.ReactElement {
   const loadQueue = useCallback(async () => {
     setLoading(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabaseUntyped
         .from('reward_redemptions')
         .select('id, cost_pp, delivery_target, status, voucher_code, admin_notes, created_at, profiles!reward_redemptions_user_id_fkey(username), reward_shop_items(title, game_tag)')
         .order('created_at', { ascending: false })
@@ -62,8 +61,7 @@ export function AdminShop(): React.ReactElement {
   const handleAction = async (id: string, action: 'fulfill' | 'reject') => {
     setBusyId(id);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).rpc('fulfill_reward_redemption', {
+      const { error } = await supabaseUntyped.rpc('fulfill_reward_redemption', {
         p_redemption_id: id,
         p_action: action,
         p_voucher_code: action === 'fulfill' ? (voucherById[id] ?? null) : null,

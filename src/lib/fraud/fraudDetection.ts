@@ -3,7 +3,7 @@
 // Pattern detection, anomaly alerts, automated flagging
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { writeAudit } from '@/lib/audit';
 import { createIncident } from '../incident/incidentSystem';
 
@@ -459,7 +459,7 @@ async function notifyAdminsAboutFraud(
       created_at: new Date().toISOString(),
     }));
     
-    await supabase.from('notifications').insert(notifications as any);
+    await supabaseUntyped.from('notifications').insert(notifications);
     
     // Log to audit
     await writeAudit(

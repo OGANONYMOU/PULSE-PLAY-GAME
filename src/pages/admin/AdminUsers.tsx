@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useAdmin } from '@/contexts/AdminContext';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { writeAudit } from '@/lib/audit';
 import { formatDistanceToNow, format, differenceInDays } from 'date-fns';
 import { toast } from 'sonner';
@@ -284,7 +284,7 @@ export function AdminUsers(): React.ReactElement {
     if (!isSuperAdmin) { toast.error('Super-admin only.'); return; }
     setActionLoading(true);
     // Profiles can no longer be deleted directly from the client; a SUPER_ADMIN-only RPC does it.
-    const { error } = await (supabase as any).rpc('admin_delete_user', { p_user_id: deleteTarget.id });
+    const { error } = await supabaseUntyped.rpc('admin_delete_user', { p_user_id: deleteTarget.id });
     if (error) { toast.error('Failed: ' + error.message); setActionLoading(false); return; }
     await writeAudit({ actor_id: self.id, actor_role: self.role || 'admin' }, { action: 'delete_user', category: 'user', target_id: deleteTarget.id, target_type: 'user', metadata: { username: deleteTarget.username } });
     toast.success(`${deleteTarget.username} deleted.`);

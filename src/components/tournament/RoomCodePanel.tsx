@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Key, Copy, Eye, EyeOff, Plus, Loader2, Clock, Lock, Unlock, ChevronDown } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { formatDistanceToNow, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -152,7 +152,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await (supabase as any)
+    const { data } = await supabaseUntyped
       .from('tournament_room_codes')
       .select('*')
       .eq('tournament_id', tournamentId)
@@ -171,7 +171,7 @@ export function RoomCodePanel({ tournamentId, canManage, gamesPerSession = 4, ma
     }
     setSaving(true);
     try {
-      const { error } = await (supabase as any).rpc('upsert_room_code', {
+      const { error } = await supabaseUntyped.rpc('upsert_room_code', {
         p_tournament_id: tournamentId,
         p_session: form.session,
         p_game: form.game,

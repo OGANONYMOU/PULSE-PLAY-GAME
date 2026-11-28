@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { getCredTier } from '@/lib/gamercred/scoring';
 
 export type XpEvent = {
@@ -82,6 +82,7 @@ export function useGamerCred(userId: string | undefined) {
 
   useEffect(() => {
     if (!userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the id/user goes away
       setScore(0); setLevel(1); setXp(0); setEvents([]); setLoading(false);
       return;
     }
@@ -89,12 +90,10 @@ export function useGamerCred(userId: string | undefined) {
     const run = async () => {
       setLoading(true);
       const [{ data: profile }, { data: evts }] = await Promise.all([
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any).from('profiles')
+        supabaseUntyped.from('profiles')
           .select('gamercred_score, xp, level')
           .eq('id', userId).single(),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase as any).from('xp_events')
+        supabaseUntyped.from('xp_events')
           .select('id, event_type, xp_gained, meta, created_at')
           .eq('user_id', userId)
           .order('created_at', { ascending: false })

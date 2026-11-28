@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Users, Trophy, CheckCircle2, Loader2, ShieldAlert, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
@@ -36,8 +36,7 @@ export function TeamInvite(): React.ReactElement {
 
     async function loadInvite() {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data } = await (supabase as any)
+        const { data } = await supabaseUntyped
           .from('team_invites')
           .select('id, tournament_id, team_name, max_uses, uses_count, expires_at, tournaments(name, date), profiles:captain_id(username)')
           .eq('token', token)
@@ -57,8 +56,7 @@ export function TeamInvite(): React.ReactElement {
     if (!token) return;
     setJoining(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc('accept_team_invite', { p_token: token });
+      const { data, error } = await supabaseUntyped.rpc('accept_team_invite', { p_token: token });
       if (error) throw error;
       const res = data as { tournament_id: string; team_name: string; already_member?: boolean };
       toast.success(

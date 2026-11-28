@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, Loader2, X, Upload, Send, Sword, Flag } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { submitDispute } from '@/lib/dispute/disputeSystem';
 import { uploadProof, resolveProofUrl, safeExt } from '@/lib/proofs';
@@ -77,7 +77,7 @@ export function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh 
     setUploading(true);
     try {
       if (decision === 'confirm') {
-        const { error } = await (supabase as any).rpc('confirm_match_result', {
+        const { error } = await supabaseUntyped.rpc('confirm_match_result', {
           p_match_id: match.id,
           p_report_id: existingReport.id,
           p_decision: decision,

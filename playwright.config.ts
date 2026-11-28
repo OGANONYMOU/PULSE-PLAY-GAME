@@ -22,9 +22,12 @@ export default defineConfig({
         ...(process.env.CI ? {} : { channel: 'chrome' }),
       },
     },
-    // Cross-browser: the specs that exercise behaviour and a11y, not the full suite.
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CROSS },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CROSS },
+    // Cross-browser is opt-in (`npm run test:e2e:cross`): running all three engines in one invocation
+    // intermittently hangs worker shutdown on this setup even when every test passes.
+    ...(process.env.CROSS_BROWSER ? [
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CROSS },
+      { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CROSS },
+    ] : []),
   ],
   webServer: {
     // Test the production bundle (what actually ships) rather than the on-demand dev compiler.
