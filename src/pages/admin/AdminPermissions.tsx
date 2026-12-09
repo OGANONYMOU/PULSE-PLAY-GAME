@@ -212,6 +212,10 @@ export function AdminPermissions(): React.ReactElement {
   };
 
   const canManagePermissions = hasPermission('system.admin_access') || role === 'SUPER_ADMIN' || role === 'ADMIN';
+  const isSuperAdmin = role === 'SUPER_ADMIN';
+  const assignableRoles = (Object.keys(ROLE_CONFIG) as AdminRole[]).filter(
+    (r) => isSuperAdmin || r !== 'SUPER_ADMIN'
+  );
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -475,6 +479,7 @@ export function AdminPermissions(): React.ReactElement {
                         <div className="flex items-center gap-4">
                           <Checkbox
                             checked={selectedUserIds.has(u.id)}
+                            disabled={(!isSuperAdmin && u.role === 'SUPER_ADMIN') || u.id === profile?.id}
                             onCheckedChange={() => toggleUserSelected(u.id)}
                             aria-label={`Select ${u.username}`}
                           />
@@ -494,6 +499,7 @@ export function AdminPermissions(): React.ReactElement {
                           <Button
                             size="sm"
                             variant="outline"
+                            disabled={(!isSuperAdmin && u.role === 'SUPER_ADMIN') || u.id === profile?.id}
                             onClick={() => handleEditUser(u)}
                             className="border-border text-muted-foreground"
                           >
@@ -621,7 +627,7 @@ export function AdminPermissions(): React.ReactElement {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">
-                  {(Object.keys(ROLE_CONFIG) as AdminRole[]).map(r => (
+                  {assignableRoles.map(r => (
                     <SelectItem key={r} value={r}>
                       <div className="flex items-center gap-2">
                         {(() => {

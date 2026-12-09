@@ -22,6 +22,7 @@ interface PaymentOrderRow {
   tokens_credited: number;
   status: string;
   created_at: string;
+  metadata?: { purpose?: string } | null;
 }
 
 interface PaystackTopUpCardProps {
@@ -40,7 +41,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (supabase as any)
       .from('payment_orders')
-      .select('id, reference, mode, amount_kobo, currency, tokens_credited, status, created_at')
+      .select('id, reference, mode, amount_kobo, currency, tokens_credited, status, created_at, metadata')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(5);
@@ -150,8 +151,11 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
               <div className="min-w-0">
                 <p className="font-mono text-white truncate">{ord.reference}</p>
                 <p className="text-[11px] text-white/70">
-                  ₦{koboToNaira(ord.amount_kobo).toLocaleString()} → +{ord.tokens_credited.toLocaleString()} Tokens ·{' '}
-                  {formatDistanceToNow(new Date(ord.created_at), { addSuffix: true })}
+                  ₦{koboToNaira(ord.amount_kobo).toLocaleString()} →{' '}
+                  {ord.metadata?.purpose === 'ngn_deposit' || (ord.tokens_credited <= 1 && ord.amount_kobo >= 10000)
+                    ? 'NGN Cash Wallet'
+                    : `+${ord.tokens_credited.toLocaleString()} Tokens`}{' '}
+                  · {formatDistanceToNow(new Date(ord.created_at), { addSuffix: true })}
                 </p>
               </div>
               <span

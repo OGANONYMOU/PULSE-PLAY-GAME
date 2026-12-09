@@ -509,7 +509,9 @@ export function AdminUsers(): React.ReactElement {
   const [isBulkLoading, setIsBulkLoading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ExtendedUser | null>(null);
 
-  const isSuper = self?.role === 'ADMIN' || self?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = self?.role === 'SUPER_ADMIN';
+  const isSuper = isSuperAdmin || self?.role === 'ADMIN';
+  const canBulkBan = hasPermission('users.ban');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -743,7 +745,7 @@ export function AdminUsers(): React.ReactElement {
 
   const confirmDelete = async () => {
     if (!deleteTarget || !self) return;
-    if (!isSuper) { toast.error('Super-admin only.'); return; }
+    if (!isSuperAdmin) { toast.error('Super-admin only.'); return; }
     setActionLoading(true);
     // Profiles can no longer be deleted directly from the client; a SUPER_ADMIN-only RPC does it.
     const { error } = await (supabase as any).rpc('admin_delete_user', { p_user_id: deleteTarget.id });
@@ -891,7 +893,7 @@ export function AdminUsers(): React.ReactElement {
           <p className="text-sm text-muted-foreground">
             Showing {filtered.length} of {users.length} users
           </p>
-          {selectedUsers.size > 0 && (
+          {canBulkBan && selectedUsers.size > 0 && (
             <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg border border-border">
               <span className="text-xs font-semibold text-white">{selectedUsers.size} selected</span>
               <Button size="sm" variant="ghost" className="h-6 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/20" onClick={() => handleBulkAction('ban')} disabled={isBulkLoading}>
@@ -903,13 +905,15 @@ export function AdminUsers(): React.ReactElement {
             </div>
           )}
         </div>
-        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={toggleAllSelection}>
-          {selectedUsers.size === filtered.length && filtered.length > 0 ? (
-            <><CheckSquare className="w-4 h-4 mr-2" /> Deselect All</>
-          ) : (
-            <><Square className="w-4 h-4 mr-2" /> Select All</>
-          )}
-        </Button>
+        {canBulkBan && (
+          <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={toggleAllSelection}>
+            {selectedUsers.size === filtered.length && filtered.length > 0 ? (
+              <><CheckSquare className="w-4 h-4 mr-2" /> Deselect All</>
+            ) : (
+              <><Square className="w-4 h-4 mr-2" /> Select All</>
+            )}
+          </Button>
+        )}
       </div>
 
       {/* Users List */}
@@ -933,6 +937,7 @@ export function AdminUsers(): React.ReactElement {
           {filtered.map((user, i) => {
             const isPrimary = user.email === PRIMARY_ADMIN_EMAIL;
             const isSelf = self?.id === user.id;
+            const isTargetProtected = isPrimary || (user.role === 'SUPER_ADMIN' && !isSuperAdmin);
             const isExpanded = expandedId === user.id;
 
             return (
@@ -948,13 +953,15 @@ export function AdminUsers(): React.ReactElement {
                 )}
               >
                 <div className="flex items-center gap-3 p-4">
-                  <div className="flex items-center justify-center cursor-pointer p-1" onClick={() => toggleSelection(user.id)}>
-                    {selectedUsers.has(user.id) ? (
-                      <CheckSquare className="w-5 h-5 text-cyan-400" />
-                    ) : (
-                      <Square className="w-5 h-5 text-muted-foreground hover:text-muted-foreground" />
-                    )}
-                  </div>
+                  {canBulkBan && !isTargetProtected && !isSelf && (
+                    <div className="flex items-center justify-center cursor-pointer p-1" onClick={() => toggleSelection(user.id)}>
+                      {selectedUsers.has(user.id) ? (
+                        <CheckSquare className="w-5 h-5 text-cyan-400" />
+                      ) : (
+                        <Square className="w-5 h-5 text-muted-foreground hover:text-muted-foreground" />
+                      )}
+                    </div>
+                  )}
                   <UserAvatar user={user} size="md" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
@@ -986,9 +993,9 @@ export function AdminUsers(): React.ReactElement {
 
                 {isExpanded && (
                   <div className="border-t border-border px-4 pb-4 pt-3">
-                    {isPrimary ? (
+                    {isTargetProtected ? (
                       <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 rounded-xl px-3 py-2">
-                        <Shield className="w-3.5 h-3.5" />Protected primary admin — cannot be modified
+                        <Shield className="w-3.5 h-3.5" />Protected {user.role === 'SUPER_ADMIN' ? 'Super Admin' : 'primary admin'} — cannot be modified
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-3">
@@ -1048,7 +1055,7 @@ export function AdminUsers(): React.ReactElement {
                           </Button>
                         )}
 
-                        {isSuper && !isSelf && (
+                        {isSuperAdmin && !isSelf && (
                           <Button
                             size="sm"
                             variant="ghost"

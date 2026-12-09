@@ -199,6 +199,15 @@ function RequireAdmin({ children }: { children: React.ReactNode }): React.ReactE
   return <>{children}</>;
 }
 
+// ── Full Admin route guard (ADMIN + SUPER_ADMIN only; excludes MODERATOR) ─────
+function RequireFullAdmin({ children }: { children: React.ReactNode }): React.ReactElement {
+  const { profile, isLoading, isProfileLoading } = useAuth();
+  if (isLoading || isProfileLoading) return <AppLoader />;
+  const isFullAdmin = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN';
+  if (!isFullAdmin) return <Navigate to="/admin" replace />;
+  return <>{children}</>;
+}
+
 // ── App shell ─────────────────────────────────────────────────────────────────
 function AppContent(): React.ReactElement {
   const { isLoading } = useAuth();
@@ -255,18 +264,18 @@ function AppContent(): React.ReactElement {
                 <Route path="games"               element={<AdminGames />} />
                 <Route path="tournaments"         element={<AdminTournaments />} />
                 <Route path="organizers"          element={<AdminOrganizers />} />
-                <Route path="permissions"         element={<AdminPermissions />} />
+                <Route path="permissions"         element={<RequireFullAdmin><AdminPermissions /></RequireFullAdmin>} />
                 <Route path="moderation"          element={<AdminModeration />} />
                 <Route path="community"           element={<AdminCommunity />} />
                 <Route path="posts"               element={<AdminPosts />} />
                 <Route path="announcements"       element={<AdminAnnouncements />} />
                 <Route path="incidents"           element={<AdminIncidents />} />
-                <Route path="settings"            element={<AdminSettings />} />
-                <Route path="audit"               element={<AdminAuditLog />} />
+                <Route path="settings"            element={<RequireFullAdmin><AdminSettings /></RequireFullAdmin>} />
+                <Route path="audit"               element={<RequireFullAdmin><AdminAuditLog /></RequireFullAdmin>} />
                 <Route path="loyalty"             element={<AdminLoyalty />} />
-                <Route path="shop"                element={<AdminShop />} />
-                <Route path="finance"             element={<AdminFinance />} />
-                <Route path="webhooks"            element={<AdminWebhooks />} />
+                <Route path="shop"                element={<RequireFullAdmin><AdminShop /></RequireFullAdmin>} />
+                <Route path="finance"             element={<RequireFullAdmin><AdminFinance /></RequireFullAdmin>} />
+                <Route path="webhooks"            element={<RequireFullAdmin><AdminWebhooks /></RequireFullAdmin>} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

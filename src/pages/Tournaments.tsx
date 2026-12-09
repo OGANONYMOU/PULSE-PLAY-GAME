@@ -329,8 +329,10 @@ export function Tournaments(): React.ReactElement {
   // ── Load data ─────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
     setLoading(true); setFetchError('');
-    // Auto-expire tournaments whose end_date has passed
-    await (supabase as any).rpc('auto_expire_tournaments');
+    // Auto-expire tournaments whose end_date has passed (only when authenticated; anon lacks EXECUTE)
+    if (isAuthenticated) {
+      await (supabase as any).rpc('auto_expire_tournaments');
+    }
     const [{ data, error }, gRes] = await Promise.all([
       supabase.from('tournaments').select('*, games(name, icon, image_url)').order('date', { ascending: false }),
       supabase.from('games').select('id, name, icon, image_url').order('featured', { ascending: false }).order('player_count', { ascending: false }).limit(12),
@@ -341,7 +343,7 @@ export function Tournaments(): React.ReactElement {
     ));
     if (gRes.data) setRailGames(gRes.data as unknown as QuickRailGame[]);
     setLoading(false);
-  }, []);
+  }, [isAuthenticated]);
 
   const loadMyRegs = useCallback(async () => {
     if (!user) return;
@@ -450,8 +452,9 @@ export function Tournaments(): React.ReactElement {
 
   const totalPrize = useMemo(() => {
     const n = visibleTournaments.reduce((s, t) => s + prizeNumber(t.prize_pool), 0);
-    const cur = visibleTournaments.find(t => t.prize_pool)?.prize_pool?.replace(/[0-9,.\s]/g, '').trim() || '₦';
-    return n > 0 ? `${cur}${n.toLocaleString()}` : '—';
+    const cur = visibleTournaments.find(t => t.prize_pool)?.prize_pool?.replace(/[0-9,.\s]/g, '').trim() || 'PP';
+    if (n <= 0) return '—';
+    return cur === 'PP' ? `${n.toLocaleString()} PP` : `${cur}${n.toLocaleString()}`;
   }, [visibleTournaments]);
 
   const filtered = useMemo(() =>

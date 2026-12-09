@@ -281,7 +281,7 @@ export function AdminAuditLog(): React.ReactElement {
   const [severityFilter, setSeverityFilter] = useState('all');
   const [actionFilter, setActionFilter] = useState('all');
   const [actorFilter, setActorFilter] = useState('all');
-  const [dateRange, setDateRange] = useState('7d');
+  const [dateRange, setDateRange] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
@@ -307,6 +307,8 @@ export function AdminAuditLog(): React.ReactElement {
         query = query.gte('created_at', subDays(new Date(), 7).toISOString());
       } else if (dateRange === '30d') {
         query = query.gte('created_at', subDays(new Date(), 30).toISOString());
+      } else if (dateRange === '90d') {
+        query = query.gte('created_at', subDays(new Date(), 90).toISOString());
       }
 
       // Apply severity filter
@@ -426,13 +428,15 @@ export function AdminAuditLog(): React.ReactElement {
       filtered = filtered.filter(l => l.actor_username === actorFilter);
     }
 
-    // Date range filter
-    const now = new Date();
-    const cutoffDate = dateRange === '24h' ? subHours(now, 24) :
-      dateRange === '7d' ? subDays(now, 7) :
-        dateRange === '30d' ? subDays(now, 30) :
-          subDays(now, 90);
-    filtered = filtered.filter(l => isAfter(parseISO(l.ts), cutoffDate));
+    // Date range filter (skip cutoff for 'all')
+    if (dateRange !== 'all') {
+      const now = new Date();
+      const cutoffDate = dateRange === '24h' ? subHours(now, 24) :
+        dateRange === '7d' ? subDays(now, 7) :
+          dateRange === '30d' ? subDays(now, 30) :
+            subDays(now, 90);
+      filtered = filtered.filter(l => isAfter(parseISO(l.ts), cutoffDate));
+    }
 
     setFilteredLogs(filtered);
     setCurrentPage(0);
@@ -573,10 +577,10 @@ export function AdminAuditLog(): React.ReactElement {
             className="pl-10 bg-card border-border"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Select value={severityFilter} onValueChange={setSeverityFilter}>
-            <SelectTrigger className="w-36 bg-card border-border">
-              <Filter className="w-4 h-4 mr-2" />
+            <SelectTrigger className="w-40 bg-card border-border">
+              <Filter className="w-4 h-4 mr-2 shrink-0" />
               <SelectValue placeholder="Severity" />
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
@@ -589,11 +593,12 @@ export function AdminAuditLog(): React.ReactElement {
           </Select>
 
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-36 bg-card border-border">
-              <Calendar className="w-4 h-4 mr-2" />
+            <SelectTrigger className="w-40 bg-card border-border">
+              <Calendar className="w-4 h-4 mr-2 shrink-0" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
+              <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="24h">Last 24 Hours</SelectItem>
               <SelectItem value="7d">Last 7 Days</SelectItem>
               <SelectItem value="30d">Last 30 Days</SelectItem>

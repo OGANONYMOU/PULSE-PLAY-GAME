@@ -68,7 +68,7 @@ type LiveTournament = {
   name: string;
   status: string;
   date: string;
-  end_date: string | null;
+  end_date?: string | null;
   prize_pool: string;
   current_players: number;
   max_players: number;
@@ -115,7 +115,7 @@ export default function Home() {
     Promise.all([
       supabase
         .from('tournaments')
-        .select('id, name, status, date, end_date, prize_pool, current_players, max_players, games(name, image_url)')
+        .select('id, name, status, date, prize_pool, current_players, max_players, games(name, image_url)')
         .in('status', ['ongoing', 'upcoming'])
         .order('status', { ascending: true })
         .order('current_players', { ascending: false })

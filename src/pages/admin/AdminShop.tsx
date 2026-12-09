@@ -3,6 +3,7 @@ import { Gift, CheckCircle2, XCircle, Loader2, RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -19,6 +20,8 @@ interface AdminRedemptionRow {
 }
 
 export function AdminShop(): React.ReactElement {
+  const { profile } = useAuth();
+  const isFullAdmin = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN';
   const [rows, setRows] = useState<AdminRedemptionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [voucherById, setVoucherById] = useState<Record<string, string>>({});
@@ -45,8 +48,16 @@ export function AdminShop(): React.ReactElement {
   }, []);
 
   useEffect(() => {
-    loadQueue();
-  }, [loadQueue]);
+    if (isFullAdmin) loadQueue();
+  }, [isFullAdmin, loadQueue]);
+
+  if (!isFullAdmin) {
+    return (
+      <div className="p-8 text-center text-sm text-white/60">
+        Access Restricted — Reward Shop fulfillment requires Admin or Super Admin access.
+      </div>
+    );
+  }
 
   const handleAction = async (id: string, action: 'fulfill' | 'reject') => {
     setBusyId(id);

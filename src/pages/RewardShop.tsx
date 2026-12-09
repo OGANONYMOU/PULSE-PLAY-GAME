@@ -72,16 +72,17 @@ export function RewardShop(): React.ReactElement {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const sb = supabase as any;
-      const [{ data: itemRows }, { data: cfg }] = await Promise.all([
-        sb.from('reward_shop_items').select('*').eq('is_active', true).order('cost_pp', { ascending: true }),
-        sb.from('finance_settings').select('ngn_per_pp').eq('id', 1).maybeSingle(),
-      ]);
+      const { data: itemRows } = await sb
+        .from('reward_shop_items')
+        .select('*')
+        .eq('is_active', true)
+        .order('cost_pp', { ascending: true });
 
       setItems((itemRows as ShopItem[]) ?? []);
-      if (cfg?.ngn_per_pp) setNgnPerPp(Number(cfg.ngn_per_pp));
 
       if (user?.id) {
-        const [{ data: redRows }, { data: ngnBal }] = await Promise.all([
+        const [{ data: cfg }, { data: redRows }, { data: ngnBal }] = await Promise.all([
+          sb.from('finance_settings').select('ngn_per_pp').eq('id', 1).maybeSingle(),
           sb.from('reward_redemptions')
             .select('id, item_id, cost_pp, delivery_target, status, voucher_code, admin_notes, created_at, reward_shop_items(title, game_tag)')
             .eq('user_id', user.id)
@@ -89,6 +90,7 @@ export function RewardShop(): React.ReactElement {
             .limit(20),
           sb.rpc('get_ngn_balance', { p_user_id: user.id }),
         ]);
+        if (cfg?.ngn_per_pp) setNgnPerPp(Number(cfg.ngn_per_pp));
         setRedemptions((redRows as RedemptionRow[]) ?? []);
         if (typeof ngnBal === 'number') setNgnBalanceKobo(ngnBal);
       }

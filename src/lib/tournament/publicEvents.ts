@@ -1,5 +1,5 @@
 type PublicTournament = { name: string; status: string };
-type ScheduledTournament = PublicTournament & { date: string; end_date: string | null };
+type ScheduledTournament = PublicTournament & { date: string; end_date?: string | null };
 
 export function isPublicTournament(event: PublicTournament): boolean {
   return event.status !== 'cancelled' && !/\b(?:qa|test)\b/i.test(event.name);

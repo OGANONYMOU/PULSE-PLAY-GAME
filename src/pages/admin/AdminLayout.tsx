@@ -60,7 +60,7 @@ const NAV_GROUPS = [
   },
 ];
 
-const ADMIN_ONLY_HREFS = new Set(['/admin/permissions', '/admin/webhooks', '/admin/settings', '/admin/shop', '/admin/finance']);
+const ADMIN_ONLY_HREFS = new Set(['/admin/permissions', '/admin/webhooks', '/admin/settings', '/admin/shop', '/admin/finance', '/admin/audit']);
 
 export function AdminLayout(): React.ReactElement {
   const { isAdmin, isLoading, signOut, profile } = useAuth();
@@ -127,7 +127,9 @@ export function AdminLayout(): React.ReactElement {
           {(!collapsed || mobile) && (
             <div>
               <div className="font-orbitron font-black text-sm text-white leading-tight">PulsePlay</div>
-              <div className="text-[11px] text-cyan-400 font-mono tracking-widest uppercase">Admin</div>
+              <div className="text-[11px] text-cyan-400 font-mono tracking-widest uppercase">
+                {isSuperAdmin ? 'Super Admin' : profile?.role === 'ADMIN' ? 'Admin' : 'Moderator'}
+              </div>
             </div>
           )}
         </Link>

@@ -297,42 +297,48 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Fetch recent audit logs as activities
       const { data: logs } = await supabase
         .from('audit_logs')
-        .select('*')
+        .select('*, profiles:actor_id(username)')
         .order('created_at', { ascending: false })
         .limit(20);
 
       if (logs) {
-        const formattedActivities: AdminActivity[] = logs.map((log: Record<string, unknown>) => ({
-          id: log.id as string,
-          type: mapAuditToActivityType(log.action_type as string),
-          severity: log.severity as AdminActivity['severity'],
-          title: formatActivityTitle(log),
-          description: typeof log.details === 'string'
-            ? log.details
-            : (log.details && typeof log.details === 'object' && Object.keys(log.details as object).length > 0
-              ? JSON.stringify(log.details)
-              : ''),
-          actor: log.actor_id ? {
-            id: log.actor_id as string,
-            username: log.actor_username as string || 'Unknown',
-            avatar_url: null,
-            risk_level: 'low',
-          } : null,
-          target: log.target_id ? {
-            id: log.target_id as string,
-            type: (log.target_type as ReportType) || 'user',
-            title: log.target_name as string || 'Unknown',
-            content: null,
-            author: {
-              id: log.target_author_id as string || '',
-              username: log.target_author_name as string || 'Unknown',
+        const formattedActivities: AdminActivity[] = logs.map((log: Record<string, unknown>) => {
+          const actionStr = (log.action as string) || (log.action_type as string) || 'system.event';
+          const actorProfile = log.profiles as { username?: string } | null | undefined;
+          const actorName = actorProfile?.username || (log.actor_username as string) || (log.actor_email as string) || 'System';
+          const meta = log.metadata ?? log.details;
+          return {
+            id: log.id as string,
+            type: mapAuditToActivityType(actionStr),
+            severity: (log.severity as AdminActivity['severity']) || 'info',
+            title: formatActivityTitle(log),
+            description: typeof meta === 'string'
+              ? meta
+              : (meta && typeof meta === 'object' && Object.keys(meta as object).length > 0
+                ? Object.entries(meta as Record<string, unknown>).slice(0, 3).map(([k, v]) => `${k}: ${String(v)}`).join(' · ')
+                : ''),
+            actor: {
+              id: (log.actor_id as string) || 'system',
+              username: actorName,
               avatar_url: null,
               risk_level: 'low',
             },
-          } as ReportTarget : null,
-          created_at: log.created_at as string,
-          is_read: false,
-        }));
+            target: log.target_id ? {
+              id: log.target_id as string,
+              type: (log.target_type as ReportType) || 'user',
+              title: (log.target_name as string) || (log.target_type as string) || 'Item',
+              content: null,
+              author: {
+                id: (log.target_author_id as string) || '',
+                username: (log.target_author_name as string) || 'Unknown',
+                avatar_url: null,
+                risk_level: 'low',
+              },
+            } as ReportTarget : null,
+            created_at: log.created_at as string,
+            is_read: false,
+          };
+        });
 
         setActivities(formattedActivities);
       }
@@ -767,17 +773,22 @@ function mapAuditToActivityType(actionType: string): AdminActivity['type'] {
 }
 
 function formatActivityTitle(log: Record<string, unknown>): string {
-  const action = log.action_type as string;
-  const target = log.target_name as string || 'Unknown';
-  
+  const action = ((log.action as string) || (log.action_type as string) || 'activity').trim();
+  const target = (log.target_name as string) || (log.target_type as string) || '';
+
   switch (action) {
-    case 'user.ban': return `Banned user ${target}`;
-    case 'user.unban': return `Unbanned user ${target}`;
+    case 'user.ban': return `Banned user ${target || 'account'}`;
+    case 'user.unban': return `Unbanned user ${target || 'account'}`;
+    case 'role_change':
+    case 'user.role_change': return `Changed role${target ? ` for ${target}` : ''}`;
     case 'tournament.create': return `Created tournament ${target}`;
     case 'tournament.approve': return `Approved tournament ${target}`;
-    case 'content.delete': return `Deleted ${log.target_type} ${target}`;
-    case 'report.resolve': return `Resolved report on ${target}`;
-    case 'permission.grant': return `Granted permissions to ${target}`;
-    default: return `${action} on ${target}`;
+    case 'content.delete': return `Deleted ${log.target_type ?? 'content'} ${target}`;
+    case 'report.resolve': return `Resolved report${target ? ` on ${target}` : ''}`;
+    case 'permission.grant': return `Granted permissions${target ? ` to ${target}` : ''}`;
+    default: {
+      const label = action.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      return target ? `${label} — ${target}` : label;
+    }
   }
 }

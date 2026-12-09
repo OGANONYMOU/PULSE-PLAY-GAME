@@ -24,7 +24,8 @@ interface OrgOption {
 }
 
 export function AdminWebhooks(): React.ReactElement {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const isFullAdmin = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN';
   const [hooks, setHooks] = useState<WebhookRow[]>([]);
   const [orgs, setOrgs] = useState<OrgOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,8 +60,16 @@ export function AdminWebhooks(): React.ReactElement {
   }, [orgId]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (isFullAdmin) load();
+  }, [isFullAdmin, load]);
+
+  if (!isFullAdmin) {
+    return (
+      <div className="p-8 text-center text-sm text-white/60">
+        Access Restricted — Organizer Webhooks require Admin or Super Admin access.
+      </div>
+    );
+  }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

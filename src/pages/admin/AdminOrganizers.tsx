@@ -356,12 +356,13 @@ function MemberPanel({ organizer, onClose }: { organizer: OrganizerWithMembershi
 
 // ── Organizer Card ────────────────────────────────────────────────────────────
 function OrganizerCard({
-  organizer, onEdit, onManageMembers, canManage,
+  organizer, onEdit, onManageMembers, canManage, canHost,
 }: {
   organizer: OrganizerWithMembership;
   onEdit: (o: OrganizerWithMembership) => void;
   onManageMembers: (o: OrganizerWithMembership) => void;
   canManage: boolean;
+  canHost: boolean;
 }) {
   const VisIcon = VISIBILITY_ICONS[organizer.visibility] ?? Globe;
 
@@ -415,11 +416,19 @@ function OrganizerCard({
 
       {/* Actions */}
       <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border flex-wrap">
-        <Button asChild size="sm" className="flex-1 bg-primary text-white text-xs min-h-[40px] gap-1.5 font-bold">
-          <Link to={`/tournaments/create?organizer=${organizer.id}`}>
-            <Zap className="w-3.5 h-3.5" />Create Tournament
-          </Link>
-        </Button>
+        {canHost ? (
+          <Button asChild size="sm" className="flex-1 bg-primary text-white text-xs min-h-[40px] gap-1.5 font-bold">
+            <Link to={`/tournaments/create?organizer=${organizer.id}`}>
+              <Zap className="w-3.5 h-3.5" />Create Tournament
+            </Link>
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="outline" className="flex-1 border-border text-white/75 hover:bg-white/5 text-xs min-h-[40px] gap-1.5">
+            <Link to={`/space/${organizer.slug}`}>
+              <Globe className="w-3.5 h-3.5" />View Space
+            </Link>
+          </Button>
+        )}
 
         {canManage && (
           <>
@@ -502,7 +511,11 @@ export function AdminOrganizers() {
             <Building2 className="w-6 h-6 text-cyan-400" />Organizers
           </h1>
           <p className="text-white/50 text-sm mt-1">
-            {isAdmin ? 'Manage all tournament hosts and their permissions.' : 'Your organizer accounts for hosting tournaments.'}
+            {isAdmin
+              ? 'Manage all tournament hosts and their permissions.'
+              : isAuthenticated
+                ? 'Your organizer accounts and verified hosts on PulsePlay.'
+                : 'Browse verified tournament organizers on PulsePlay.'}
           </p>
         </div>
         <Button onClick={openCreateDialog}
@@ -588,6 +601,7 @@ export function AdminOrganizers() {
                   onEdit={setEditOrganizer}
                   onManageMembers={setMembersOrganizer}
                   canManage={isAdmin || org.owner_id === profile?.id || !!org.my_permissions?.can_manage_staff}
+                  canHost={isAdmin || org.owner_id === profile?.id || !!org.my_permissions?.can_host || !!org.my_permissions?.can_manage_staff}
                 />
               </motion.div>
             ))}

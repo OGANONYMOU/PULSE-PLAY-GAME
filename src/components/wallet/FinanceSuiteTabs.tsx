@@ -235,20 +235,55 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     }
   };
 
+  const getErrMsg = (err: unknown, fallback: string): string => {
+    if (err instanceof Error && err.message) return err.message;
+    if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
+      return (err as { message: string }).message;
+    }
+    return fallback;
+  };
+
   const handleConvert = async (e: React.FormEvent) => {
     e.preventDefault();
+    const amt = Number(convAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      toast.error('Enter a valid amount to convert.');
+      return;
+    }
+    if (convDir === 'ngn_to_pp') {
+      const kobo = nairaToKobo(amt);
+      if (kobo < 10000) {
+        toast.error('Minimum conversion is ₦100.');
+        return;
+      }
+      if (kobo > ngnBalanceKobo) {
+        toast.error(`Insufficient NGN wallet balance (available: ${formatNairaFromKobo(ngnBalanceKobo)}).`);
+        return;
+      }
+    } else {
+      const pp = Math.round(amt);
+      const availPp = convBucket === 'prize' ? ppBuckets.prize : ppBuckets.credits;
+      if (pp < 10) {
+        toast.error('Minimum conversion is 10 PP.');
+        return;
+      }
+      if (pp > availPp) {
+        toast.error(`Insufficient ${convBucket === 'prize' ? 'Prize' : 'Credits'} balance (available: ${availPp.toLocaleString()} PP).`);
+        return;
+      }
+    }
     setBusy('convert');
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const sb = supabase as any;
       if (convDir === 'ngn_to_pp') {
-        const kobo = nairaToKobo(Number(convAmount));
+        const kobo = nairaToKobo(amt);
         const target = convBucket === 'entry_tokens' ? 'entry_tokens' : 'credits';
         const { data, error } = await sb.rpc('convert_ngn_to_pp', { p_amount_kobo: kobo, p_target_bucket: target });
         if (error) throw error;
-        toast.success(`Converted ₦${Number(convAmount).toLocaleString()} → ${data.pp_credited} PP!`);
+        toast.success(`Converted ₦${amt.toLocaleString()} → ${data.pp_credited} PP!`);
       } else {
-        const pp = Math.round(Number(convAmount));
+        const pp = Math.round(amt);
         const src = convBucket === 'prize' ? 'prize' : 'credits';
         const { data, error } = await sb.rpc('convert_pp_to_ngn', { p_amount_pp: pp, p_source_bucket: src });
         if (error) throw error;
@@ -257,7 +292,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
       window.dispatchEvent(new Event('pulseplay:wallet-updated'));
       await Promise.all([loadFinanceData(), onUpdated()]);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Conversion failed');
+      toast.error(getErrMsg(err, 'Conversion failed'));
     } finally {
       setBusy(null);
     }
@@ -290,7 +325,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
       window.dispatchEvent(new Event('pulseplay:wallet-updated'));
       await Promise.all([loadFinanceData(), onUpdated()]);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Transfer failed');
+      toast.error(getErrMsg(err, 'Transfer failed'));
     } finally {
       setBusy(null);
     }
@@ -320,18 +355,27 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const handleWithdraw = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBankId) { toast.error('Link a bank account first'); return; }
+    const kobo = nairaToKobo(Number(withdrawNgn));
+    if (!Number.isFinite(kobo) || kobo < settings.min_withdrawal_kobo) {
+      toast.error(`Minimum withdrawal is ${formatNairaFromKobo(settings.min_withdrawal_kobo)}.`);
+      return;
+    }
+    if (kobo > ngnBalanceKobo) {
+      toast.error(`Insufficient NGN wallet balance (available: ${formatNairaFromKobo(ngnBalanceKobo)}).`);
+      return;
+    }
     setBusy('withdraw');
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase as any).rpc('request_withdrawal', {
         p_bank_account_id: selectedBankId,
-        p_amount_kobo: nairaToKobo(Number(withdrawNgn)),
+        p_amount_kobo: kobo,
       });
       if (error) throw error;
       toast.success(`Withdrawal ${data.reference} submitted for Admin approval!`);
       await Promise.all([loadFinanceData(), onUpdated()]);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Withdrawal failed');
+      toast.error(getErrMsg(err, 'Withdrawal failed'));
     } finally {
       setBusy(null);
     }

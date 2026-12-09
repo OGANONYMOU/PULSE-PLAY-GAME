@@ -1495,10 +1495,15 @@ export function TournamentDetail() {
       {/* IGN Modal */}
       <AnimatePresence>
         {showIGNModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="join-tournament-title"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          >
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
               className="w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl">
-              <h3 className="font-orbitron font-bold text-base text-white mb-2">Register for Tournament</h3>
+              <h3 id="join-tournament-title" className="font-orbitron font-bold text-base text-white mb-2">Register for Tournament</h3>
               {tournament.entry_fee > 0 && (
                 <p className="text-sm text-yellow-400 mb-4">Entry fee: {tournament.entry_fee} PulsePoints will be deducted.</p>
               )}
