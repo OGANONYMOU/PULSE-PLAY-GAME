@@ -24,9 +24,11 @@ export const MIGRATIONS = [
   '20261127000005_revoke_anon_private_tables.sql',
   '20261127000006_audit_remediation_hardening.sql',
   '20261127000007_paystack_sandbox_payments.sql',
+  '20261127000008_full_paystack_financial_suite.sql',
   '20261215000003_restore_private_profile_view_access.sql',
   '20261215000004_idempotent_subscription_settlement.sql',
   '20261215000006_participant_seating_guards.sql',
+  '20261215000007_restore_feature_grants.sql',
 ].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [

@@ -169,8 +169,8 @@ export function RivalryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
           {[
             { label: 'Win Rate', a: profA.matches_played > 0 ? `${Math.round(profA.matches_won / profA.matches_played * 100)}%` : '—', b: profB.matches_played > 0 ? `${Math.round(profB.matches_won / profB.matches_played * 100)}%` : '—' },
-            { label: 'Total Matches', a: profA.matches_played.toString(), b: profB.matches_played.toString() },
-            { label: 'Total Wins', a: profA.matches_won.toString(), b: profB.matches_won.toString() },
+            { label: 'Total Matches', a: String(profA.matches_played ?? 0), b: String(profB.matches_played ?? 0) },
+            { label: 'Total Wins', a: String(profA.matches_won ?? 0), b: String(profB.matches_won ?? 0) },
           ].map(s => (
             <div key={s.label} className="p-4 rounded-2xl bg-white/[0.04] border border-border text-center">
               <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-3">{s.label}</p>

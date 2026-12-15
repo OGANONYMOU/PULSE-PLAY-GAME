@@ -12,6 +12,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts';
+import { userMessage } from '@/lib/userMessage';
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface SignupPoint  { date: string; signups: number }
@@ -181,7 +182,7 @@ export function AdminAnalytics(): React.ReactElement {
       {/* Error */}
       {error ? (
         <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm mb-6">
-          {error} — <button onClick={load} className="underline">retry</button>
+          {userMessage(error)} — <button onClick={load} className="underline">retry</button>
         </div>
       ) : null}
 
@@ -288,7 +289,7 @@ export function AdminAnalytics(): React.ReactElement {
                         <span className="text-xs font-medium text-white truncate">{g.name}</span>
                         <span className="text-xs text-white/60 flex items-center gap-1 flex-shrink-0 ml-2">
                           <Clock className="w-3 h-3" />
-                          {g.players.toLocaleString()}
+                          {(g.players ?? 0).toLocaleString()}
                         </span>
                       </div>
                       <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">

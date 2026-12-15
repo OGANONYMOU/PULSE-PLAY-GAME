@@ -267,9 +267,9 @@ export async function validateAction(
   if (action === 'tournament.override_results') {
     const { data: tournament } = await supabase
       .from('tournaments')
-      .select('status, dispute_count')
+      .select('status')
       .eq('id', targetId)
-      .single<{ status: string; dispute_count: number }>();
+      .single<{ status: string }>();
 
     if (!tournament) {
       return { isValid: false, error: 'Tournament not found' };
@@ -279,26 +279,20 @@ export async function validateAction(
       return { isValid: false, error: 'Cannot override cancelled tournament' };
     }
 
-    if (tournament.dispute_count === 0) {
-      warnings.push('No active disputes - ensure override is necessary');
-    }
   }
 
   // Validate content deletion
   if (action === 'content.delete') {
     const { data: content } = await supabase
       .from('posts')
-      .select('author_id, is_deleted')
+      .select('author_id')
       .eq('id', targetId)
-      .single<{ author_id: string; is_deleted: boolean }>();
+      .single<{ author_id: string }>();
 
     if (!content) {
       return { isValid: false, error: 'Content not found' };
     }
 
-    if (content.is_deleted) {
-      return { isValid: false, error: 'Content already deleted' };
-    }
 
     if (content.author_id === userId) {
       warnings.push('You are deleting your own content');

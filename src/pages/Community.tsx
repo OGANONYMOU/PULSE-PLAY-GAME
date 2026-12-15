@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { CommunitySEO } from '@/components/SEO';
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
+import { userMessage } from '@/lib/userMessage';
 
 const tags: { value: PostTag; label: string; color: string }[] = [
   { value: 'general',    label: 'General',    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
@@ -364,7 +365,7 @@ export function Community() {
               <div className="gaming-card p-8 text-center">
                 <X className="w-10 h-10 mx-auto text-red-400 mb-3" />
                 <p className="text-red-400 text-sm font-medium">Failed to load posts</p>
-                <p className="text-muted-foreground text-xs mt-1">{postsError}</p>
+                <p className="text-muted-foreground text-xs mt-1">{userMessage(postsError)}</p>
               </div>
             ) : sortedPosts.length === 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEO } from '@/components/SEO';
 import { emailSchema } from '@/lib/validation';
+import { userMessage } from '@/lib/userMessage';
 
 
 export function ForgotPassword(): React.ReactElement {
@@ -56,7 +57,7 @@ export function ForgotPassword(): React.ReactElement {
             <form onSubmit={submit} className="space-y-4" noValidate>
               {error && (
                 <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" /><span>{error}</span>
+                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" /><span>{userMessage(error)}</span>
                 </div>
               )}
               <div className="space-y-1.5">

@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { GamesSEO } from '@/components/SEO';
 import { resolveGameImage } from '@/lib/gameImages';
 import { getPlatformStats, type PlatformStats } from '@/lib/platformStats';
+import { userMessage } from '@/lib/userMessage';
 
 type Game = {
   id: string;
@@ -261,7 +262,7 @@ export function Games(): React.ReactElement {
       {fetchError ? (
         <div className="max-w-md mx-auto text-center py-16">
           <div className="p-8 rounded-2xl bg-red-500/10 border border-red-500/20">
-            <p className="text-red-400 text-sm mb-4">{fetchError}</p>
+            <p className="text-red-400 text-sm mb-4">{userMessage(fetchError)}</p>
             <Button onClick={load} size="sm" variant="outline" className="border-border text-white hover:bg-white/10">
               <RefreshCw className="w-4 h-4 mr-2" />Retry
             </Button>

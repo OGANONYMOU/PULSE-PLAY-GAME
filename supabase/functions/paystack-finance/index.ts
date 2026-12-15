@@ -10,6 +10,7 @@
 //   - create_subaccount (ADMIN/SUPER_ADMIN): Create Organizer Split Payment Subaccount via POST /subaccount
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.98.0';
 import { getPaystackRuntimeConfig } from '../_shared/paystack-config.ts';
+import { orderOutcome } from '../_shared/order-status.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -69,6 +70,49 @@ Deno.serve(async (req) => {
   const action = String(body.action ?? '');
 
   if (action === 'get_mode') return json({ mode: paystackMode });
+
+  // VERIFY the caller's pending payments with Paystack, so they don't depend on the webhook arriving.
+  // A success is replayed, signed, through paystack-webhook: one idempotent settlement path.
+  if (action === 'verify_pending') {
+    const { data: pending } = await adminClient
+      .from('payment_orders')
+      .select('id, reference, created_at')
+      .eq('user_id', user.id)
+      .eq('mode', paystackMode)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+      .limit(5);
+
+    const results = await Promise.all((pending ?? []).map(async (order) => {
+      const r = await psFetch(paystackSecret, `/transaction/verify/${encodeURIComponent(order.reference)}`);
+      const outcome = r.ok
+        ? orderOutcome(String(r.data?.data?.status ?? ''), Date.now() - Date.parse(order.created_at))
+        : 'pending';
+
+      if (outcome === 'succeeded') {
+        const raw = JSON.stringify({ event: 'charge.success', data: r.data.data });
+        const key = await crypto.subtle.importKey(
+          'raw', new TextEncoder().encode(paystackSecret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign'],
+        );
+        const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw));
+        const signature = Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, '0')).join('');
+        const settled = await fetch(`${supabaseUrl}/functions/v1/paystack-webhook`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-paystack-signature': signature },
+          body: raw,
+        });
+        if (!settled.ok) {
+          console.error('verify_pending settlement failed:', order.reference, settled.status, await settled.text());
+          return { reference: order.reference, status: 'pending' };
+        }
+      } else if (outcome !== 'pending') {
+        await adminClient.from('payment_orders').update({ status: outcome }).eq('id', order.id).eq('status', 'pending');
+      }
+      return { reference: order.reference, status: outcome };
+    }));
+
+    return json({ results });
+  }
 
   // 1. LIST BANKS
   if (action === 'list_banks') {
@@ -172,6 +216,7 @@ Deno.serve(async (req) => {
     if (cust.ok && cust.data?.data?.customer_code) {
       customerCode = cust.data.data.customer_code;
     }
+    let reason = customerCode ? '' : String(cust.data?.message ?? '');
 
     let bankName = 'Wema Bank';
     let accountNumber = '';
@@ -188,11 +233,14 @@ Deno.serve(async (req) => {
         accountNumber = dvaRes.data.data.account_number;
         accountName = dvaRes.data.data.account_name ?? accountName;
         dvaId = String(dvaRes.data.data.id ?? '');
+      } else {
+        reason = String(dvaRes.data?.message ?? '');
       }
     }
 
     if (!accountNumber) {
-      return json({ error: 'Dedicated Virtual Account provisioning is not enabled on this Paystack account yet.' }, 502);
+      console.error('create_dva failed:', reason);
+      return json({ error: reason || 'Bank transfer accounts are not available yet.' }, 502);
     }
 
     const { data: created, error: insErr } = await adminClient
@@ -204,7 +252,7 @@ Deno.serve(async (req) => {
         account_number: accountNumber,
         account_name: accountName,
         dva_id: dvaId,
-        mode: 'live',
+        mode: paystackMode,
         status: 'active',
       }, { onConflict: 'user_id' })
       .select()
@@ -214,31 +262,59 @@ Deno.serve(async (req) => {
     return json({ virtual_account: created, mode: paystackMode });
   }
 
-  // 5. SUBMIT KYC (BVN / NIN)
+  // 5. SUBMIT KYC: Paystack checks the BVN against the bank account and answers by webhook
+  // (customeridentification.success / .failed), normally within seconds. Never self-verified.
   if (action === 'submit_kyc') {
-    const idType = body.id_type === 'nin' ? 'nin' : 'bvn';
-    const idNumber = String(body.id_number ?? '').replace(/\D/g, '');
-    const fullName = String(body.full_name ?? prof?.username ?? '').trim();
-    if (idNumber.length !== 11 || !fullName) {
-      return json({ error: 'Enter your full name and a valid 11-digit BVN or NIN' }, 400);
+    const bvn = String(body.id_number ?? '').replace(/\D/g, '');
+    const accountNumber = String(body.account_number ?? '').replace(/\D/g, '');
+    const bankCode = String(body.bank_code ?? '').trim();
+    const fullName = String(body.full_name ?? '').trim();
+    const [firstName, ...rest] = fullName.split(/\s+/);
+    if (bvn.length !== 11 || accountNumber.length !== 10 || !bankCode || rest.length === 0) {
+      return json({ error: 'Enter your first and last name, 11-digit BVN, bank and 10-digit account number' }, 400);
     }
 
-    const status = 'pending'; // verified only by admin/provider review, never self-served
+    const { data: current } = await adminClient
+      .from('user_kyc_verifications').select('*').eq('user_id', user.id).maybeSingle();
+    if (current?.status === 'verified') return json({ kyc: current });
+    // One check at a time, so a result can't land on details submitted after it was requested.
+    if (current?.status === 'pending' && String(current.provider_ref).startsWith('CUS_')
+        && Date.now() - Date.parse(current.created_at) < 120_000) {
+      return json({ error: 'Your verification is still being checked' }, 429);
+    }
+
+    const cust = await psFetch(paystackSecret, '/customer', 'POST', {
+      email: user.email, first_name: firstName, last_name: rest.join(' '),
+    });
+    const customerCode = String(cust.data?.data?.customer_code ?? '');
+    if (!customerCode) return json({ error: 'Verification is unavailable right now. Please try again.' }, 502);
+
     const { data: kyc, error } = await adminClient
       .from('user_kyc_verifications')
       .upsert({
         user_id: user.id,
-        id_type: idType,
-        id_last4: idNumber.slice(-4),
+        id_type: 'bvn',
+        id_last4: bvn.slice(-4),
         full_name: fullName,
-        status,
-        provider_ref: `KYC-${paystackMode.toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-        verified_at: status === 'verified' ? new Date().toISOString() : null,
+        status: 'pending',
+        provider_ref: customerCode,
+        admin_notes: null,
+        verified_at: null,
+        created_at: new Date().toISOString(),
       }, { onConflict: 'user_id' })
       .select()
       .single();
-
     if (error) return json({ error: error.message }, 500);
+
+    const check = await psFetch(paystackSecret, `/customer/${encodeURIComponent(customerCode)}/identification`, 'POST', {
+      country: 'NG', type: 'bank_account', bvn, account_number: accountNumber, bank_code: bankCode,
+      first_name: firstName, last_name: rest.join(' '),
+    });
+    if (!check.ok) {
+      console.error('submit_kyc refused:', check.status, check.data?.message);
+      await adminClient.from('user_kyc_verifications').update({ status: 'rejected' }).eq('id', kyc.id);
+      return json({ error: check.data?.message ?? 'Could not start verification' }, 400);
+    }
     return json({ kyc });
   }
 
@@ -258,25 +334,34 @@ Deno.serve(async (req) => {
     if (wd.status !== 'pending_approval') return json({ error: `Already processed (${wd.status})` }, 400);
 
     const recipientCode = wd.user_bank_accounts?.recipient_code;
+    if (!recipientCode) return json({ error: 'Missing Paystack transfer recipient code' }, 400);
+    // Claim the row first, so a second approval or a reject can't also pay this money out.
+    const { data: claimed } = await adminClient
+      .from('withdrawal_requests').update({ status: 'processing' })
+      .eq('id', wd.id).eq('status', 'pending_approval').select('id').maybeSingle();
+    if (!claimed) return json({ error: 'Already processed' }, 409);
+    // Release only when Paystack definitely refused. A timeout or 5xx stays 'processing' for the webhook.
+    const release = async (status: number) => {
+      if (status >= 400 && status < 500) {
+        await adminClient.from('withdrawal_requests').update({ status: 'pending_approval' }).eq('id', wd.id).eq('status', 'processing');
+      }
+    };
     let transferCode = '';
     let finalStatus = 'processing';
 
-    if (recipientCode) {
-      const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
-        source: 'balance',
-        amount: wd.net_kobo,
-        recipient: recipientCode,
-        reason: `PulsePlay Withdrawal ${wd.reference}`,
-        reference: wd.reference,
-      });
-      if (tr.ok && tr.data?.data?.transfer_code) {
-        transferCode = tr.data.data.transfer_code;
-        finalStatus = tr.data.data.status === 'success' ? 'paid' : 'processing';
-      } else {
-        return json({ error: tr.data?.message ?? 'Paystack transfer initiation failed' }, 502);
-      }
+    const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
+      source: 'balance',
+      amount: wd.net_kobo,
+      recipient: recipientCode,
+      reason: `PulsePlay Withdrawal ${wd.reference}`,
+      reference: wd.reference,
+    });
+    if (tr.ok && tr.data?.data?.transfer_code) {
+      transferCode = tr.data.data.transfer_code;
+      finalStatus = tr.data.data.status === 'success' ? 'paid' : 'processing';
     } else {
-      return json({ error: 'Missing Paystack transfer recipient code' }, 400);
+      await release(tr.status);
+      return json({ error: tr.data?.message ?? 'Paystack transfer initiation failed' }, 502);
     }
 
     const { data: updated, error } = await adminClient
@@ -322,6 +407,17 @@ Deno.serve(async (req) => {
     if (!bank) return json({ error: 'Winner has no verified bank account — approve to NGN Wallet instead.' }, 400);
 
     if (!bank.recipient_code) return json({ error: 'Winner bank account has no Paystack recipient' }, 400);
+    // Claim the row first, so a second approval or a reject can't also pay this money out.
+    const { data: claimed } = await adminClient
+      .from('tournament_payout_queue').update({ status: 'processing' })
+      .eq('id', row.id).eq('status', 'pending_approval').select('id').maybeSingle();
+    if (!claimed) return json({ error: 'Already processed' }, 409);
+    // Release only when Paystack definitely refused. A timeout or 5xx stays 'processing' for the webhook.
+    const release = async (status: number) => {
+      if (status >= 400 && status < 500) {
+        await adminClient.from('tournament_payout_queue').update({ status: 'pending_approval' }).eq('id', row.id).eq('status', 'processing');
+      }
+    };
     const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
       source: 'balance',
       amount: row.net_kobo,
@@ -330,6 +426,7 @@ Deno.serve(async (req) => {
       reference: row.reference,
     });
     if (!(tr.ok && tr.data?.data?.transfer_code)) {
+      await release(tr.status);
       return json({ error: tr.data?.message ?? 'Paystack prize transfer failed' }, 502);
     }
     const transferCode = tr.data.data.transfer_code;
@@ -359,6 +456,14 @@ Deno.serve(async (req) => {
     if (!isAdmin) return json({ error: 'Admin role required' }, 403);
     const reference = String(body.reference ?? '').trim();
     if (!reference) return json({ error: 'Order reference required' }, 400);
+
+    const { data: order } = await adminClient
+      .from('payment_orders').select('purpose, status').eq('reference', reference).maybeSingle();
+    if (order?.status !== 'succeeded') return json({ error: 'Only a successful payment can be refunded' }, 400);
+    // Wallet and token top-ups were already credited; returning the cash here would pay the user twice.
+    if (order.purpose !== 'subscription') {
+      return json({ error: 'Wallet top-ups cannot be refunded here yet' }, 400);
+    }
 
     const rf = await psFetch(paystackSecret, '/refund', 'POST', {
       transaction: reference,

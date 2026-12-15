@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { RiskBadge, RolePill, TrustScoreBadge, UserAvatar } from './users/Badges';
 import { ActionModal, FilterPanel } from './users/Panels';
 import { PRIMARY_ADMIN_EMAIL, calculateRiskLevel, type ExtendedUser, type RiskFactor, type Role, type UserFilters } from './users/types';
+import { userMessage } from '@/lib/userMessage';
 
 export function AdminUsers(): React.ReactElement {
   const { profile: self, hasPermission } = useAdmin();
@@ -457,7 +458,7 @@ export function AdminUsers(): React.ReactElement {
         <div className="space-y-2">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
       ) : fetchError ? (
         <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/20 text-center">
-          <p className="text-red-400 text-sm mb-3">{fetchError}</p>
+          <p className="text-red-400 text-sm mb-3">{userMessage(fetchError)}</p>
           <Button onClick={load} variant="outline" size="sm">Retry</Button>
         </div>
       ) : filtered.length === 0 ? (

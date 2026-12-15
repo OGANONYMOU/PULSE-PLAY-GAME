@@ -1,3 +1,4 @@
+import type { TournamentDispute } from './tournaments/types';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -138,7 +139,18 @@ export function AdminTournaments(): React.ReactElement {
       ]);
 
       setParticipants(prev => ({ ...prev, [tournamentId]: participantsRes.data || [] }));
-      setDisputes(prev => ({ ...prev, [tournamentId]: disputesRes.data || [] }));
+      // The table stores state/reason/dispute_type; the admin views read status/description/type.
+      const disputeRows = ((disputesRes.data || []) as unknown as Record<string, unknown>[]).map(d => ({
+        ...d,
+        status: d.state === 'canceled' ? 'dismissed' : d.state === 'needs_more_info' ? 'under_review' : d.state,
+        type: (d.dispute_type as string) || 'other',
+        title: 'Match dispute',
+        description: d.reason as string,
+        reported_by: d.opened_by as string,
+        priority: 'medium',
+        evidence: [],
+      })) as unknown as TournamentDispute[];
+      setDisputes(prev => ({ ...prev, [tournamentId]: disputeRows }));
       _setMatches((prev: Record<string, TournamentMatch[]>) => ({ ...prev, [tournamentId]: matchesRes.data || [] }));
 
       // Calculate health
@@ -147,7 +159,7 @@ export function AdminTournaments(): React.ReactElement {
         const health = calculateTournamentHealth(
           tournament,
           participantsRes.data || [],
-          disputesRes.data || [],
+          disputeRows,
           matchesRes.data || []
         );
         setHealthData(prev => ({ ...prev, [tournamentId]: health }));
@@ -368,9 +380,10 @@ export function AdminTournaments(): React.ReactElement {
           
         case 'dismiss_dispute':
           if (data && 'disputeId' in data) {
-            await supabase.from('disputes')
-              .update({ status: 'rejected', resolved_at: new Date().toISOString() } as never)
+            const { error } = await supabase.from('disputes')
+              .update({ state: 'canceled', resolved_by: profile?.id, resolved_at: new Date().toISOString() } as never)
               .eq('id', data.disputeId as string);
+            if (error) throw error;
             toast.success('Dispute dismissed');
             fetchTournamentDetails(selectedTournament.id);
           }
@@ -378,13 +391,15 @@ export function AdminTournaments(): React.ReactElement {
           
         case 'resolve_dispute':
           if (data && 'disputeId' in data && 'resolution' in data) {
-            await supabase.from('disputes')
+            const { error } = await supabase.from('disputes')
               .update({
-                status: 'resolved',
+                state: 'resolved',
                 resolution: data.resolution,
+                resolved_by: profile?.id,
                 resolved_at: new Date().toISOString(),
               } as never)
               .eq('id', data.disputeId as string);
+            if (error) throw error;
             await writeAudit(
             { actor_id: profile?.id || 'unknown', actor_email: profile?.email || 'unknown', actor_role: role || 'admin' },
             { action: 'resolve_dispute', category: 'tournament', target_id: data.disputeId as string, metadata: { resolution: data.resolution } }
@@ -445,7 +460,7 @@ export function AdminTournaments(): React.ReactElement {
     setActionInProgress(true);
     try {
       const { error } = await supabase.from('tournaments')
-        .update({ ...formData, updated_at: new Date().toISOString() } as never)
+        .update(formData as never)
         .eq('id', selectedTournament.id);
       if (error) throw error;
       await writeAudit(

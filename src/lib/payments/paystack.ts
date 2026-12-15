@@ -7,6 +7,15 @@
 
 import { supabase } from '@/lib/supabase';
 
+async function invoke(name: string, body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  const sent = error?.context instanceof Response
+    ? await error.context.json().catch(() => null)
+    : data;
+  if (error || sent?.error) throw new Error(sent?.error ?? error?.message);
+  return data;
+}
+
 export interface PaystackTokenPack {
   id: 'pack_500' | 'pack_1000' | 'pack_2500' | 'pack_5000';
   naira: number;
@@ -78,12 +87,9 @@ export async function initializePaystackTopUp(
   packId: PaystackTokenPack['id']
 ): Promise<PaystackInitResponse> {
   const callbackUrl = `${window.location.origin}/wallet`;
-  const { data, error } = await supabase.functions.invoke('paystack-initialize', {
-    body: { purpose: 'entry_tokens', pack_id: packId, callback_url: callbackUrl },
-  });
-  if (error) throw new Error(error.message || 'Unable to start Paystack checkout');
+  const data = await invoke('paystack-initialize', { purpose: 'entry_tokens', pack_id: packId, callback_url: callbackUrl });
   if (!data?.authorization_url) {
-    throw new Error((data as { error?: string } | null)?.error ?? 'Paystack checkout URL missing');
+    throw new Error('Paystack checkout URL missing');
   }
   return data as PaystackInitResponse;
 }
@@ -93,17 +99,14 @@ export async function initializePaystackNgnDeposit(
   subaccountCode?: string
 ): Promise<PaystackInitResponse> {
   const callbackUrl = `${window.location.origin}/wallet`;
-  const { data, error } = await supabase.functions.invoke('paystack-initialize', {
-    body: {
+  const data = await invoke('paystack-initialize', {
       purpose: 'ngn_deposit',
       amount_ngn: amountNgn,
       callback_url: callbackUrl,
       ...(subaccountCode ? { subaccount_code: subaccountCode } : {}),
-    },
-  });
-  if (error) throw new Error(error.message || 'Unable to start NGN deposit');
+    });
   if (!data?.authorization_url) {
-    throw new Error((data as { error?: string } | null)?.error ?? 'Paystack checkout URL missing');
+    throw new Error('Paystack checkout URL missing');
   }
   return data as PaystackInitResponse;
 }
@@ -112,12 +115,9 @@ export async function initializePaystackSubscription(
   planSlug: 'vip_monthly' | 'organizer_pro_monthly'
 ): Promise<PaystackInitResponse> {
   const callbackUrl = `${window.location.origin}/wallet`;
-  const { data, error } = await supabase.functions.invoke('paystack-initialize', {
-    body: { purpose: 'subscription', plan_slug: planSlug, callback_url: callbackUrl },
-  });
-  if (error) throw new Error(error.message || 'Unable to start subscription checkout');
+  const data = await invoke('paystack-initialize', { purpose: 'subscription', plan_slug: planSlug, callback_url: callbackUrl });
   if (!data?.authorization_url) {
-    throw new Error((data as { error?: string } | null)?.error ?? 'Paystack checkout URL missing');
+    throw new Error('Paystack checkout URL missing');
   }
   return data as PaystackInitResponse;
 }
@@ -126,12 +126,6 @@ export async function callPaystackFinance<T = Record<string, unknown>>(
   action: string,
   payload: Record<string, unknown> = {}
 ): Promise<T> {
-  const { data, error } = await supabase.functions.invoke('paystack-finance', {
-    body: { action, ...payload },
-  });
-  if (error) throw new Error(error.message || `Paystack finance action "${action}" failed`);
-  if ((data as { error?: string } | null)?.error) {
-    throw new Error((data as { error: string }).error);
-  }
+  const data = await invoke('paystack-finance', { action, ...payload });
   return data as T;
 }

@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { AuthSEO } from '@/components/SEO';
 import { safeRedirect } from '@/lib/safeRedirect';
+import { userMessage } from '@/lib/userMessage';
 
 export function SignIn(): React.ReactElement {
   const { signIn, signInWithOAuth, isAuthenticated } = useAuth();
@@ -84,7 +85,7 @@ export function SignIn(): React.ReactElement {
           {error && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{userMessage(error)}</span>
             </div>
           )}
 

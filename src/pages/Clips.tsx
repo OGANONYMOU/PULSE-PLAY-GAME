@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ClipCard } from '@/components/community/ClipCard';
 import { useClips, type ClipTab } from '@/hooks/useClips';
 import { ClipsSEO } from '@/components/SEO';
+import { userMessage } from '@/lib/userMessage';
 
 export function Clips(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<ClipTab>('this-week');
@@ -86,7 +87,7 @@ export function Clips(): React.ReactElement {
           <TabsContent value={activeTab}>
             {error && (
               <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm mb-6">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />{error}
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />{userMessage(error)}
                 <button onClick={refresh} className="ml-auto underline text-xs">Retry</button>
               </div>
             )}

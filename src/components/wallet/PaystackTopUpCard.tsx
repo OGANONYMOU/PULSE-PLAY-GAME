@@ -58,6 +58,36 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
     }
   }, [loadOrders, onSettled]);
 
+  // Ask the server to verify pending payments: now, then 2s, 4s, 8s, then every 15s (about 9 minutes).
+  const pending = orders.filter((o) => o.status === 'pending' && o.mode === paystackMode).map((o) => o.reference).join();
+  useEffect(() => {
+    if (!pending) return;
+    let timer: number;
+    let tries = 0;
+    let stopped = false;
+    const check = async () => {
+      try {
+        const { results } = await callPaystackFinance<{ results: { status: string }[] }>('verify_pending');
+        if (stopped) return;
+        if (results.some((r) => r.status !== 'pending')) {
+          if (results.some((r) => r.status === 'succeeded')) toast.success('Payment successful. Your wallet is updated.');
+          else toast.error('Payment was not completed. Please try again.');
+          window.dispatchEvent(new Event('pulseplay:wallet-updated'));
+          onSettled?.();
+          await loadOrders();
+        }
+      } catch {
+        // network blip: the next attempt covers it
+      }
+      if (!stopped && ++tries < 40) timer = window.setTimeout(check, Math.min(2000 * 2 ** (tries - 1), 15000));
+    };
+    check();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [pending, onSettled, loadOrders]);
+
   const handleCheckout = async () => {
     setSubmitting(true);
     try {
@@ -161,19 +191,19 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase inline-flex items-center gap-1 shrink-0 ${
                   ord.status === 'succeeded'
                     ? 'bg-emerald-500/20 text-emerald-300'
-                    : ord.status === 'failed'
+                    : ord.status === 'failed' || ord.status === 'abandoned'
                       ? 'bg-rose-500/20 text-rose-300'
                       : 'bg-amber-500/20 text-amber-200'
                 }`}
               >
                 {ord.status === 'succeeded' ? (
                   <CheckCircle2 className="w-3 h-3" />
-                ) : ord.status === 'failed' ? (
+                ) : ord.status === 'failed' || ord.status === 'abandoned' ? (
                   <XCircle className="w-3 h-3" />
                 ) : (
                   <Clock className="w-3 h-3" />
                 )}
-                {ord.status}
+                {ord.status === 'succeeded' ? 'successful' : ord.status === 'abandoned' ? 'failed' : ord.status}
               </span>
             </div>
           ))}

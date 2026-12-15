@@ -118,7 +118,8 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const [selectedBankId, setSelectedBankId] = useState('');
   const [withdrawNgn, setWithdrawNgn] = useState('1000');
 
-  const [kycType, setKycType] = useState<'bvn' | 'nin'>('bvn');
+  const [kycBank, setKycBank] = useState('058');
+  const [kycAccount, setKycAccount] = useState('');
   const [kycNumber, setKycNumber] = useState('');
   const [kycName, setKycName] = useState('');
 
@@ -210,19 +211,37 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     setBusy('kyc');
     try {
       const res = await callPaystackFinance<{ kyc: KycRecord }>('submit_kyc', {
-        id_type: kycType,
         id_number: kycNumber,
+        bank_code: kycBank,
+        account_number: kycAccount,
         full_name: kycName,
       });
       setKyc(res.kyc);
       setKycNumber('');
-      toast.success(`KYC ${res.kyc.status === 'verified' ? 'verified' : 'submitted'}!`);
+      toast.success(res.kyc.status === 'verified' ? 'Identity verified!' : 'Checking your identity…');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'KYC submission failed');
     } finally {
       setBusy(null);
     }
   };
+
+  // The result arrives by webhook: look every 2s for up to 2 minutes.
+  useEffect(() => {
+    if (kyc?.status !== 'pending') return;
+    let tries = 0;
+    const timer = window.setInterval(async () => {
+      if (++tries >= 60) window.clearInterval(timer);
+      const { data } = await supabaseUntyped
+        .from('user_kyc_verifications').select('*').eq('user_id', userId).maybeSingle();
+      const next = data as KycRecord | null;
+      if (!next || next.status === 'pending') return;
+      setKyc(next);
+      if (next.status === 'verified') toast.success('Identity verified!');
+      else toast.error('We could not verify those details. Check them and try again.');
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [kyc?.status, userId]);
 
   const getErrMsg = (err: unknown, fallback: string): string => {
     if (err instanceof Error && err.message) return err.message;
@@ -498,7 +517,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
             <div className="pt-5 border-t border-white/10 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-purple-400" /> KYC Identity Verification (BVN / NIN)
+                  <ShieldCheck className="w-4 h-4 text-purple-400" /> KYC Identity Verification (BVN)
                 </h3>
                 {kyc && (
                   <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${kyc.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
@@ -511,16 +530,25 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <CheckCircle2 className="w-4 h-4" /> Verified {kyc.id_type.toUpperCase()} ending in ****{kyc.id_last4} ({kyc.full_name}). High-value withdrawals unlocked.
                 </p>
               ) : (
-                <form onSubmit={handleSubmitKyc} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <form onSubmit={handleSubmitKyc} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
-                    aria-label="KYC ID type"
-                    value={kycType}
-                    onChange={(e) => setKycType(e.target.value as 'bvn' | 'nin')}
+                    aria-label="Your bank"
+                    value={kycBank}
+                    onChange={(e) => setKycBank(e.target.value)}
                     className="rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white"
                   >
-                    <option value="bvn">BVN</option>
-                    <option value="nin">NIN</option>
+                    {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
                   </select>
+                  <Input
+                    aria-label="10-digit account number"
+                    value={kycAccount}
+                    onChange={(e) => setKycAccount(e.target.value)}
+                    placeholder="Account number"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required
+                    className="bg-black/40 border-white/15 text-white text-xs"
+                  />
                   <Input
                     aria-label="Full legal name"
                     value={kycName}
@@ -530,10 +558,10 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                     className="bg-black/40 border-white/15 text-white text-xs"
                   />
                   <Input
-                    aria-label="11-digit BVN or NIN"
+                    aria-label="11-digit BVN"
                     value={kycNumber}
                     onChange={(e) => setKycNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
-                    placeholder="11-digit BVN/NIN"
+                    placeholder="11-digit BVN"
                     required
                     minLength={11}
                     maxLength={11}
