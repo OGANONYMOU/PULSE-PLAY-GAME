@@ -243,9 +243,12 @@ check('  winner persisted', (await sup("select winner_id w from public.matches w
 const M2='30000000-0000-0000-0000-000000000002', REP='31000000-0000-0000-0000-000000000001';
 await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M2,TFREE,U.alice,U.bob]);
 await sup("insert into public.match_reports(id,match_id,reporter_id,player1_score,player2_score,proof_url,proof_storage_key,status) values($1,$2,$3,2,1,'proof:x','proofs/x','pending')",[REP,M2,U.alice]);
+check('filing a report moves the match to awaiting_proof', (await sup("select status s from public.matches where id=$1",[M2]))[0].s==='awaiting_proof');
 r=await tryq(U.bob,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
 check('opponent (non-staff) can confirm a reported result and the bracket advances', r.ok, r.err);
 check('  winner recorded as the reporter (2-1)', (await sup("select winner_id w from public.matches where id=$1",[M2]))[0].w===U.alice);
+r=await tryq(U.bob,"select public.confirm_match_result($1,$2,'dispute','late')",[M2,REP]);
+check('a decided result cannot be reopened', !r.ok && /already been decided/.test(r.err), JSON.stringify(r));
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
 check('a non-participant cannot confirm', !r.ok, JSON.stringify(r));
 
@@ -254,6 +257,16 @@ const M3='30000000-0000-0000-0000-000000000003';
 await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M3,TFREE,U.eve,U.bob]);
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M3,REP]);
 check('a report from another match is rejected', !r.ok && /does not belong/.test(r.err), JSON.stringify(r));
+
+// An empty player slot must not open the match to outsiders, or move it on.
+const M4='30000000-0000-0000-0000-000000000004', REP4='31000000-0000-0000-0000-000000000004';
+await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,null,false)",[M4,TFREE,U.alice]);
+await sup("insert into public.match_reports(id,match_id,reporter_id,player1_score,player2_score,proof_url,proof_storage_key,status) values($1,$2,$3,2,1,'proof:x','proofs/x','confirmed')",[REP4,M4,U.alice]);
+check('a filed report is forced to pending', (await sup("select status s from public.match_reports where id=$1",[REP4]))[0].s==='pending');
+check('a half-filled match does not await proof', (await sup("select status s from public.matches where id=$1",[M4]))[0].s==='scheduled');
+await sup("update public.matches set status='awaiting_proof' where id=$1",[M4]);
+r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M4,REP4]);
+check('an outsider cannot confirm when a player slot is empty', !r.ok && /Only match participants/.test(r.err), JSON.stringify(r));
 
 // Grants restored by 20261215000007; point-to-cash stays off.
 const can=async f=>(await sup(`select has_function_privilege('authenticated','public.${f}','execute') c`))[0].c;

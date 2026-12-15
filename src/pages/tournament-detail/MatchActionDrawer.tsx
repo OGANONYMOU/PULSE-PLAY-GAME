@@ -59,7 +59,6 @@ export function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh 
       } else if (error) {
         throw new Error(error.message);
       } else {
-        await supabase.from('matches').update({ status: 'awaiting_proof' } as never).eq('id', match.id);
         toast.success('Result submitted! Waiting for opponent confirmation.');
         onRefresh();
         onClose();
