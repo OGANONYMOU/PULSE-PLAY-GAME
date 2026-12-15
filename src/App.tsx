@@ -233,7 +233,7 @@ function AppContent(): React.ReactElement {
               <Route path="/team-invite/:token"  element={<TeamInvite />} />
               <Route path="/space/:slug"         element={<OrganizerSpace />} />
               <Route path="/rivalry/:playerA/:playerB" element={<RivalryPage />} />
-              <Route path="/organizers"            element={<AdminOrganizers />} />
+              <Route path="/organizers"            element={<Navigate to="/admin/organizers" replace />} />
               <Route path="/terms"                 element={<Terms />} />
               <Route path="/privacy"               element={<Privacy />} />
 
@@ -241,10 +241,10 @@ function AppContent(): React.ReactElement {
               <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
                 <Route index                      element={<AdminDashboard />} />
                 <Route path="analytics"           element={<AdminAnalytics />} />
-                <Route path="users"               element={<AdminUsers />} />
+                <Route path="users"               element={<RequireFullAdmin><AdminUsers /></RequireFullAdmin>} />
                 <Route path="games"               element={<AdminGames />} />
                 <Route path="tournaments"         element={<AdminTournaments />} />
-                <Route path="organizers"          element={<AdminOrganizers />} />
+                <Route path="organizers"          element={<RequireFullAdmin><AdminOrganizers /></RequireFullAdmin>} />
                 <Route path="permissions"         element={<RequireFullAdmin><AdminPermissions /></RequireFullAdmin>} />
                 <Route path="moderation"          element={<AdminModeration />} />
                 <Route path="community"           element={<AdminCommunity />} />
@@ -253,7 +253,7 @@ function AppContent(): React.ReactElement {
                 <Route path="incidents"           element={<AdminIncidents />} />
                 <Route path="settings"            element={<RequireFullAdmin><AdminSettings /></RequireFullAdmin>} />
                 <Route path="audit"               element={<RequireFullAdmin><AdminAuditLog /></RequireFullAdmin>} />
-                <Route path="loyalty"             element={<AdminLoyalty />} />
+                <Route path="loyalty"             element={<RequireFullAdmin><AdminLoyalty /></RequireFullAdmin>} />
                 <Route path="shop"                element={<RequireFullAdmin><AdminShop /></RequireFullAdmin>} />
                 <Route path="finance"             element={<RequireFullAdmin><AdminFinance /></RequireFullAdmin>} />
                 <Route path="webhooks"            element={<RequireFullAdmin><AdminWebhooks /></RequireFullAdmin>} />

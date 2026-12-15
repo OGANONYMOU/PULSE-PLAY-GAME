@@ -26,6 +26,7 @@ export const MIGRATIONS = [
   '20261127000007_paystack_sandbox_payments.sql',
   '20261215000003_restore_private_profile_view_access.sql',
   '20261215000004_idempotent_subscription_settlement.sql',
+  '20261215000006_participant_seating_guards.sql',
 ].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [
