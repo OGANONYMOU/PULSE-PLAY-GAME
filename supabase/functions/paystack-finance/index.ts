@@ -189,7 +189,19 @@ Deno.serve(async (req) => {
       .single();
 
     if (saveErr) return json({ error: saveErr.message }, 500);
+    // The newest saved account is the preferred one.
+    await adminClient.from('user_bank_accounts').update({ is_default: false }).eq('user_id', user.id).neq('id', saved.id);
     return json({ bank_account: saved, mode: paystackMode });
+  }
+
+  if (action === 'set_default_bank') {
+    const id = String(body.bank_account_id ?? '');
+    const { data: chosen } = await adminClient
+      .from('user_bank_accounts').update({ is_default: true })
+      .eq('id', id).eq('user_id', user.id).select('id').maybeSingle();
+    if (!chosen) return json({ error: 'Bank account not found' }, 404);
+    await adminClient.from('user_bank_accounts').update({ is_default: false }).eq('user_id', user.id).neq('id', id);
+    return json({ ok: true });
   }
 
   // 3. CREATE DEDICATED VIRTUAL ACCOUNT (DVA)
@@ -262,32 +274,20 @@ Deno.serve(async (req) => {
     return json({ virtual_account: created, mode: paystackMode });
   }
 
-  // 5. SUBMIT KYC: Paystack checks the BVN against the bank account and answers by webhook
-  // (customeridentification.success / .failed), normally within seconds. Never self-verified.
+  // 5. SUBMIT KYC: BVN and names only; no bank account. Stays 'pending' until a BVN verification
+  // provider or a reviewer decides. Never self-verified.
   if (action === 'submit_kyc') {
     const bvn = String(body.id_number ?? '').replace(/\D/g, '');
-    const accountNumber = String(body.account_number ?? '').replace(/\D/g, '');
-    const bankCode = String(body.bank_code ?? '').trim();
-    const fullName = String(body.full_name ?? '').trim();
-    const [firstName, ...rest] = fullName.split(/\s+/);
-    if (bvn.length !== 11 || accountNumber.length !== 10 || !bankCode || rest.length === 0) {
-      return json({ error: 'Enter your first and last name, 11-digit BVN, bank and 10-digit account number' }, 400);
+    const first = String(body.first_name ?? '').trim();
+    const middle = String(body.middle_name ?? '').trim();
+    const last = String(body.last_name ?? '').trim();
+    if (bvn.length !== 11 || !first || !last) {
+      return json({ error: 'Enter your first name, last name and 11-digit BVN' }, 400);
     }
 
     const { data: current } = await adminClient
       .from('user_kyc_verifications').select('*').eq('user_id', user.id).maybeSingle();
     if (current?.status === 'verified') return json({ kyc: current });
-    // One check at a time, so a result can't land on details submitted after it was requested.
-    if (current?.status === 'pending' && String(current.provider_ref).startsWith('CUS_')
-        && Date.now() - Date.parse(current.created_at) < 120_000) {
-      return json({ error: 'Your verification is still being checked' }, 429);
-    }
-
-    const cust = await psFetch(paystackSecret, '/customer', 'POST', {
-      email: user.email, first_name: firstName, last_name: rest.join(' '),
-    });
-    const customerCode = String(cust.data?.data?.customer_code ?? '');
-    if (!customerCode) return json({ error: 'Verification is unavailable right now. Please try again.' }, 502);
 
     const { data: kyc, error } = await adminClient
       .from('user_kyc_verifications')
@@ -295,26 +295,15 @@ Deno.serve(async (req) => {
         user_id: user.id,
         id_type: 'bvn',
         id_last4: bvn.slice(-4),
-        full_name: fullName,
+        full_name: [first, middle, last].filter(Boolean).join(' '),
         status: 'pending',
-        provider_ref: customerCode,
+        provider_ref: `KYC-${paystackMode.toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         admin_notes: null,
         verified_at: null,
-        created_at: new Date().toISOString(),
       }, { onConflict: 'user_id' })
       .select()
       .single();
     if (error) return json({ error: error.message }, 500);
-
-    const check = await psFetch(paystackSecret, `/customer/${encodeURIComponent(customerCode)}/identification`, 'POST', {
-      country: 'NG', type: 'bank_account', bvn, account_number: accountNumber, bank_code: bankCode,
-      first_name: firstName, last_name: rest.join(' '),
-    });
-    if (!check.ok) {
-      console.error('submit_kyc refused:', check.status, check.data?.message);
-      await adminClient.from('user_kyc_verifications').update({ status: 'rejected' }).eq('id', kyc.id);
-      return json({ error: check.data?.message ?? 'Could not start verification' }, 400);
-    }
     return json({ kyc });
   }
 

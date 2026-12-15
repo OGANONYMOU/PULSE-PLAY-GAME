@@ -244,25 +244,6 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ received: true, dispute: 'resolved' }), { status: 200 });
   }
 
-  // Identity check result (see submit_kyc)
-  if (eventType === 'customeridentification.success' || eventType === 'customeridentification.failed') {
-    const verified = eventType === 'customeridentification.success';
-    const customerCode = String(data?.customer_code ?? '');
-    if (customerCode) {
-      const { error } = await adminClient
-        .from('user_kyc_verifications')
-        .update({
-          status: verified ? 'verified' : 'rejected',
-          verified_at: verified ? new Date().toISOString() : null,
-          admin_notes: verified ? null : String(data?.reason ?? ''),
-        })
-        .eq('provider_ref', customerCode)
-        .eq('status', 'pending');
-      if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-    }
-    return new Response(JSON.stringify({ received: true, kyc: verified ? 'verified' : 'rejected' }), { status: 200 });
-  }
-
   // 4. charge.failed
   if (eventType === 'charge.failed' && reference) {
     await adminClient

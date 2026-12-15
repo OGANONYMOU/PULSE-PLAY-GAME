@@ -14,6 +14,7 @@ import {
   initializePaystackSubscription,
   nairaToKobo,
 } from '@/lib/payments/paystack';
+import { WithdrawalBankAccount, type SavedBank } from './WithdrawalBankAccount';
 
 export interface FinanceSettings {
   ngn_per_pp: number;
@@ -26,14 +27,6 @@ export interface FinanceSettings {
 }
 
 interface BankOption { name: string; code: string }
-interface SavedBank {
-  id: string;
-  bank_code: string;
-  bank_name: string;
-  account_number: string;
-  account_name: string;
-  recipient_code: string | null;
-}
 interface VirtualAccount {
   bank_name: string;
   account_number: string;
@@ -116,15 +109,10 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const [p2pAmount, setP2pAmount] = useState('500');
   const [p2pNote, setP2pNote] = useState('');
 
-  const [bankCode, setBankCode] = useState('058');
-  const [acctNumber, setAcctNumber] = useState('');
-  const [selectedBankId, setSelectedBankId] = useState('');
   const [withdrawNgn, setWithdrawNgn] = useState('1000');
 
-  const [kycBank, setKycBank] = useState('058');
-  const [kycAccount, setKycAccount] = useState('');
   const [kycNumber, setKycNumber] = useState('');
-  const [kycName, setKycName] = useState('');
+  const [kycName, setKycName] = useState({ first: '', middle: '', last: '' });
 
   const displayedDva = dva?.mode === paystackMode ? dva : null;
 
@@ -132,7 +120,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     const sb = supabaseUntyped;
     const [cfgRes, bankRes, dvaRes, kycRes, wdRes, subRes] = await Promise.all([
       sb.from('finance_settings').select('*').eq('id', 1).maybeSingle(),
-      sb.from('user_bank_accounts').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+      sb.from('user_bank_accounts').select('*').eq('user_id', userId).order('is_default', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('user_virtual_accounts').select('*').eq('user_id', userId).maybeSingle(),
       sb.from('user_kyc_verifications').select('*').eq('user_id', userId).maybeSingle(),
       sb.from('withdrawal_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(10),
@@ -142,12 +130,11 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     if (cfgRes.data) setSettings(cfgRes.data as FinanceSettings);
     const bList = (bankRes.data as SavedBank[]) ?? [];
     setSavedBanks(bList);
-    if (bList.length > 0 && !selectedBankId) setSelectedBankId(bList[0].id);
     setDva((dvaRes.data as VirtualAccount) ?? null);
     setKyc((kycRes.data as KycRecord) ?? null);
     setWithdrawals((wdRes.data as WithdrawalRow[]) ?? []);
     setSubs((subRes.data as SubscriptionRow[]) ?? []);
-  }, [userId, selectedBankId]);
+  }, [userId]);
 
   useEffect(() => {
     loadFinanceData();
@@ -215,36 +202,19 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     try {
       const res = await callPaystackFinance<{ kyc: KycRecord }>('submit_kyc', {
         id_number: kycNumber,
-        bank_code: kycBank,
-        account_number: kycAccount,
-        full_name: kycName,
+        first_name: kycName.first,
+        middle_name: kycName.middle,
+        last_name: kycName.last,
       });
       setKyc(res.kyc);
       setKycNumber('');
-      toast.success(res.kyc.status === 'verified' ? 'Identity verified!' : 'Checking your identity…');
+      toast.success(res.kyc.status === 'verified' ? 'Identity verified!' : 'Details submitted for verification');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'KYC submission failed');
     } finally {
       setBusy(null);
     }
   };
-
-  // The result arrives by webhook: look every 2s for up to 2 minutes.
-  useEffect(() => {
-    if (kyc?.status !== 'pending') return;
-    let tries = 0;
-    const timer = window.setInterval(async () => {
-      if (++tries >= 60) window.clearInterval(timer);
-      const { data } = await supabaseUntyped
-        .from('user_kyc_verifications').select('*').eq('user_id', userId).maybeSingle();
-      const next = data as KycRecord | null;
-      if (!next || next.status === 'pending') return;
-      setKyc(next);
-      if (next.status === 'verified') toast.success('Identity verified!');
-      else toast.error('We could not verify those details. Check them and try again.');
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [kyc?.status, userId]);
 
   const getErrMsg = (err: unknown, fallback: string): string => {
     if (err instanceof Error && err.message) return err.message;
@@ -340,30 +310,10 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     }
   };
 
-  const handleLinkBank = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy('bank');
-    try {
-      const bankObj = banks.find((b) => b.code === bankCode);
-      const res = await callPaystackFinance<{ bank_account: SavedBank }>('resolve_bank', {
-        bank_code: bankCode,
-        bank_name: bankObj?.name ?? 'Nigerian Bank',
-        account_number: acctNumber,
-      });
-      toast.success(`Verified & saved: ${res.bank_account.account_name}`);
-      setAcctNumber('');
-      setSelectedBankId(res.bank_account.id);
-      await loadFinanceData();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Bank verification failed');
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const handleWithdraw = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedBankId) { toast.error('Link a bank account first'); return; }
+    const bank = savedBanks[0]; // preferred account sorts first
+    if (!bank) { toast.error('Save a withdrawal bank account first'); return; }
     const kobo = nairaToKobo(Number(withdrawNgn));
     if (!Number.isFinite(kobo) || kobo < settings.min_withdrawal_kobo) {
       toast.error(`Minimum withdrawal is ${formatNairaFromKobo(settings.min_withdrawal_kobo)}.`);
@@ -376,7 +326,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     setBusy('withdraw');
     try {
       const { data, error } = await supabaseUntyped.rpc('request_withdrawal', {
-        p_bank_account_id: selectedBankId,
+        p_bank_account_id: bank.id,
         p_amount_kobo: kobo,
       });
       if (error) throw error;
@@ -534,59 +484,57 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                 </p>
               ) : (
                 <form onSubmit={handleSubmitKyc} className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-4">
-                  <p className="text-xs text-white/60">
-                    Use the bank account linked to your BVN. We check it with Paystack, usually within seconds.
-                  </p>
+                  <p className="text-xs text-white/60">Enter your names as they appear on your BVN.</p>
                   {kyc?.status === 'rejected' && (
                     <p role="alert" className="text-xs text-rose-300">
-                      We could not verify those details. Check your name, account number and BVN, then try again.
+                      We could not verify those details. Check your names and BVN, then try again.
                     </p>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label className={kycLabel}>
-                      Bank
-                      <select value={kycBank} onChange={(e) => setKycBank(e.target.value)} className={kycField}>
-                        {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
-                      </select>
-                    </label>
-                    <label className={kycLabel}>
-                      Account number
+                      First name
                       <Input
-                        value={kycAccount}
-                        onChange={(e) => setKycAccount(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        placeholder="10 digits"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        required
-                        minLength={10}
-                        className={kycField}
-                      />
-                    </label>
-                    <label className={kycLabel}>
-                      Full name, as on your bank account
-                      <Input
-                        value={kycName}
-                        onChange={(e) => setKycName(e.target.value)}
-                        placeholder="First and last name"
-                        autoComplete="name"
+                        value={kycName.first}
+                        onChange={(e) => setKycName({ ...kycName, first: e.target.value })}
+                        autoComplete="given-name"
                         required
                         className={kycField}
                       />
                     </label>
                     <label className={kycLabel}>
-                      BVN
+                      Middle name (optional)
                       <Input
-                        value={kycNumber}
-                        onChange={(e) => setKycNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
-                        placeholder="11 digits"
-                        inputMode="numeric"
-                        autoComplete="off"
+                        value={kycName.middle}
+                        onChange={(e) => setKycName({ ...kycName, middle: e.target.value })}
+                        autoComplete="additional-name"
+                        placeholder="Optional"
+                        className={kycField}
+                      />
+                    </label>
+                    <label className={kycLabel}>
+                      Last name
+                      <Input
+                        value={kycName.last}
+                        onChange={(e) => setKycName({ ...kycName, last: e.target.value })}
+                        autoComplete="family-name"
                         required
-                        minLength={11}
                         className={kycField}
                       />
                     </label>
                   </div>
+                  <label className={kycLabel}>
+                    BVN
+                    <Input
+                      value={kycNumber}
+                      onChange={(e) => setKycNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                      placeholder="11 digits"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      required
+                      minLength={11}
+                      className={kycField}
+                    />
+                  </label>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <span className="text-[11px] text-white/60 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -741,60 +689,23 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
         {/* TAB 4: BANK LINKING & WITHDRAWALS */}
         {tab === 'withdraw' && (
           <div className="space-y-6">
-            {/* Link Bank Account */}
-            <form onSubmit={handleLinkBank} className="space-y-3">
-              <h2 className="font-orbitron font-bold text-sm text-white">1. Link &amp; Verify Nigerian Bank Account</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select
-                  aria-label="Select Nigerian bank"
-                  value={bankCode}
-                  onChange={(e) => setBankCode(e.target.value)}
-                  className="h-10 rounded-md bg-black/40 border border-white/15 px-3 text-xs text-white"
-                >
-                  {banks.map((b) => (
-                    <option key={`${b.code}-${b.name}`} value={b.code}>{b.name}</option>
-                  ))}
-                </select>
-                <Input
-                  aria-label="10-digit bank account number"
-                  value={acctNumber}
-                  onChange={(e) => setAcctNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="10-digit Account Number"
-                  minLength={10}
-                  maxLength={10}
-                  required
-                  className="bg-black/40 border-white/15 text-white text-xs"
-                />
-                <Button type="submit" disabled={busy === 'bank'} className="bg-white/15 hover:bg-white/25 text-white font-bold text-xs">
-                  {busy === 'bank' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify & Save Bank'}
-                </Button>
-              </div>
-            </form>
+            <WithdrawalBankAccount banks={banks} saved={savedBanks} onChanged={loadFinanceData} />
 
             {/* Request Withdrawal */}
             <form onSubmit={handleWithdraw} className="pt-5 border-t border-white/10 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-orbitron font-bold text-sm text-white">2. Request NGN Bank Withdrawal</h3>
+                <h3 className="font-orbitron font-bold text-sm text-white">Request Withdrawal</h3>
                 <span className="text-xs text-white/70">
                   Min: {formatNairaFromKobo(settings.min_withdrawal_kobo)} · Fee: {wdFeePct}%
                 </span>
               </div>
               {savedBanks.length === 0 ? (
-                <p className="text-xs text-amber-300">Link a bank account above before requesting a withdrawal.</p>
+                <p className="text-xs text-amber-300">Save a withdrawal bank account above first.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select
-                    aria-label="Destination bank account"
-                    value={selectedBankId}
-                    onChange={(e) => setSelectedBankId(e.target.value)}
-                    className="h-10 rounded-md bg-black/40 border border-white/15 px-3 text-xs text-white"
-                  >
-                    {savedBanks.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.bank_name} — {b.account_number} ({b.account_name})
-                      </option>
-                    ))}
-                  </select>
+                  <p className="self-center text-xs text-white/70">
+                    Paying to <strong className="text-white">{savedBanks[0].bank_name} ••••{savedBanks[0].account_number.slice(-4)}</strong>
+                  </p>
                   <Input
                     type="number"
                     aria-label="Withdrawal amount in NGN"
