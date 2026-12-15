@@ -294,6 +294,13 @@ Deno.serve(async (req) => {
       return json({ error: 'Your verification is still being checked' }, 429);
     }
 
+    // ponytail: keyed with the service-role key; rotating it forgets old fingerprints.
+    const hmacKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(serviceKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const bvnHash = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(bvn))), (b) => b.toString(16).padStart(2, '0')).join('');
+    const { data: taken } = await adminClient
+      .from('user_kyc_verifications').select('id').eq('bvn_hash', bvnHash).eq('status', 'verified').neq('user_id', user.id).limit(1).maybeSingle();
+    if (taken) return json({ error: 'This BVN is already verified on another account' }, 409);
+
     const names = { first_name: first, last_name: last, ...(middle ? { middle_name: middle } : {}) };
     const cust = await psFetch(paystackSecret, '/customer', 'POST', { email: user.email, ...names });
     const customerCode = String(cust.data?.data?.customer_code ?? '');
@@ -308,6 +315,7 @@ Deno.serve(async (req) => {
         full_name: [first, middle, last].filter(Boolean).join(' '),
         status: 'pending',
         provider_ref: customerCode,
+        bvn_hash: bvnHash,
         admin_notes: null,
         verified_at: null,
         created_at: new Date().toISOString(),

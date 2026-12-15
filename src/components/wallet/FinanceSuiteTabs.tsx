@@ -555,7 +555,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <span className="text-[11px] text-white/60 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      We keep only the last 4 digits of your BVN.
+                      We never store your full BVN.
                     </span>
                     <Button type="submit" disabled={busy === 'kyc'} className="h-11 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:px-8">
                       {busy === 'kyc'
