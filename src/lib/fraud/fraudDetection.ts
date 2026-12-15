@@ -139,7 +139,7 @@ async function detectRepeatedWinners(tournament_id: string): Promise<Omit<FraudF
     .eq('organizer_id', tournament.organizer_id)
     .eq('status', 'completed')
     .gte('completed_at', new Date(Date.now() - 30 * 24 * 3600000).toISOString())
-    .returns<{ id: string; winner: string | null }[]>();
+    .overrideTypes<{ id: string; winner: string | null }[], { merge: false }>();
   
   if (!recentTournaments || recentTournaments.length < 3) return null;
   
@@ -200,14 +200,14 @@ async function detectAbnormalScores(tournament_id: string): Promise<Omit<FraudFl
     .eq('status', 'completed')
     .not('player1_score', 'is', null)
     .not('player2_score', 'is', null)
-    .returns<{
+    .overrideTypes<{
       id: string;
       player1_score: number;
       player2_score: number;
       player1_id: string;
       player2_id: string;
       score_details: Record<string, unknown> | null;
-    }[]>();
+    }[], { merge: false }>();
   
   if (!matches || matches.length < 3) return null;
   
@@ -276,13 +276,13 @@ async function detectSuspiciousTiming(tournament_id: string): Promise<Omit<Fraud
     .eq('status', 'completed')
     .not('started_at', 'is', null)
     .not('completed_at', 'is', null)
-    .returns<{
+    .overrideTypes<{
       id: string;
       started_at: string;
       completed_at: string;
       player1_id: string;
       player2_id: string;
-    }[]>();
+    }[], { merge: false }>();
   
   if (!matches || matches.length < 3) return null;
   
@@ -409,7 +409,7 @@ export async function getFraudFlags(
       query = query.eq('severity', filter.severity);
     }
     
-    const { data, error } = await query.returns<FraudFlag[]>();
+    const { data, error } = await query.overrideTypes<FraudFlag[], { merge: false }>();
     
     if (error) {
       return { flags: [], error: error.message };
@@ -443,7 +443,7 @@ async function notifyAdminsAboutFraud(
       .from('profiles')
       .select('id')
       .in('role', ['admin', 'superadmin'])
-      .returns<{ id: string }[]>();
+      .overrideTypes<{ id: string }[], { merge: false }>();
     
     if (!admins?.length) return;
     
@@ -681,7 +681,7 @@ export async function monitorMatchResult(
     .eq('status', 'completed')
     .order('completed_at', { ascending: false })
     .limit(3)
-    .returns<{ id: string }[]>();
+    .overrideTypes<{ id: string }[], { merge: false }>();
   
   if (recentWins && recentWins.length >= 3) {
     // Check time between wins
@@ -690,7 +690,7 @@ export async function monitorMatchResult(
       .select('completed_at')
       .in('id', recentWins.map(m => m.id))
       .order('completed_at', { ascending: false })
-      .returns<{ completed_at: string }[]>();
+      .overrideTypes<{ completed_at: string }[], { merge: false }>();
     
     if (matchTimes && matchTimes.length >= 2) {
       const timeDiff = new Date(matchTimes[0].completed_at).getTime() - 

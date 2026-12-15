@@ -513,7 +513,7 @@ export async function queryCases(
       .order('priority', { ascending: false })  // Urgent first
       .order('created_at', { ascending: true }) // Oldest first
       .range(from, from + limit - 1)
-      .returns<ModerationCase[]>();
+      .overrideTypes<ModerationCase[], { merge: false }>();
 
     if (error) {
       return { cases: [], total: 0, error: error.message };
@@ -542,14 +542,14 @@ export async function getOffenderProfile(user_id: string): Promise<OffenderProfi
     .from('moderation_cases')
     .select('id, is_violation, violation_severity, action_taken, created_at, offense_type')
     .eq('subject_author_id', user_id)
-    .returns<{
+    .overrideTypes<{
       id: string;
       is_violation: boolean;
       violation_severity: string;
       action_taken: string;
       created_at: string;
       offense_type: OffenseType;
-    }[]>();
+    }[], { merge: false }>();
 
   const violations = cases?.filter(c => c.is_violation) || [];
   const dismissed = cases?.filter(c => !c.is_violation) || [];
