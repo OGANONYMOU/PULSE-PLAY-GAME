@@ -2,8 +2,8 @@
 // Unified Paystack API router for:
 //   - list_banks: Nigerian banks from Paystack GET /bank?country=nigeria
 //   - resolve_bank: Verify account via /bank/resolve + create /transferrecipient + save user_bank_accounts
-//   - create_dva: Create Paystack Customer + Dedicated Virtual Account (sandbox-safe fallback in test mode)
-//   - submit_kyc: Submit BVN/NIN Customer Identification (sandbox auto-verifies valid 11-digit test ID)
+//   - create_dva: Create Paystack Customer + Dedicated Virtual Account 
+//   - submit_kyc: Submit BVN/NIN Customer Identification (stays pending until admin review)
 //   - approve_withdrawal (ADMIN/SUPER_ADMIN): Execute Paystack Transfer API for approved withdrawal
 //   - approve_winner_payout_bank (ADMIN/SUPER_ADMIN): Execute Paystack Transfer API for tournament winner
 //   - refund_order (ADMIN/SUPER_ADMIN): Call Paystack POST /refund
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 
   const paystackConfig = getPaystackRuntimeConfig();
   if ('error' in paystackConfig) return json({ error: paystackConfig.error }, 503);
-  const { secret: paystackSecret, mode: paystackMode, isTestMode } = paystackConfig;
+  const { secret: paystackSecret, mode: paystackMode } = paystackConfig;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -112,9 +112,6 @@ Deno.serve(async (req) => {
     );
     if (resolved.ok && resolved.data?.status && resolved.data?.data?.account_name) {
       accountName = resolved.data.data.account_name;
-    } else if (isTestMode) {
-      // Paystack sandbox /bank/resolve only resolves specific test numbers; provide deterministic sandbox name
-      accountName = (prof?.username || 'PULSEPLAY SANDBOX USER').toUpperCase();
     } else {
       return json({ error: resolved.data?.message ?? 'Could not verify bank account' }, 400);
     }
@@ -128,8 +125,6 @@ Deno.serve(async (req) => {
     });
     if (recip.ok && recip.data?.data?.recipient_code) {
       recipientCode = recip.data.data.recipient_code;
-    } else if (isTestMode) {
-      recipientCode = `RCP_TEST_${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
     } else {
       return json({ error: recip.data?.message ?? 'Could not register Paystack transfer recipient' }, 400);
     }
@@ -178,7 +173,7 @@ Deno.serve(async (req) => {
       customerCode = cust.data.data.customer_code;
     }
 
-    let bankName = 'Wema Bank (Test DVA)';
+    let bankName = 'Wema Bank';
     let accountNumber = '';
     let accountName = `PULSEPLAY/${(prof?.username || 'PLAYER').toUpperCase()}`;
     let dvaId = '';
@@ -186,7 +181,7 @@ Deno.serve(async (req) => {
     if (customerCode) {
       const dvaRes = await psFetch(paystackSecret, '/dedicated_account', 'POST', {
         customer: customerCode,
-        preferred_bank: isTestMode ? 'test-bank' : 'wema-bank',
+        preferred_bank: 'wema-bank',
       });
       if (dvaRes.ok && dvaRes.data?.data?.account_number) {
         bankName = dvaRes.data.data.bank?.name ?? bankName;
@@ -196,14 +191,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (!accountNumber && isTestMode) {
-      // Paystack test accounts require live compliance to provision DVA; generate deterministic sandbox DVA
-      const digits = Array.from(crypto.getRandomValues(new Uint8Array(8)))
-        .map((b) => b % 10)
-        .join('');
-      accountNumber = `99${digits}`;
-      dvaId = `DVA_TEST_${digits}`;
-    } else if (!accountNumber) {
+    if (!accountNumber) {
       return json({ error: 'Dedicated Virtual Account provisioning is not enabled on this Paystack account yet.' }, 502);
     }
 
@@ -211,12 +199,12 @@ Deno.serve(async (req) => {
       .from('user_virtual_accounts')
       .upsert({
         user_id: user.id,
-        customer_code: customerCode || `CUS_TEST_${user.id.slice(0, 8)}`,
+        customer_code: customerCode,
         bank_name: bankName,
         account_number: accountNumber,
         account_name: accountName,
         dva_id: dvaId,
-        mode: isTestMode ? 'test' : 'live',
+        mode: 'live',
         status: 'active',
       }, { onConflict: 'user_id' })
       .select()
@@ -224,32 +212,6 @@ Deno.serve(async (req) => {
 
     if (insErr) return json({ error: insErr.message }, 500);
     return json({ virtual_account: created, mode: paystackMode });
-  }
-
-  // 4. SIMULATE SANDBOX DVA INBOUND TRANSFER (test mode only — lets QA test instant DVA funding)
-  if (action === 'simulate_dva_deposit') {
-    if (!isTestMode) return json({ error: 'Only available in sandbox test mode' }, 403);
-    const ngnAmount = Math.round(Number(body.amount_ngn ?? 1000));
-    if (ngnAmount < 100 || ngnAmount > 500_000) return json({ error: 'Amount must be ₦100 - ₦500,000' }, 400);
-    const { data: dva } = await adminClient
-      .from('user_virtual_accounts')
-      .select('account_number, bank_name')
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (!dva) return json({ error: 'Generate your Virtual Account first' }, 400);
-
-    const ref = `DVA-TEST-${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
-    const { data: res, error } = await adminClient.rpc('credit_ngn_wallet', {
-      p_user_id: user.id,
-      p_amount_kobo: ngnAmount * 100,
-      p_tx_type: 'dva_deposit',
-      p_ref_type: 'paystack_dva',
-      p_ref_id: ref,
-      p_description: `Sandbox DVA transfer to ${dva.bank_name} ${dva.account_number}`,
-      p_metadata: { mode: 'test', simulated: true },
-    });
-    if (error) return json({ error: error.message }, 500);
-    return json({ reference: ref, settlement: res });
   }
 
   // 5. SUBMIT KYC (BVN / NIN)
@@ -261,7 +223,7 @@ Deno.serve(async (req) => {
       return json({ error: 'Enter your full name and a valid 11-digit BVN or NIN' }, 400);
     }
 
-    const status = isTestMode ? 'verified' : 'pending';
+    const status = 'pending'; // verified only by admin/provider review, never self-served
     const { data: kyc, error } = await adminClient
       .from('user_kyc_verifications')
       .upsert({
@@ -299,7 +261,7 @@ Deno.serve(async (req) => {
     let transferCode = '';
     let finalStatus = 'processing';
 
-    if (recipientCode && !recipientCode.startsWith('RCP_TEST_')) {
+    if (recipientCode) {
       const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
         source: 'balance',
         amount: wd.net_kobo,
@@ -310,15 +272,9 @@ Deno.serve(async (req) => {
       if (tr.ok && tr.data?.data?.transfer_code) {
         transferCode = tr.data.data.transfer_code;
         finalStatus = tr.data.data.status === 'success' ? 'paid' : 'processing';
-      } else if (isTestMode) {
-        transferCode = `TRF_TEST_${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
-        finalStatus = 'paid';
       } else {
         return json({ error: tr.data?.message ?? 'Paystack transfer initiation failed' }, 502);
       }
-    } else if (isTestMode) {
-      transferCode = `TRF_TEST_${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
-      finalStatus = 'paid';
     } else {
       return json({ error: 'Missing Paystack transfer recipient code' }, 400);
     }
@@ -365,24 +321,20 @@ Deno.serve(async (req) => {
 
     if (!bank) return json({ error: 'Winner has no verified bank account — approve to NGN Wallet instead.' }, 400);
 
-    let transferCode = `TRF_TEST_PRZ_${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
-    let finalStatus = 'paid';
-
-    if (bank.recipient_code && !bank.recipient_code.startsWith('RCP_TEST_')) {
-      const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
-        source: 'balance',
-        amount: row.net_kobo,
-        recipient: bank.recipient_code,
-        reason: `PulsePlay Prize #${row.placement} — ${row.tournament_name}`,
-        reference: row.reference,
-      });
-      if (tr.ok && tr.data?.data?.transfer_code) {
-        transferCode = tr.data.data.transfer_code;
-        finalStatus = tr.data.data.status === 'success' ? 'paid' : 'processing';
-      } else if (!isTestMode) {
-        return json({ error: tr.data?.message ?? 'Paystack prize transfer failed' }, 502);
-      }
+    if (!bank.recipient_code) return json({ error: 'Winner bank account has no Paystack recipient' }, 400);
+    const tr = await psFetch(paystackSecret, '/transfer', 'POST', {
+      source: 'balance',
+      amount: row.net_kobo,
+      recipient: bank.recipient_code,
+      reason: `PulsePlay Prize #${row.placement} — ${row.tournament_name}`,
+      reference: row.reference,
+    });
+    if (!(tr.ok && tr.data?.data?.transfer_code)) {
+      return json({ error: tr.data?.message ?? 'Paystack prize transfer failed' }, 502);
     }
+    const transferCode = tr.data.data.transfer_code;
+    // 'paid' only after the transfer.success webhook; until then it is in flight
+    const finalStatus = tr.data.data.status === 'success' ? 'paid' : 'processing';
 
     const { data: updated, error } = await adminClient
       .from('tournament_payout_queue')
@@ -413,7 +365,7 @@ Deno.serve(async (req) => {
       merchant_note: String(body.reason ?? 'Tournament cancelled / admin refund'),
     });
 
-    if (!rf.ok && !isTestMode) {
+    if (!rf.ok) {
       return json({ error: rf.data?.message ?? 'Paystack refund failed' }, 502);
     }
 
@@ -444,10 +396,8 @@ Deno.serve(async (req) => {
       percentage_charge: pct,
     });
 
-    let subaccountCode = sub.data?.data?.subaccount_code ?? '';
-    if (!subaccountCode && isTestMode) {
-      subaccountCode = `ACCT_TEST_${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
-    } else if (!subaccountCode) {
+    const subaccountCode = sub.data?.data?.subaccount_code ?? '';
+    if (!subaccountCode) {
       return json({ error: sub.data?.message ?? 'Could not create Paystack subaccount' }, 502);
     }
 

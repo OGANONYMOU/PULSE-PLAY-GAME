@@ -4,12 +4,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.98.0';
 import { getPaystackRuntimeConfig } from '../_shared/paystack-config.ts';
 
-function isSafeReturnUrl(url: string, isTestMode: boolean): boolean {
-  if (url.startsWith('https://')) return true;
-  if (isTestMode && (url.startsWith('http://localhost:') || url.startsWith('http://127.0.0.1:'))) {
-    return true;
-  }
-  return false;
+function isSafeReturnUrl(url: string, siteUrl: string): boolean {
+  return !!siteUrl && url.startsWith(`${siteUrl}/`);
 }
 
 Deno.serve(async (req) => {
@@ -18,10 +14,9 @@ Deno.serve(async (req) => {
   const paystackConfig = getPaystackRuntimeConfig();
   const paystackSecret = 'error' in paystackConfig ? '' : paystackConfig.secret;
   const paystackMode = 'error' in paystackConfig ? null : paystackConfig.mode;
-  const isTestMode = 'error' in paystackConfig ? false : paystackConfig.isTestMode;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const defaultSiteUrl = Deno.env.get('SITE_URL') ?? (isTestMode ? 'http://localhost:5173' : 'https://pulseplay.gg');
+  const defaultSiteUrl = (Deno.env.get('SITE_URL') ?? 'https://pulseplay.gg').replace(/\/$/, '');
 
   let returnBase = `${defaultSiteUrl.replace(/\/$/, '')}/wallet`;
   let status = 'error' in paystackConfig ? 'error' : 'pending';
@@ -36,7 +31,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     const storedReturnUrl = typeof order?.metadata?.return_url === 'string' ? order.metadata.return_url : '';
-    if (storedReturnUrl && isSafeReturnUrl(storedReturnUrl, isTestMode)) {
+    if (storedReturnUrl && isSafeReturnUrl(storedReturnUrl, defaultSiteUrl)) {
       returnBase = storedReturnUrl;
     }
 

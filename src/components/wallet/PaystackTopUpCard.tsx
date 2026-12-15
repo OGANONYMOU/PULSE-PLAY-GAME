@@ -83,7 +83,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
           </h2>
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-black">
-          {paystackMode === 'live' ? 'LIVE' : paystackMode === 'test' ? 'SANDBOX / TEST MODE' : 'PAYMENTS UNAVAILABLE'}
+          {paystackMode === 'live' ? 'LIVE' : 'PAYMENTS UNAVAILABLE'}
         </span>
       </div>
 

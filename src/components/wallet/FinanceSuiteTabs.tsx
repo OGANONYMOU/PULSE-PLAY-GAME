@@ -122,7 +122,6 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const [kycNumber, setKycNumber] = useState('');
   const [kycName, setKycName] = useState('');
 
-  const isTestMode = paystackMode === 'test';
   const displayedDva = dva?.mode === paystackMode ? dva : null;
 
   const loadFinanceData = useCallback(async () => {
@@ -205,18 +204,6 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     }
   };
 
-  const handleSimulateDvaDeposit = async () => {
-    setBusy('sim_dva');
-    try {
-      const res = await callPaystackFinance<{ reference: string }>('simulate_dva_deposit', { amount_ngn: 5000 });
-      toast.success(`Sandbox DVA transfer credited ₦5,000 (${res.reference})!`);
-      await Promise.all([loadFinanceData(), onUpdated()]);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Simulation failed');
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const handleSubmitKyc = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -429,7 +416,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <CreditCard className="w-4 h-4 text-cyan-400" /> Fund NGN Cash Wallet (Paystack)
                 </h2>
                 <span className="text-[11px] font-semibold text-amber-300">
-                  {paystackMode === 'test' ? 'SANDBOX / TEST MODE' : paystackMode === 'live' ? 'LIVE NGN' : 'PAYMENTS UNAVAILABLE'}
+                  {paystackMode === 'live' ? 'LIVE NGN' : 'PAYMENTS UNAVAILABLE'}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -493,17 +480,6 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                     >
                       <Copy className="w-3.5 h-3.5 mr-1" /> Copy
                     </Button>
-                    {isTestMode && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busy === 'sim_dva'}
-                        onClick={handleSimulateDvaDeposit}
-                        className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold"
-                      >
-                        {busy === 'sim_dva' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Simulate +₦5,000 DVA Transfer'}
-                      </Button>
-                    )}
                   </div>
                 </div>
               ) : (

@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   const paystackConfig = getPaystackRuntimeConfig();
   if ('error' in paystackConfig) return json({ error: paystackConfig.error }, 503);
-  const { secret: paystackSecret, mode: paystackMode, isTestMode } = paystackConfig;
+  const { secret: paystackSecret, mode: paystackMode } = paystackConfig;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -105,19 +105,17 @@ Deno.serve(async (req) => {
   }
 
   const reference = `PP-${paystackMode.toUpperCase()}-${crypto.randomUUID().replace(/-/g, '').slice(0, 16).toUpperCase()}`;
-  const rawReturnUrl = typeof body.callback_url === 'string' ? body.callback_url : '';
-  const returnUrl =
-    rawReturnUrl.startsWith('https://') ||
-    (isTestMode && (rawReturnUrl.startsWith('http://localhost:') || rawReturnUrl.startsWith('http://127.0.0.1:')))
-      ? rawReturnUrl
-      : `${Deno.env.get('SITE_URL') ?? (isTestMode ? 'http://localhost:5173' : 'https://pulseplay.gg')}/wallet`;
+  // Never trust a client-supplied redirect (open-redirect risk): always return to our own site.
+  const siteUrl = (Deno.env.get('SITE_URL') ?? '').replace(/\/$/, '');
+  if (!siteUrl.startsWith('https://')) return json({ error: 'SITE_URL is not configured' }, 503);
+  const returnUrl = `${siteUrl}/wallet`;
   const callbackUrl = `${supabaseUrl.replace(/\/$/, '')}/functions/v1/paystack-callback`;
   meta.return_url = returnUrl;
 
   const { error: insertErr } = await adminClient.from('payment_orders').insert({
     user_id: user.id,
     provider: 'paystack',
-    mode: isTestMode ? 'test' : 'live',
+    mode: 'live',
     purpose,
     reference,
     amount_kobo: amountKobo,
@@ -174,6 +172,6 @@ Deno.serve(async (req) => {
     purpose,
     authorization_url: psJson.data.authorization_url,
     access_code: psJson.data.access_code,
-    mode: isTestMode ? 'test' : 'live',
+    mode: 'live',
   });
 });

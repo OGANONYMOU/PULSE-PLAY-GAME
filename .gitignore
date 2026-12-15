@@ -46,3 +46,9 @@ lint.txt
 supabase/.temp/
 supabase/prod_schema.sql
 .audit/
+
+# Local-only artifacts
+graphify-out/
+deno.lock
+supabase/.branches/
+*.log

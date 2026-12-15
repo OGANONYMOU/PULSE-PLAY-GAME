@@ -327,7 +327,7 @@ export function Profile(): React.ReactElement {
         setTourneyEntries((tData as unknown as TournamentItem[]) ?? []);
       } else { setNotFound(true); }
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : 'Failed to load profile');
+      setFetchError((err as { message?: string } | null)?.message || 'Failed to load profile'); // PostgrestError is not an Error instance
     } finally { setPageLoading(false); }
   }, [username, ownProfile, user]);
 
