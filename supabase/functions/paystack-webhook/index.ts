@@ -6,6 +6,7 @@
 //   - charge.dispute.create / charge.dispute.resolve (auto-freeze/unfreeze funds)
 //   - subscription.create / subscription.disable
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.98.0';
+import { getPaystackRuntimeConfig } from '../_shared/paystack-config.ts';
 
 async function verifyPaystackSignature(secret: string, rawBody: string, headerSig: string): Promise<boolean> {
   if (!secret || !headerSig) return false;
@@ -33,7 +34,14 @@ async function verifyPaystackSignature(secret: string, rawBody: string, headerSi
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
-  const paystackSecret = Deno.env.get('PAYSTACK_SECRET_KEY') ?? '';
+  const paystackConfig = getPaystackRuntimeConfig();
+  if ('error' in paystackConfig) {
+    return new Response(JSON.stringify({ error: paystackConfig.error }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  const { secret: paystackSecret, mode: paystackMode } = paystackConfig;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const sigHeader = req.headers.get('x-paystack-signature') ?? '';
@@ -58,25 +66,35 @@ Deno.serve(async (req) => {
     const amountKobo = Number(data?.amount ?? 0);
     const eventId = data?.id != null ? String(data.id) : null;
     const channel = String(data?.channel ?? '');
+    if (data?.status !== 'success' || data?.currency !== 'NGN' || !Number.isSafeInteger(amountKobo) || amountKobo <= 0) {
+      return new Response(JSON.stringify({ error: 'Invalid successful NGN charge payload' }), { status: 400 });
+    }
 
     // Check if this is an inbound Dedicated Virtual Account (DVA) bank transfer
     if (channel === 'dedicated_nuban') {
       const custCode = String(data?.customer?.customer_code ?? '');
       const { data: dva } = await adminClient
         .from('user_virtual_accounts')
-        .select('user_id')
+        .select('user_id, mode')
         .eq('customer_code', custCode)
         .maybeSingle();
 
-      if (dva?.user_id && amountKobo > 0) {
+      if (dva?.user_id && dva.mode !== paystackMode) {
+        return new Response(JSON.stringify({ received: true, ignored: 'payment_mode_mismatch' }), { status: 200 });
+      }
+      if (dva?.user_id) {
+        const dvaReference = reference || eventId;
+        if (!dvaReference) {
+          return new Response(JSON.stringify({ error: 'DVA charge is missing a stable payment reference' }), { status: 400 });
+        }
         const { data: creditRes, error } = await adminClient.rpc('credit_ngn_wallet', {
           p_user_id: dva.user_id,
           p_amount_kobo: amountKobo,
           p_tx_type: 'dva_deposit',
           p_ref_type: 'paystack_dva',
-          p_ref_id: reference || eventId || crypto.randomUUID(),
-          p_description: `Bank transfer deposit via Virtual Account (${reference})`,
-          p_metadata: { channel, paid_at: data?.paid_at ?? null },
+          p_ref_id: dvaReference,
+          p_description: `Bank transfer deposit via Virtual Account (${dvaReference})`,
+          p_metadata: { channel, paid_at: data?.paid_at ?? null, mode: paystackMode },
         });
         if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400 });
         return new Response(JSON.stringify({ received: true, settlement: creditRes }), { status: 200 });
@@ -89,23 +107,18 @@ Deno.serve(async (req) => {
 
     const { data: order } = await adminClient
       .from('payment_orders')
-      .select('id, user_id, purpose, amount_kobo, status, metadata')
+      .select('id, user_id, purpose, amount_kobo, currency, mode, status, metadata')
       .eq('reference', reference)
       .maybeSingle();
 
     if (!order) {
       return new Response(JSON.stringify({ error: `Payment order not found for reference ${reference}` }), { status: 400 });
     }
+    if (order.mode !== paystackMode || order.currency !== 'NGN' || amountKobo !== Number(order.amount_kobo)) {
+      return new Response(JSON.stringify({ error: 'Payment mode, currency, or amount mismatch' }), { status: 400 });
+    }
 
     if (order.purpose === 'ngn_deposit') {
-      if (amountKobo !== Number(order.amount_kobo)) {
-        return new Response(JSON.stringify({ error: 'Amount mismatch' }), { status: 400 });
-      }
-      await adminClient
-        .from('payment_orders')
-        .update({ status: 'succeeded', provider_event_id: eventId, paid_at: new Date().toISOString() })
-        .eq('id', order.id);
-
       const { data: creditRes, error } = await adminClient.rpc('credit_ngn_wallet', {
         p_user_id: order.user_id,
         p_amount_kobo: amountKobo,
@@ -116,19 +129,20 @@ Deno.serve(async (req) => {
         p_metadata: { channel, gateway_response: data?.gateway_response ?? null },
       });
       if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400 });
+      const { error: orderErr } = await adminClient
+        .from('payment_orders')
+        .update({ status: 'succeeded', provider_event_id: eventId, paid_at: new Date().toISOString() })
+        .eq('id', order.id);
+      if (orderErr) return new Response(JSON.stringify({ error: orderErr.message }), { status: 500 });
       return new Response(JSON.stringify({ received: true, settlement: creditRes }), { status: 200 });
     }
 
     if (order.purpose === 'subscription') {
-      await adminClient
-        .from('payment_orders')
-        .update({ status: 'succeeded', provider_event_id: eventId, paid_at: new Date().toISOString() })
-        .eq('id', order.id);
-
       const planSlug = String(order.metadata?.plan_slug ?? 'vip_monthly');
       const planName = String(order.metadata?.plan_name ?? 'PulsePlay VIP');
       const nextDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      await adminClient.from('user_subscriptions').insert({
+      const { error: subscriptionErr } = await adminClient.from('user_subscriptions').upsert({
+        payment_order_id: order.id,
         user_id: order.user_id,
         plan_slug: planSlug,
         plan_name: planName,
@@ -137,7 +151,13 @@ Deno.serve(async (req) => {
         interval: 'monthly',
         status: 'active',
         next_payment_date: nextDate,
-      });
+      }, { onConflict: 'payment_order_id', ignoreDuplicates: true });
+      if (subscriptionErr) return new Response(JSON.stringify({ error: subscriptionErr.message }), { status: 500 });
+      const { error: orderErr } = await adminClient
+        .from('payment_orders')
+        .update({ status: 'succeeded', provider_event_id: eventId, paid_at: new Date().toISOString() })
+        .eq('id', order.id);
+      if (orderErr) return new Response(JSON.stringify({ error: orderErr.message }), { status: 500 });
       return new Response(JSON.stringify({ received: true, subscription: 'active' }), { status: 200 });
     }
 

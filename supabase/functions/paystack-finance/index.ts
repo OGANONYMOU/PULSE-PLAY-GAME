@@ -9,6 +9,7 @@
 //   - refund_order (ADMIN/SUPER_ADMIN): Call Paystack POST /refund
 //   - create_subaccount (ADMIN/SUPER_ADMIN): Create Organizer Split Payment Subaccount via POST /subaccount
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.98.0';
+import { getPaystackRuntimeConfig } from '../_shared/paystack-config.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -40,14 +41,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const paystackSecret = Deno.env.get('PAYSTACK_SECRET_KEY') ?? '';
-  const paystackMode = (Deno.env.get('PAYSTACK_MODE') ?? 'test').toLowerCase();
-  const isTestMode = paystackMode !== 'live';
+  const paystackConfig = getPaystackRuntimeConfig();
+  if ('error' in paystackConfig) return json({ error: paystackConfig.error }, 503);
+  const { secret: paystackSecret, mode: paystackMode, isTestMode } = paystackConfig;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-
-  if (!paystackSecret) return json({ error: 'PAYSTACK_SECRET_KEY not configured' }, 503);
 
   const authHeader = req.headers.get('Authorization') ?? '';
   const userClient = createClient(supabaseUrl, anonKey, {
@@ -69,15 +68,18 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const action = String(body.action ?? '');
 
+  if (action === 'get_mode') return json({ mode: paystackMode });
+
   // 1. LIST BANKS
   if (action === 'list_banks') {
     const r = await psFetch(paystackSecret, '/bank?country=nigeria&perPage=100');
     if (r.ok && Array.isArray(r.data?.data)) {
       const banks = r.data.data.map((b: { name: string; code: string }) => ({ name: b.name, code: b.code }));
-      return json({ banks });
+      return json({ banks, mode: paystackMode });
     }
     // Fallback list of major Nigerian banks
     return json({
+      mode: paystackMode,
       banks: [
         { name: 'Access Bank', code: '044' },
         { name: 'GTBank', code: '058' },
@@ -158,7 +160,9 @@ Deno.serve(async (req) => {
       .select('*')
       .eq('user_id', user.id)
       .maybeSingle();
-    if (existing) return json({ virtual_account: existing, already_exists: true });
+    if (existing?.mode === paystackMode && existing.status === 'active') {
+      return json({ virtual_account: existing, already_exists: true, mode: paystackMode });
+    }
 
     let customerCode = '';
     const fullName = String(prof?.username || 'PulsePlay Player');
@@ -205,7 +209,7 @@ Deno.serve(async (req) => {
 
     const { data: created, error: insErr } = await adminClient
       .from('user_virtual_accounts')
-      .insert({
+      .upsert({
         user_id: user.id,
         customer_code: customerCode || `CUS_TEST_${user.id.slice(0, 8)}`,
         bank_name: bankName,
@@ -214,12 +218,12 @@ Deno.serve(async (req) => {
         dva_id: dvaId,
         mode: isTestMode ? 'test' : 'live',
         status: 'active',
-      })
+      }, { onConflict: 'user_id' })
       .select()
       .single();
 
     if (insErr) return json({ error: insErr.message }, 500);
-    return json({ virtual_account: created });
+    return json({ virtual_account: created, mode: paystackMode });
   }
 
   // 4. SIMULATE SANDBOX DVA INBOUND TRANSFER (test mode only — lets QA test instant DVA funding)

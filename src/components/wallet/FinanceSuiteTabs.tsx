@@ -10,8 +10,6 @@ import { Input } from '@/components/ui/input';
 import {
   callPaystackFinance,
   formatNairaFromKobo,
-  getPaystackKeyMode,
-  getPaystackPublicKey,
   initializePaystackNgnDeposit,
   initializePaystackSubscription,
   nairaToKobo,
@@ -74,6 +72,7 @@ interface Props {
 }
 
 type TabKey = 'fund' | 'convert' | 'transfer' | 'withdraw' | 'plans';
+type PaystackMode = 'test' | 'live' | 'unconfigured';
 
 const TABS: { key: TabKey; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'fund',     label: 'NGN & Virtual Account', Icon: Landmark },
@@ -95,6 +94,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
     transfers_enabled: true,
   });
   const [banks, setBanks] = useState<BankOption[]>([]);
+  const [paystackMode, setPaystackMode] = useState<PaystackMode>('unconfigured');
   const [savedBanks, setSavedBanks] = useState<SavedBank[]>([]);
   const [dva, setDva] = useState<VirtualAccount | null>(null);
   const [kyc, setKyc] = useState<KycRecord | null>(null);
@@ -122,7 +122,8 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
   const [kycNumber, setKycNumber] = useState('');
   const [kycName, setKycName] = useState('');
 
-  const isTestMode = getPaystackKeyMode(getPaystackPublicKey()) !== 'live';
+  const isTestMode = paystackMode === 'test';
+  const displayedDva = dva?.mode === paystackMode ? dva : null;
 
   const loadFinanceData = useCallback(async () => {
     const sb = supabaseUntyped;
@@ -147,8 +148,9 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
 
   useEffect(() => {
     loadFinanceData();
-    callPaystackFinance<{ banks: BankOption[] }>('list_banks')
+    callPaystackFinance<{ banks: BankOption[]; mode: 'test' | 'live' }>('list_banks')
       .then((r) => {
+        setPaystackMode(r.mode);
         if (Array.isArray(r.banks) && r.banks.length > 0) {
           const seen = new Set<string>();
           const unique = r.banks.filter((b) => {
@@ -160,6 +162,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
         }
       })
       .catch(() => {
+        setPaystackMode('unconfigured');
         setBanks([
           { name: 'GTBank', code: '058' },
           { name: 'Access Bank', code: '044' },
@@ -426,7 +429,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <CreditCard className="w-4 h-4 text-cyan-400" /> Fund NGN Cash Wallet (Paystack)
                 </h2>
                 <span className="text-[11px] font-semibold text-amber-300">
-                  {isTestMode ? 'SANDBOX / TEST MODE' : 'LIVE NGN'}
+                  {paystackMode === 'test' ? 'SANDBOX / TEST MODE' : paystackMode === 'live' ? 'LIVE NGN' : 'PAYMENTS UNAVAILABLE'}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -456,7 +459,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   placeholder="Enter NGN amount"
                   className="bg-black/40 border-white/15 text-white"
                 />
-                <Button type="submit" disabled={busy === 'fund'} className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold shrink-0">
+                <Button type="submit" disabled={busy === 'fund' || paystackMode === 'unconfigured'} className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold shrink-0">
                   {busy === 'fund' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Fund via Paystack'}
                 </Button>
               </div>
@@ -468,25 +471,25 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                 <h3 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
                   <Landmark className="w-4 h-4 text-emerald-400" /> Dedicated Virtual Account (Bank Transfer)
                 </h3>
-                {dva && (
+                {displayedDva && (
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 uppercase">
-                    {dva.status} ({dva.mode})
+                    {displayedDva.status} ({displayedDva.mode})
                   </span>
                 )}
               </div>
-              {dva ? (
+              {displayedDva ? (
                 <div className="rounded-xl bg-black/40 border border-emerald-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-white/70">{dva.bank_name}</p>
-                    <p className="font-orbitron text-xl font-black text-emerald-300 tracking-wider">{dva.account_number}</p>
-                    <p className="text-xs text-white/75">{dva.account_name}</p>
+                    <p className="text-xs text-white/70">{displayedDva.bank_name}</p>
+                    <p className="font-orbitron text-xl font-black text-emerald-300 tracking-wider">{displayedDva.account_number}</p>
+                    <p className="text-xs text-white/75">{displayedDva.account_name}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => { navigator.clipboard.writeText(dva.account_number); toast.success('Account number copied!'); }}
+                      onClick={() => { navigator.clipboard.writeText(displayedDva.account_number); toast.success('Account number copied!'); }}
                     >
                       <Copy className="w-3.5 h-3.5 mr-1" /> Copy
                     </Button>
@@ -508,7 +511,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <p className="text-xs text-white/70">
                     Get your personal Nigerian bank account number powered by Paystack DVA for instant bank-transfer deposits.
                   </p>
-                  <Button type="button" size="sm" disabled={busy === 'dva'} onClick={handleCreateDva} className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold shrink-0">
+                  <Button type="button" size="sm" disabled={busy === 'dva' || paystackMode === 'unconfigured'} onClick={handleCreateDva} className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold shrink-0">
                     {busy === 'dva' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Generate Virtual Account'}
                   </Button>
                 </div>

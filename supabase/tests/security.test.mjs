@@ -9,6 +9,7 @@ const U={alice:'00000000-0000-0000-0000-00000000000a',bob:'00000000-0000-0000-00
 const T='10000000-0000-0000-0000-000000000001', TFREE='10000000-0000-0000-0000-000000000002', TFULL='10000000-0000-0000-0000-000000000003';
 // fixtures the legacy files fail to create
 await db.exec(`create table if not exists public.xp_events(id uuid primary key default gen_random_uuid(), user_id uuid not null, event_type text not null, xp_gained int not null, meta jsonb not null default '{}', created_at timestamptz not null default now());
+create table if not exists public.user_subscriptions(id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id), plan_slug text not null, plan_name text not null, subscription_code text, amount_kobo bigint not null, interval text not null default 'monthly', status text not null default 'active', next_payment_date timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
  create or replace function public.xp_to_level(p_xp integer) returns integer language sql immutable as $$ select greatest(1, floor(sqrt(greatest(0,p_xp)::float/100))::integer+1) $$;
  alter table public.profiles add column if not exists xp int not null default 0, add column if not exists level int not null default 1, add column if not exists gamercred_score int not null default 0;
  alter table public.profiles drop constraint if exists profiles_role_check; alter table public.profiles add constraint profiles_role_check check (role in ('USER','MODERATOR','ADMIN','SUPER_ADMIN'));
@@ -139,6 +140,10 @@ r=await tryq(U.alice,"select email,phone from public.profiles where id=$1",[U.al
 check('authenticated cannot select email column directly (even own)', !r.ok, JSON.stringify(r));
 r=await tryq(U.alice,"select email,phone,first_name from public.my_profile");
 check('my_profile returns own email/phone and only own row', r.ok && r.rows.length===1 && r.rows[0].email==='alice@x.test', JSON.stringify(r));
+const myProfileOptions = await sup("select reloptions from pg_class where oid='public.my_profile'::regclass");
+check('my_profile uses owner permissions for its scoped PII query',
+  (myProfileOptions[0]?.reloptions ?? []).includes('security_invoker=false'),
+  JSON.stringify(myProfileOptions));
 r=await tryq(U.alice,"select * from public.admin_profiles");
 check('admin_profiles empty for normal users', r.ok && r.rows.length===0, JSON.stringify(r));
 r=await tryq(U.mod,"select email from public.admin_profiles where id=$1",[U.alice]);
@@ -478,6 +483,11 @@ const pay1=(await sup("select public.credit_paystack_order('PP-TEST-1000',100000
 check('Paystack: valid settlement credits entry_tokens bucket', pay1.already_settled===false && pay1.tokens_credited===1000, JSON.stringify(pay1));
 const pay2=(await sup("select public.credit_paystack_order('PP-TEST-1000',100000,'evt-ok','{}') as res"))[0].res;
 check('Paystack: webhook retry is idempotent (0 double-credit)', pay2.already_settled===true && pay2.tokens_credited===0, JSON.stringify(pay2));
+const subscriptionOrder=(await sup("select id from public.payment_orders where reference='PP-TEST-1000'"))[0].id;
+await sup("insert into public.user_subscriptions(payment_order_id,user_id,plan_slug,plan_name,subscription_code,amount_kobo) values($1,$2,'vip_monthly','VIP','PP-TEST-1000',100000)",[subscriptionOrder,U.bob]);
+let duplicateSubscriptionBlocked=false;
+try { await sup("insert into public.user_subscriptions(payment_order_id,user_id,plan_slug,plan_name,subscription_code,amount_kobo) values($1,$2,'vip_monthly','VIP','PP-TEST-1000',100000)",[subscriptionOrder,U.bob]); } catch { duplicateSubscriptionBlocked=true; }
+check('Paystack: subscription settlement is unique per payment order', duplicateSubscriptionBlocked);
 r=await tryq(U.eve,"select count(*)::int c from public.payment_orders where reference='PP-TEST-1000'");
 check('Paystack: unrelated user cannot read another user payment order', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
 

@@ -7,6 +7,13 @@ with checks(name, ok, warn_only) as (values
   ('anon cannot read profiles.email', not has_column_privilege('anon', 'public.profiles', 'email', 'select'), false),
   ('anon cannot read profiles.phone', not has_column_privilege('anon', 'public.profiles', 'phone', 'select'), false),
   ('signed-in users cannot read other people''s email via profiles', not has_column_privilege('authenticated', 'public.profiles', 'email', 'select'), false),
+  ('private profile views run with their scoped view-owner permissions',
+     exists (select 1 from pg_class where oid = 'public.my_profile'::regclass
+             and coalesce(reloptions, '{}') @> array['security_invoker=false'])
+     and exists (select 1 from pg_class where oid = 'public.admin_profiles'::regclass
+                 and coalesce(reloptions, '{}') @> array['security_invoker=false'])
+     and not has_table_privilege('anon', 'public.my_profile', 'select')
+     and not has_table_privilege('anon', 'public.admin_profiles', 'select'), false),
   ('profile write guard trigger is installed',
      exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
              where c.relname = 'profiles' and not t.tgisinternal and t.tgname ilike '%guard%'), false),

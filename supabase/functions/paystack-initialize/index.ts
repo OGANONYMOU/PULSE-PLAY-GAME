@@ -5,6 +5,7 @@
 //   - purpose: 'subscription' (vip_monthly / organizer_pro_monthly -> activates user_subscriptions)
 //   - optional organizer_subaccount_code for Paystack Split Payments
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.98.0';
+import { getPaystackRuntimeConfig } from '../_shared/paystack-config.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -35,19 +36,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const paystackSecret = Deno.env.get('PAYSTACK_SECRET_KEY') ?? '';
-  const paystackMode = (Deno.env.get('PAYSTACK_MODE') ?? 'test').toLowerCase();
-  const isTestMode = paystackMode !== 'live';
+  const paystackConfig = getPaystackRuntimeConfig();
+  if ('error' in paystackConfig) return json({ error: paystackConfig.error }, 503);
+  const { secret: paystackSecret, mode: paystackMode, isTestMode } = paystackConfig;
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-
-  if (!paystackSecret) {
-    return json({ error: 'Paystack is not configured on this environment yet (missing PAYSTACK_SECRET_KEY).' }, 503);
-  }
-  if (isTestMode && !paystackSecret.startsWith('sk_test_')) {
-    return json({ error: 'Sandbox safety guard: PAYSTACK_SECRET_KEY must be an sk_test_ key while PAYSTACK_MODE=test.' }, 500);
-  }
 
   const authHeader = req.headers.get('Authorization') ?? '';
   const userClient = createClient(supabaseUrl, anonKey, {

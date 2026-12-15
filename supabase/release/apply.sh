@@ -11,6 +11,7 @@ PROJECT_REF="vtvxbqxvbfbsnccraewq"
 TARGET="${TARGET:-linked}"                      # linked = the real project; local = the test replica (used by the test suite)
 MIGS=(
   20261215000001_clip_reposts
+  20261215000002_enable_required_realtime
   20260711000001_fix_tournament_staff_rls_recursion
   20260711000002_fix_audit_logs_schema_drift
   20260711000003_fix_profiles_gamercred_and_moderation_columns
@@ -18,6 +19,8 @@ MIGS=(
   20260711000005_add_br_scoring_configs
   20260711000006_add_matches_score_details
   20261126000001_security_hardening
+  20261215000003_restore_private_profile_view_access
+  20261215000004_idempotent_subscription_settlement
   20261126000002_storage_and_economy_integrity
   20261126000003_legacy_policy_cleanup
   20261126000004_schema_drift_fixes

@@ -23,20 +23,6 @@ export const PAYSTACK_TOKEN_PACKS: PaystackTokenPack[] = [
   { id: 'pack_5000', naira: 5000, amountKobo: 500_000, tokens: 5000, label: 'Pro Season Pack' },
 ];
 
-export type PaystackKeyMode = 'test' | 'live' | 'unconfigured' | 'invalid';
-
-export function getPaystackPublicKey(): string {
-  return (import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ?? '').trim();
-}
-
-export function getPaystackKeyMode(publicKey: string): PaystackKeyMode {
-  const k = publicKey.trim();
-  if (!k) return 'unconfigured';
-  if (k.startsWith('pk_test_')) return 'test';
-  if (k.startsWith('pk_live_')) return 'live';
-  return 'invalid';
-}
-
 export function nairaToKobo(naira: number): number {
   if (!Number.isFinite(naira) || naira <= 0) return 0;
   return Math.round(naira * 100);

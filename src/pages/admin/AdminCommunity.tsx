@@ -660,7 +660,7 @@ export function AdminCommunity(): React.JSX.Element {
     
     // Subscribe to post reports
     const reportsChannel = subscriptionManager.subscribe({
-      table: 'post_reports',
+      table: 'content_reports',
       event: 'INSERT',
       callback: () => {
         toast.warning('New content report received');

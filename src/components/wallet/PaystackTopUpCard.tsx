@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { CreditCard, ShieldCheck, Loader2, CheckCircle2, Clock, XCircle, FlaskConical } from 'lucide-react';
+import { CreditCard, ShieldCheck, Loader2, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { supabaseUntyped } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import {
   PAYSTACK_TOKEN_PACKS,
-  getPaystackPublicKey,
-  getPaystackKeyMode,
+  callPaystackFinance,
   initializePaystackTopUp,
   koboToNaira,
   type PaystackTokenPack,
@@ -34,8 +33,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
   const [selectedPack, setSelectedPack] = useState<PaystackTokenPack['id']>('pack_1000');
   const [submitting, setSubmitting] = useState(false);
   const [orders, setOrders] = useState<PaymentOrderRow[]>([]);
-
-  const keyMode = getPaystackKeyMode(getPaystackPublicKey());
+  const [paystackMode, setPaystackMode] = useState<'test' | 'live' | 'unconfigured'>('unconfigured');
 
   const loadOrders = useCallback(async () => {
     const { data } = await supabaseUntyped
@@ -49,6 +47,9 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
 
   useEffect(() => {
     loadOrders();
+    callPaystackFinance<{ mode: 'test' | 'live' }>('get_mode')
+      .then(({ mode }) => setPaystackMode(mode))
+      .catch(() => setPaystackMode('unconfigured'));
     const params = new URLSearchParams(window.location.search);
     if (params.get('reference') || params.get('paystack_ref')) {
       toast.info('Payment callback received — refreshing Entry Tokens balance…');
@@ -82,8 +83,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
           </h2>
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-black">
-          <FlaskConical className="w-3 h-3" />
-          {keyMode === 'live' ? 'LIVE' : 'SANDBOX / TEST MODE'}
+          {paystackMode === 'live' ? 'LIVE' : paystackMode === 'test' ? 'SANDBOX / TEST MODE' : 'PAYMENTS UNAVAILABLE'}
         </span>
       </div>
 
@@ -126,7 +126,7 @@ export function PaystackTopUpCard({ userId, onSettled }: PaystackTopUpCardProps)
         <Button
           type="button"
           onClick={handleCheckout}
-          disabled={submitting}
+          disabled={submitting || paystackMode === 'unconfigured'}
           className="bg-cyan-400 hover:bg-cyan-300 text-black font-bold shrink-0"
         >
           {submitting ? (

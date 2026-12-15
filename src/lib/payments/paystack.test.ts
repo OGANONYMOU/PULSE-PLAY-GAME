@@ -1,20 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   PAYSTACK_TOKEN_PACKS,
-  getPaystackKeyMode,
   nairaToKobo,
   koboToNaira,
   verifyPaystackHmac512,
 } from './paystack';
 
 describe('paystack helpers', () => {
-  it('detects sandbox (pk_test_), live (pk_live_), unconfigured, and invalid keys', () => {
-    expect(getPaystackKeyMode('pk_test_1234567890')).toBe('test');
-    expect(getPaystackKeyMode('pk_live_1234567890')).toBe('live');
-    expect(getPaystackKeyMode('')).toBe('unconfigured');
-    expect(getPaystackKeyMode('sk_test_never_put_secret_in_frontend')).toBe('invalid');
-  });
-
   it('converts Naira <-> Kobo accurately and validates pack math', () => {
     expect(nairaToKobo(1000)).toBe(100_000);
     expect(koboToNaira(250_000)).toBe(2500);
