@@ -99,6 +99,10 @@ async function exploits(label){
   // staff cannot seat a player free into a paid event
   r=await tryq(U.mod,"insert into public.tournament_participants(tournament_id,user_id,status) values($1,$2,'joined')",[T,U.bob]);
   R.push(['3c staff seats player free into paid tournament (direct insert)',r.ok]); await sup("delete from public.tournament_participants");
+  // staff cannot insert into a free event then move the row into a paid one
+  await sup("insert into public.tournament_participants(tournament_id,user_id,status) values($1,$2,'joined')".replace('$1',`'${TFREE}'`).replace('$2',`'${U.bob}'`));
+  r=await tryq(U.mod,"update public.tournament_participants set tournament_id=$1 where user_id=$2",[T,U.bob]);
+  R.push(['3d staff moves participant from free to paid tournament (direct update)',r.ok]); await sup("delete from public.tournament_participants");
   // 7 anon can call internal RPC
   r=await tryq(null,"select public.resolve_stale_disputes()");
   R.push(['5 anon calls internal RPC resolve_stale_disputes',r.ok]);
