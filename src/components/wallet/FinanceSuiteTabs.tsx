@@ -74,6 +74,9 @@ interface Props {
 type TabKey = 'fund' | 'convert' | 'transfer' | 'withdraw' | 'plans';
 type PaystackMode = 'test' | 'live' | 'unconfigured';
 
+const kycLabel = 'flex flex-col gap-1.5 text-[11px] font-semibold text-white/70';
+const kycField = 'h-11 w-full rounded-lg bg-black/40 border border-white/15 px-3 text-sm text-white';
+
 const TABS: { key: TabKey; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'fund',     label: 'NGN & Virtual Account', Icon: Landmark },
   { key: 'convert',  label: 'Convert NGN ↔ PP',      Icon: ArrowLeftRight },
@@ -520,7 +523,7 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <ShieldCheck className="w-4 h-4 text-purple-400" /> KYC Identity Verification (BVN)
                 </h3>
                 {kyc && (
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${kyc.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${kyc.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : kyc.status === 'rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}`}>
                     {kyc.status}
                   </span>
                 )}
@@ -530,46 +533,71 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
                   <CheckCircle2 className="w-4 h-4" /> Verified {kyc.id_type.toUpperCase()} ending in ****{kyc.id_last4} ({kyc.full_name}). High-value withdrawals unlocked.
                 </p>
               ) : (
-                <form onSubmit={handleSubmitKyc} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select
-                    aria-label="Your bank"
-                    value={kycBank}
-                    onChange={(e) => setKycBank(e.target.value)}
-                    className="rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white"
-                  >
-                    {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
-                  </select>
-                  <Input
-                    aria-label="10-digit account number"
-                    value={kycAccount}
-                    onChange={(e) => setKycAccount(e.target.value)}
-                    placeholder="Account number"
-                    inputMode="numeric"
-                    maxLength={10}
-                    required
-                    className="bg-black/40 border-white/15 text-white text-xs"
-                  />
-                  <Input
-                    aria-label="Full legal name"
-                    value={kycName}
-                    onChange={(e) => setKycName(e.target.value)}
-                    placeholder="Full Legal Name"
-                    required
-                    className="bg-black/40 border-white/15 text-white text-xs"
-                  />
-                  <Input
-                    aria-label="11-digit BVN"
-                    value={kycNumber}
-                    onChange={(e) => setKycNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
-                    placeholder="11-digit BVN"
-                    required
-                    minLength={11}
-                    maxLength={11}
-                    className="bg-black/40 border-white/15 text-white text-xs"
-                  />
-                  <Button type="submit" disabled={busy === 'kyc'} className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">
-                    {busy === 'kyc' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify KYC'}
-                  </Button>
+                <form onSubmit={handleSubmitKyc} className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-4">
+                  <p className="text-xs text-white/60">
+                    Use the bank account linked to your BVN. We check it with Paystack, usually within seconds.
+                  </p>
+                  {kyc?.status === 'rejected' && (
+                    <p role="alert" className="text-xs text-rose-300">
+                      We could not verify those details. Check your name, account number and BVN, then try again.
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className={kycLabel}>
+                      Bank
+                      <select value={kycBank} onChange={(e) => setKycBank(e.target.value)} className={kycField}>
+                        {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
+                      </select>
+                    </label>
+                    <label className={kycLabel}>
+                      Account number
+                      <Input
+                        value={kycAccount}
+                        onChange={(e) => setKycAccount(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                        placeholder="10 digits"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        required
+                        minLength={10}
+                        className={kycField}
+                      />
+                    </label>
+                    <label className={kycLabel}>
+                      Full name, as on your bank account
+                      <Input
+                        value={kycName}
+                        onChange={(e) => setKycName(e.target.value)}
+                        placeholder="First and last name"
+                        autoComplete="name"
+                        required
+                        className={kycField}
+                      />
+                    </label>
+                    <label className={kycLabel}>
+                      BVN
+                      <Input
+                        value={kycNumber}
+                        onChange={(e) => setKycNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                        placeholder="11 digits"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        required
+                        minLength={11}
+                        className={kycField}
+                      />
+                    </label>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span className="text-[11px] text-white/60 flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      We keep only the last 4 digits of your BVN.
+                    </span>
+                    <Button type="submit" disabled={busy === 'kyc'} className="h-11 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:px-8">
+                      {busy === 'kyc'
+                        ? <><Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> Checking…</>
+                        : 'Verify identity'}
+                    </Button>
+                  </div>
                 </form>
               )}
             </div>
