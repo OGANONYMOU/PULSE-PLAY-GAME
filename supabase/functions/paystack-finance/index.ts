@@ -288,10 +288,10 @@ Deno.serve(async (req) => {
     const { data: current } = await adminClient
       .from('user_kyc_verifications').select('*').eq('user_id', user.id).maybeSingle();
     if (current?.status === 'verified') return json({ kyc: current });
-    // One check at a time, so a result can't land on details submitted after it was requested.
-    if (current?.status === 'pending' && String(current.provider_ref).startsWith('CUS_')
-        && Date.now() - Date.parse(current.created_at) < 120_000) {
-      return json({ error: 'Your verification is still being checked' }, 429);
+    // One attempt a minute (two while a check is in flight): no stale results, no BVN guessing.
+    const age = current ? Date.now() - Date.parse(current.created_at) : Infinity;
+    if (age < (current?.status === 'pending' ? 120_000 : 60_000)) {
+      return json({ error: 'Please wait a minute before trying again' }, 429);
     }
 
     // ponytail: keyed with the service-role key; rotating it forgets old fingerprints.
@@ -299,7 +299,14 @@ Deno.serve(async (req) => {
     const bvnHash = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(bvn))), (b) => b.toString(16).padStart(2, '0')).join('');
     const { data: taken } = await adminClient
       .from('user_kyc_verifications').select('id').eq('bvn_hash', bvnHash).eq('status', 'verified').neq('user_id', user.id).limit(1).maybeSingle();
-    if (taken) return json({ error: 'This BVN is already verified on another account' }, 409);
+    if (taken) {
+      // Same answer as any failed check, so this can't be used to find out whose BVN is registered.
+      await adminClient.from('user_kyc_verifications').upsert({
+        user_id: user.id, id_type: 'bvn', id_last4: bvn.slice(-4), full_name: [first, middle, last].filter(Boolean).join(' '),
+        status: 'rejected', admin_notes: 'BVN already used', created_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
+      return json({ error: 'We could not verify those details' }, 400);
+    }
 
     const names = { first_name: first, last_name: last, ...(middle ? { middle_name: middle } : {}) };
     const cust = await psFetch(paystackSecret, '/customer', 'POST', { email: user.email, ...names });
