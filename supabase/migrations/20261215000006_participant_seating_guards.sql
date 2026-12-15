@@ -20,8 +20,8 @@ begin
       raise exception 'paid tournaments can only be joined through join_tournament()' using errcode = '42501';
     end if;
   else
-    if new.tournament_id is distinct from old.tournament_id then
-      raise exception 'participants cannot be moved between tournaments directly' using errcode = '42501';
+    if new.tournament_id is distinct from old.tournament_id or new.user_id is distinct from old.user_id then
+      raise exception 'participants cannot be moved or reassigned directly' using errcode = '42501';
     end if;
     if old.status in ('withdrawn', 'dropped') and new.status not in ('withdrawn', 'dropped') then
       raise exception 'participants cannot be reinstated directly' using errcode = '42501';
