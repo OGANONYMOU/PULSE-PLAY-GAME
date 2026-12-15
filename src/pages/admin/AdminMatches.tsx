@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { writeAuditLog } from '@/lib/auditLog';
 import { useAuth } from '@/contexts/AuthContext';
+import { uploadProof, safeExt, sha256Hex } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type MatchStatus =
@@ -54,7 +56,7 @@ const STATUS_META: Record<MatchStatus, { label: string; icon: React.ElementType;
   disputed       : { label: 'Disputed',       icon: AlertTriangle, color: 'text-red-400',    bg: 'bg-red-500/12 border-red-500/25'      },
   verified       : { label: 'Verified',       icon: CheckCircle,   color: 'text-cyan-400',   bg: 'bg-cyan-500/12 border-cyan-500/25'    },
   settled        : { label: 'Settled',        icon: Shield,        color: 'text-purple-400', bg: 'bg-purple-500/12 border-purple-500/25'},
-  canceled       : { label: 'Canceled',       icon: XCircle,       color: 'text-white/30',   bg: 'bg-white/5 border-white/10'           },
+  canceled       : { label: 'Canceled',       icon: XCircle,       color: 'text-white/60',   bg: 'bg-white/5 border-border'           },
 };
 
 const TRANSITION_LABELS: Partial<Record<MatchStatus, string>> = {
@@ -96,25 +98,25 @@ function NewMatchModal(p: {
     setSaving(false);
   };
 
-  const inputCls = 'bg-white/5 border-white/10 text-white placeholder:text-white/25 focus:border-cyan-500/50 h-9 text-sm';
+  const inputCls = 'bg-white/5 border-border text-white placeholder:text-white/50 focus:border-cyan-500/50 h-9 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <ModalShell label="Edit match" onClose={p.onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.18 }}
-        className="w-full max-w-md bg-card border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/8">
+        className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
             <Layers className="w-4 h-4 text-purple-400" />Schedule Match
           </h2>
-          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs text-white/50 uppercase tracking-wider">Tournament</label>
             <select value={tournamentId} onChange={e => setTournamentId(e.target.value)}
-              className="bg-white/5 border border-white/10 text-white rounded-lg px-3 h-9 text-sm focus:outline-none focus:border-cyan-500/50">
-              <option value="" className="bg-card text-white/40">Select tournament…</option>
+              className="bg-white/5 border border-border text-white rounded-lg px-3 h-9 text-sm focus:outline-none focus:border-cyan-500/50">
+              <option value="" className="bg-card text-white/60">Select tournament…</option>
               {p.tournaments.map(t => <option key={t.id} value={t.id} className="bg-card">{t.name}</option>)}
             </select>
           </div>
@@ -123,15 +125,15 @@ function NewMatchModal(p: {
             <Input type="number" value={round} min={1} onChange={e => setRound(Number(e.target.value))} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/8">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
           <Button variant="ghost" size="sm" onClick={p.onClose} className="text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={save} disabled={saving}
-            className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}Schedule
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -170,19 +172,19 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
   return (
     <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-[#0a0a16]/98 border-l border-white/10 backdrop-blur-2xl flex flex-col shadow-2xl">
+      className="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-card border-l border-border backdrop-blur-2xl flex flex-col shadow-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 flex-shrink-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-purple-500/20 flex items-center justify-center">
             <Layers className="w-4 h-4 text-purple-400" />
           </div>
           <div>
             <p className="font-orbitron font-bold text-sm text-white">Round {p.match.round}</p>
-            <p className="text-[10px] text-white/35 truncate max-w-[180px]">{p.match.tournaments?.name}</p>
+            <p className="text-[11px] text-white/60 truncate max-w-[180px]">{p.match.tournaments?.name}</p>
           </div>
         </div>
-        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/8 flex items-center justify-center text-white/35 hover:text-white">
+        <button onClick={p.onClose} className="w-8 h-8 rounded-xl hover:bg-white/[0.08] flex items-center justify-center text-white/60 hover:text-white">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -193,7 +195,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
           <StatusIcon className={'w-5 h-5 ' + meta.color} />
           <div>
             <p className={'font-bold text-sm ' + meta.color}>{meta.label}</p>
-            <p className="text-[11px] text-white/35 mt-0.5">
+            <p className="text-[11px] text-white/60 mt-0.5">
               {p.match.started_at ? `Started ${new Date(p.match.started_at).toLocaleString()}` : 'Not started'}
             </p>
           </div>
@@ -201,7 +203,7 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
 
         {/* State machine diagram */}
         <div>
-          <p className="text-[11px] text-white/30 uppercase tracking-wider mb-3 font-mono">State Machine</p>
+          <p className="text-[11px] text-white/60 uppercase tracking-wider mb-3 font-mono">State Machine</p>
           <div className="space-y-1.5">
             {(['scheduled','in_progress','awaiting_proof','disputed','verified','settled','canceled'] as MatchStatus[]).map((s) => {
               const m = STATUS_META[s];
@@ -209,10 +211,10 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
               const isCurrent = s === p.match.status;
               return (
                 <div key={s} className={'flex items-center gap-2.5 px-3 py-2 rounded-xl border ' +
-                  (isCurrent ? m.bg + ' ' + m.color : 'border-white/5 text-white/20')}>
-                  <Icon className={'w-3.5 h-3.5 flex-shrink-0 ' + (isCurrent ? m.color : 'text-white/15')} />
-                  <span className={'text-xs font-medium ' + (isCurrent ? '' : 'text-white/20')}>{m.label}</span>
-                  {isCurrent && <span className="ml-auto text-[9px] font-mono text-white/40">CURRENT</span>}
+                  (isCurrent ? m.bg + ' ' + m.color : 'border-border text-white/60')}>
+                  <Icon className={'w-3.5 h-3.5 flex-shrink-0 ' + (isCurrent ? m.color : 'text-white/50')} />
+                  <span className={'text-xs font-medium ' + (isCurrent ? '' : 'text-white/60')}>{m.label}</span>
+                  {isCurrent && <span className="ml-auto text-[11px] font-mono text-white/60">CURRENT</span>}
                 </div>
               );
             })}
@@ -238,13 +240,13 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
 
         {/* Metadata */}
         <div className="space-y-2 text-xs">
-          <div className="flex justify-between text-white/35">
+          <div className="flex justify-between text-white/60">
             <span>Match ID</span><span className="font-mono text-white/50 truncate max-w-[180px]">{p.match.id}</span>
           </div>
-          <div className="flex justify-between text-white/35">
+          <div className="flex justify-between text-white/60">
             <span>Game</span><span className="text-white/60">{p.match.tournaments?.games?.icon} {p.match.tournaments?.games?.name ?? '—'}</span>
           </div>
-          <div className="flex justify-between text-white/35">
+          <div className="flex justify-between text-white/60">
             <span>Created</span><span className="text-white/50">{new Date(p.match.created_at).toLocaleDateString()}</span>
           </div>
         </div>
@@ -252,8 +254,8 @@ function MatchDrawer(p: { match: Match; onClose: () => void; onUpdated: () => vo
 
       {/* Actions */}
       {allowed.length > 0 && (
-        <div className="flex-shrink-0 border-t border-white/8 p-4 space-y-2">
-          <p className="text-[10px] text-white/25 uppercase tracking-wider font-mono mb-2">Transition to</p>
+        <div className="flex-shrink-0 border-t border-border p-4 space-y-2">
+          <p className="text-[11px] text-white/60 uppercase tracking-wider font-mono mb-2">Transition to</p>
           {allowed.map((next) => (
             <Button key={next} size="sm" variant="outline" onClick={() => transition(next)}
               disabled={!!transitioning}
@@ -318,27 +320,27 @@ export function AdminMatches(): React.ReactElement {
   );
 
   return (
-    <div className="p-5 sm:p-7 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Matches</h1>
-          <p className="text-white/35 text-sm">
+          <p className="text-white/60 text-sm">
             {counts['in_progress'] ?? 0} live · {counts['awaiting_proof'] ?? 0} awaiting proof · {counts['disputed'] ?? 0} disputed
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
-              className="pl-8 h-9 bg-white/5 border-white/10 text-white placeholder:text-white/25 text-sm w-40" />
+              className="pl-8 h-9 bg-white/5 border-border text-white placeholder:text-white/50 text-sm w-40" />
           </div>
-          <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/40 hover:text-white h-9 w-9 p-0">
+          <Button variant="ghost" size="sm" onClick={load} disabled={loading} className="text-white/60 hover:text-white h-9 w-9 p-0">
             <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
           </Button>
           <Button size="sm" onClick={() => setShowNew(true)}
-            className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold h-9 gap-2">
+            className="bg-primary text-white text-xs font-bold h-9 gap-2">
             <Plus className="w-3.5 h-3.5" />New Match
           </Button>
         </div>
@@ -350,8 +352,8 @@ export function AdminMatches(): React.ReactElement {
           <button key={s} onClick={() => setStatusFilter(s)}
             className={'px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ' +
               (statusFilter === s
-                ? (s === 'all' ? 'bg-white/15 border-white/20 text-white' : STATUS_META[s as MatchStatus].bg + ' ' + STATUS_META[s as MatchStatus].color)
-                : 'border-white/8 text-white/35 hover:border-white/15 hover:text-white/60')}>
+                ? (s === 'all' ? 'bg-white/15 border-border text-white' : STATUS_META[s as MatchStatus].bg + ' ' + STATUS_META[s as MatchStatus].color)
+                : 'border-border text-white/60 hover:border-foreground/30 hover:text-white/60')}>
             {s === 'all' ? `All (${matches.length})` : `${STATUS_META[s as MatchStatus].label} (${counts[s] ?? 0})`}
           </button>
         ))}
@@ -362,11 +364,11 @@ export function AdminMatches(): React.ReactElement {
         <div className="space-y-2">{[1,2,3,4].map(i => <div key={i} className="h-16 rounded-xl bg-white/5 animate-pulse" />)}</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
-          <Layers className="w-12 h-12 mx-auto text-white/15 mb-4" />
-          <p className="text-white/35 text-sm mb-4">{search ? 'No matches found.' : 'No matches yet. Schedule the first one.'}</p>
+          <Layers className="w-12 h-12 mx-auto text-white/50 mb-4" />
+          <p className="text-white/60 text-sm mb-4">{search ? 'No matches found.' : 'No matches yet. Schedule the first one.'}</p>
           {!search && (
             <Button size="sm" onClick={() => setShowNew(true)}
-              className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold gap-2">
+              className="bg-primary text-white text-xs font-bold gap-2">
               <Plus className="w-3.5 h-3.5" />Schedule Match
             </Button>
           )}
@@ -380,22 +382,22 @@ export function AdminMatches(): React.ReactElement {
               <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
                 onClick={() => setSelected(m)}
-                className="p-4 rounded-xl bg-white/3 border border-white/8 hover:border-white/15 hover:bg-white/5 transition-all cursor-pointer group flex items-center gap-4">
+                className="p-4 rounded-xl bg-white/[0.03] border border-border hover:border-foreground/30 hover:bg-white/5 transition-all cursor-pointer group flex items-center gap-4">
                 <div className={'w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ' + meta.bg}>
                   <StatusIcon className={'w-4 h-4 ' + meta.color} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-sm font-bold text-white">{m.tournaments?.name ?? '—'}</span>
-                    <span className="text-[10px] text-white/30">Round {m.round}</span>
+                    <span className="text-[11px] text-white/60">Round {m.round}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] text-white/35">
+                  <div className="flex items-center gap-3 text-[11px] text-white/60">
                     <span className={'font-medium ' + meta.color}>{meta.label}</span>
                     {m.tournaments?.games?.icon && <span>{m.tournaments.games.icon} {m.tournaments.games.name}</span>}
                     {m.proof_due_at && <span className="text-yellow-400/70">Due {new Date(m.proof_due_at).toLocaleDateString()}</span>}
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors flex-shrink-0" />
+                <ChevronRight className="w-4 h-4 text-white/60 group-hover:text-white/50 transition-colors flex-shrink-0" />
               </motion.div>
             );
           })}
@@ -405,12 +407,12 @@ export function AdminMatches(): React.ReactElement {
       {/* Drawers + Modals */}
       <AnimatePresence>
         {selected && (
-          <>
+          <ModalShell label="Match details" onClose={() => setSelected(null)}>
             <motion.div key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 bg-black/50" onClick={() => setSelected(null)} />
             <MatchDrawer key="drawer" match={selected} onClose={() => setSelected(null)}
               onUpdated={() => { load(); setSelected(null); }} />
-          </>
+          </ModalShell>
         )}
         {showNew && (
           <NewMatchModal key="new" tournaments={tournaments} onClose={() => setShowNew(false)} onSaved={load} />
@@ -436,21 +438,22 @@ export function EvidenceUploadModal(p: {
   const upload = async () => {
     if (!file || !user) { toast.error('Select a file first.'); return; }
     setUploading(true);
-    const ext = file.name.split('.').pop() ?? 'bin';
-    const path = `evidence/${p.matchId}/${user.id}-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: false });
-    if (upErr) { toast.error('Upload failed: ' + upErr.message); setUploading(false); return; }
-
-    // Compute a simple client-side "hash" (pseudo — real SHA256 done server-side by a worker)
-    // We store the file size as a placeholder; real implementation uses a BFF worker
-    const sha256_placeholder = `client-${file.size}-${file.lastModified}`;
+    const path = `evidence/${p.matchId}/${user.id}-${Date.now()}.${safeExt(file.name, 'bin')}`;
+    try {
+      await uploadProof(path, file);            // private bucket only
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Upload failed');
+      setUploading(false);
+      return;
+    }
+    const sha256 = await sha256Hex(file);
 
     const { error: dbErr } = await supabase.from('evidence_objects').insert({
       match_id   : p.matchId,
       user_id    : user.id,
       kind,
       object_key : path,
-      sha256     : sha256_placeholder,
+      sha256,
     } as never);
 
     if (dbErr) {
@@ -467,15 +470,15 @@ export function EvidenceUploadModal(p: {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <ModalShell label="Submit evidence" onClose={p.onClose} className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.16 }}
-        className="w-full max-w-md bg-card border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/8">
+        className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="font-orbitron font-bold text-sm text-white flex items-center gap-2">
             <FileText className="w-4 h-4 text-blue-400" />Submit Evidence
           </h2>
-          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white">
+          <button onClick={p.onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -486,7 +489,7 @@ export function EvidenceUploadModal(p: {
               {(['screenshot','video','log','other'] as const).map(k => (
                 <button key={k} onClick={() => setKind(k)}
                   className={'px-3 py-2 rounded-xl border text-xs font-semibold transition-all capitalize ' +
-                    (kind === k ? 'bg-blue-500/20 border-blue-500/40 text-blue-400' : 'border-white/10 text-white/35 hover:border-white/20')}>
+                    (kind === k ? 'bg-blue-500/20 border-blue-500/40 text-blue-400' : 'border-border text-white/60 hover:border-foreground/30')}>
                   {k}
                 </button>
               ))}
@@ -500,7 +503,7 @@ export function EvidenceUploadModal(p: {
               onChange={e => setFile(e.target.files?.[0] ?? null)}
               className="hidden" />
             <button onClick={() => fileRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed border-white/15 hover:border-white/30 text-white/40 hover:text-white/70 transition-all">
+              className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed border-border hover:border-foreground/30 text-white/60 hover:text-white/70 transition-all">
               <FileText className="w-6 h-6" />
               {file ? (
                 <span className="text-xs text-white/70 font-medium">{file.name}</span>
@@ -511,20 +514,20 @@ export function EvidenceUploadModal(p: {
           </div>
 
           <div className="p-3 rounded-xl bg-blue-500/8 border border-blue-500/15">
-            <p className="text-[10px] text-blue-400/70">
-              ⚠ SHA-256 hashing is computed server-side after upload. The evidence record will be updated automatically once the worker processes the file.
+            <p className="text-[11px] text-blue-400/70">
+              A SHA-256 fingerprint of the file is computed in your browser and stored with the evidence record.
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/8">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
           <Button variant="ghost" size="sm" onClick={p.onClose} className="text-white/50 text-xs">Cancel</Button>
           <Button size="sm" onClick={upload} disabled={uploading || !file}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold gap-2">
+            className="bg-primary text-white text-xs font-bold gap-2">
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
             Submit Evidence
           </Button>
         </div>
       </motion.div>
-    </div>
+    </ModalShell>
   );
 }

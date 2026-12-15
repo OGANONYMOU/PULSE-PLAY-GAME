@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { uploadClipFile, uploadThumbnail, createClip, type UploadProgress } from '@/lib/clips/clipsService';
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import { gamePicker } from '@/lib/gameLists';
 
 type UploadState = 'idle' | 'uploading' | 'success' | 'error';
 
@@ -32,8 +32,8 @@ export function ClipUpload(): React.ReactElement {
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
-    (supabase as any).from('games').select('id, name, icon').order('name').then(({ data }: { data: typeof games }) => {
-      setGames(data ?? []);
+    gamePicker().then(({ data }) => {
+      setGames((data ?? []) as typeof games);
     });
   }, []);
 
@@ -103,8 +103,8 @@ export function ClipUpload(): React.ReactElement {
   return (
     <div className="min-h-screen pt-20 sm:pt-24 px-4 sm:px-6 pb-16">
       <div className="max-w-2xl mx-auto">
-        <button onClick={() => navigate('/clips')}
-          className="flex items-center gap-2 text-muted-foreground hover:text-white text-sm mb-6 transition-colors">
+        <button type="button" onClick={() => navigate('/clips')}
+          className="flex items-center gap-2 text-muted-foreground hover:text-white text-sm mb-4 min-h-[44px] transition-colors">
           <ChevronLeft className="w-4 h-4" /> Back to Clips
         </button>
 
@@ -126,7 +126,7 @@ export function ClipUpload(): React.ReactElement {
             <input ref={clipInputRef} type="file" accept="video/mp4,video/webm,video/quicktime"
               className="hidden" onChange={handleClipChange} />
             {clipFile ? (
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-border">
                 <Film className="w-5 h-5 text-cyan-400 flex-shrink-0" />
                 <span className="text-sm truncate flex-1">{clipFile.name}</span>
                 <button onClick={() => setClipFile(null)} className="text-muted-foreground hover:text-white">
@@ -135,7 +135,7 @@ export function ClipUpload(): React.ReactElement {
               </div>
             ) : (
               <button onClick={() => clipInputRef.current?.click()}
-                className="w-full flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-white/20 hover:border-cyan-500/50 transition-colors text-muted-foreground hover:text-white">
+                className="w-full flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-border hover:border-cyan-500/50 transition-colors text-muted-foreground hover:text-white">
                 <Upload className="w-8 h-8" />
                 <div className="text-sm">Click to select video (MP4, WebM, MOV • max 100 MB)</div>
               </button>
@@ -148,7 +148,7 @@ export function ClipUpload(): React.ReactElement {
             <input ref={thumbInputRef} type="file" accept="image/jpeg,image/png,image/webp"
               className="hidden" onChange={handleThumbChange} />
             {thumbPreview ? (
-              <div className="relative w-32 h-20 rounded-xl overflow-hidden border border-white/10">
+              <div className="relative w-32 h-20 rounded-xl overflow-hidden border border-border">
                 <img src={thumbPreview} alt="thumbnail" className="w-full h-full object-cover" />
                 <button onClick={() => { setThumbFile(null); setThumbPrev(null); }}
                   className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-black/80">
@@ -157,7 +157,7 @@ export function ClipUpload(): React.ReactElement {
               </div>
             ) : (
               <button onClick={() => thumbInputRef.current?.click()}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/15 hover:border-white/30 text-sm text-muted-foreground hover:text-white transition-colors">
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:border-foreground/30 text-sm text-muted-foreground hover:text-white transition-colors">
                 <Image className="w-4 h-4" />Add thumbnail
               </button>
             )}
@@ -165,23 +165,23 @@ export function ClipUpload(): React.ReactElement {
 
           {/* Title */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Title *</label>
-            <Input value={title} onChange={e => setTitle(e.target.value)}
+            <label htmlFor="clip-title" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Title *</label>
+            <Input id="clip-title" value={title} onChange={e => setTitle(e.target.value)}
               placeholder="Insane 1v4 clutch in CODM ranked…" maxLength={120} />
             <p className="text-xs text-muted-foreground text-right">{title.length}/120</p>
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Description</label>
-            <Textarea value={description} onChange={e => setDesc(e.target.value)}
+            <label htmlFor="clip-desc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Description</label>
+            <Textarea id="clip-desc" value={description} onChange={e => setDesc(e.target.value)}
               placeholder="What happened in this clip?" rows={3} maxLength={500} />
           </div>
 
           {/* Game */}
           <div className="space-y-2">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Game</label>
-            <select value={gameId} onChange={e => setGameId(e.target.value)}
+            <label htmlFor="clip-game" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Game</label>
+            <select id="clip-game" value={gameId} onChange={e => setGameId(e.target.value)}
               className="w-full h-10 px-3 rounded-xl bg-background border border-input text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
               <option value="">— Select game —</option>
               {games.map(g => (
@@ -197,7 +197,7 @@ export function ClipUpload(): React.ReactElement {
                 <span>Uploading…</span><span>{progress.pct}%</span>
               </div>
               <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 transition-all"
+                <div className="h-full rounded-full bg-primary transition-all"
                   style={{ width: `${progress.pct}%` }} />
               </div>
             </div>
@@ -205,7 +205,7 @@ export function ClipUpload(): React.ReactElement {
 
           <Button onClick={handleSubmit}
             disabled={uploadState === 'uploading' || !clipFile || !title.trim()}
-            className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-11">
+            className="w-full bg-primary text-white h-11">
             {uploadState === 'uploading'
               ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Uploading…</>
               : 'Upload Clip +10 GamerCred →'}

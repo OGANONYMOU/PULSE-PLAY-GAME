@@ -20,6 +20,8 @@ import { writeAuditLog } from '@/lib/auditLog';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { uploadProof, safeExt } from '@/lib/proofs';
+import { ModalShell } from '@/components/ui/modal-shell';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -133,14 +135,14 @@ function ScoreStepper({
   const num = parseInt(value) || 0;
   return (
     <div className={cn('flex flex-col items-center gap-2', highlight && 'opacity-100', !highlight && 'opacity-70')}>
-      <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{label}</span>
+      <span className="text-[11px] font-bold text-white/60 uppercase tracking-widest">{label}</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => onChange(String(Math.max(0, num - 1)))}
           disabled={disabled || num === 0}
-          className="w-9 h-9 rounded-xl bg-white/8 border border-white/10 text-white font-bold text-lg
-                     hover:bg-white/14 disabled:opacity-30 transition-all active:scale-95"
+          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-border text-white font-bold text-lg
+                     hover:bg-white/[0.14] disabled:opacity-30 transition-all active:scale-95"
         >
           −
         </button>
@@ -156,16 +158,16 @@ function ScoreStepper({
             'bg-white/5 border text-white transition-all outline-none',
             'disabled:opacity-40',
             highlight
-              ? 'border-cyan-500/50 bg-cyan-500/8 shadow-lg shadow-cyan-500/10'
-              : 'border-white/12',
+              ? 'border-cyan-500/50 bg-cyan-500/8'
+              : 'border-border',
           )}
         />
         <button
           type="button"
           onClick={() => onChange(String(Math.min(99, num + 1)))}
           disabled={disabled}
-          className="w-9 h-9 rounded-xl bg-white/8 border border-white/10 text-white font-bold text-lg
-                     hover:bg-white/14 disabled:opacity-30 transition-all active:scale-95"
+          className="w-9 h-9 rounded-xl bg-white/[0.08] border border-border text-white font-bold text-lg
+                     hover:bg-white/[0.14] disabled:opacity-30 transition-all active:scale-95"
         >
           +
         </button>
@@ -204,13 +206,13 @@ function EvidenceUpload({
 
   return (
     <div>
-      <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+      <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
         Screenshot / Evidence <span className="text-red-400">*</span>
       </label>
       <div
         className={cn(
           'relative rounded-2xl border-2 border-dashed transition-all',
-          dragging ? 'border-cyan-400/60 bg-cyan-500/6' : 'border-white/12 bg-white/3',
+          dragging ? 'border-cyan-400/60 bg-cyan-500/6' : 'border-border bg-white/[0.03]',
           disabled && 'opacity-40 pointer-events-none',
         )}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
@@ -235,10 +237,10 @@ function EvidenceUpload({
                   <FileImage className="w-8 h-8 text-cyan-400" />
                   <div>
                     <div className="text-sm font-semibold text-white truncate max-w-[200px]">{file.name}</div>
-                    <div className="text-xs text-white/35">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                    <div className="text-xs text-white/60">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
                   </div>
                 </div>
-                <button onClick={() => onChange(null)} className="text-white/30 hover:text-red-400 transition-colors">
+                <button onClick={() => onChange(null)} className="text-white/60 hover:text-red-400 transition-colors">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -250,14 +252,14 @@ function EvidenceUpload({
             onClick={() => inputRef.current?.click()}
             className="w-full p-6 flex flex-col items-center gap-2"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
-              <Upload className="w-5 h-5 text-white/35" />
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-border flex items-center justify-center">
+              <Upload className="w-5 h-5 text-white/60" />
             </div>
-            <div className="text-sm text-white/45">
+            <div className="text-sm text-white/60">
               Drop screenshot here or{' '}
               <span className="text-cyan-400">browse files</span>
             </div>
-            <div className="text-[10px] text-white/20">JPEG · PNG · WebP · MP4 — max 20MB</div>
+            <div className="text-[11px] text-white/60">JPEG · PNG · WebP · MP4 — max 20MB</div>
           </button>
         )}
         <input
@@ -331,21 +333,13 @@ export function FixtureResultModal({
   // ── Upload evidence ───────────────────────────────────────────────────────
   const uploadEvidence = useCallback(async (fixtureId: string): Promise<string | null> => {
     if (!evidenceFile) return null;
-    const ext  = evidenceFile.name.split('.').pop() ?? 'jpg';
-    const path = `fixtures/${fixtureId}/${user!.id}-${Date.now()}.${ext}`;
-
-    // Try match-proofs bucket first, fall back to avatars
-    const { error: e1 } = await supabase.storage.from('match-proofs').upload(path, evidenceFile, { upsert: false });
-    if (!e1) {
-      const { data } = supabase.storage.from('match-proofs').getPublicUrl(path);
-      return data.publicUrl;
+    const path = `fixtures/${fixtureId}/${user!.id}-${Date.now()}.${safeExt(evidenceFile.name)}`;
+    try {
+      return await uploadProof(path, evidenceFile);   // private bucket only
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Evidence upload failed');
+      return null;
     }
-    const { error: e2 } = await supabase.storage.from('avatars').upload(`fixture-proofs/${path}`, evidenceFile, { upsert: false });
-    if (!e2) {
-      const { data } = supabase.storage.from('avatars').getPublicUrl(`fixture-proofs/${path}`);
-      return data.publicUrl;
-    }
-    return null;
   }, [evidenceFile, user]);
 
   // ── Submit result ─────────────────────────────────────────────────────────
@@ -545,7 +539,7 @@ export function FixtureResultModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <ModalShell label="Fixture result" onClose={onClose} className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
         {/* Backdrop */}
         <motion.div
           className="absolute inset-0 bg-black/75 backdrop-blur-sm"
@@ -557,14 +551,14 @@ export function FixtureResultModal({
 
         {/* Panel */}
         <motion.div
-          className="relative z-10 w-full sm:max-w-lg bg-[#0b0b18] border border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+          className="relative z-10 w-full sm:max-w-lg bg-card border border-border rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
             <div>
               <div className="font-orbitron font-bold text-sm text-white">
                 {view === 'dispute'  && 'Raise a Dispute'}
@@ -573,12 +567,12 @@ export function FixtureResultModal({
                 {view === 'edit_confirm' && 'Confirm Edit'}
                 {view === 'result' && (isCompleted ? 'Edit Result' : 'Record Result')}
               </div>
-              <div className="text-[10px] text-white/35 mt-0.5">
+              <div className="text-[11px] text-white/60 mt-0.5">
                 Round {fixture.round_number}
                 {fixture.scheduled_at && ` · ${format(new Date(fixture.scheduled_at), 'MMM d, yyyy')}`}
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center hover:bg-white/12 transition-colors">
+            <button onClick={onClose} className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center hover:bg-white/[0.12] transition-colors">
               <X className="w-4 h-4 text-white/60" />
             </button>
           </div>
@@ -592,7 +586,7 @@ export function FixtureResultModal({
                 {canDispute && view === 'result' && (
                   <button
                     onClick={() => setView('dispute')}
-                    className="text-[10px] text-red-400/80 hover:text-red-400 flex items-center gap-1 transition-colors"
+                    className="text-[11px] text-red-400/80 hover:text-red-400 flex items-center gap-1 transition-colors"
                   >
                     <Flag className="w-3 h-3" />Dispute
                   </button>
@@ -600,7 +594,7 @@ export function FixtureResultModal({
                 {canEdit && view === 'result' && (
                   <button
                     onClick={() => setView('edit_confirm')}
-                    className="text-[10px] text-white/40 hover:text-white/70 flex items-center gap-1 transition-colors ml-1"
+                    className="text-[11px] text-white/60 hover:text-white/70 flex items-center gap-1 transition-colors ml-1"
                   >
                     <Edit3 className="w-3 h-3" />Edit
                   </button>
@@ -616,21 +610,21 @@ export function FixtureResultModal({
               <>
                 {/* Existing result display (when completed and not editing) */}
                 {isCompleted && (
-                  <div className="rounded-2xl bg-white/4 border border-white/8 p-4">
+                  <div className="rounded-2xl bg-white/[0.04] border border-border p-4">
                     <div className="flex items-center gap-3">
                       <div className="flex-1 text-right">
                         <PlayerBlock player={homePlayer} />
-                        {fixture.home_forfeit && <div className="text-[9px] text-red-400 font-bold mt-0.5">FORFEIT</div>}
+                        {fixture.home_forfeit && <div className="text-[11px] text-red-400 font-bold mt-0.5">FORFEIT</div>}
                       </div>
                       <div className="text-center px-4">
                         <div className="font-orbitron font-black text-2xl text-white">
                           {fixture.home_score ?? '—'} – {fixture.away_score ?? '—'}
                         </div>
-                        <div className="text-[9px] text-white/25 uppercase tracking-wider mt-0.5">Final Score</div>
+                        <div className="text-[11px] text-white/60 uppercase tracking-wider mt-0.5">Final Score</div>
                       </div>
                       <div className="flex-1">
                         <PlayerBlock player={awayPlayer} />
-                        {fixture.away_forfeit && <div className="text-[9px] text-red-400 font-bold mt-0.5">FORFEIT</div>}
+                        {fixture.away_forfeit && <div className="text-[11px] text-red-400 font-bold mt-0.5">FORFEIT</div>}
                       </div>
                     </div>
                   </div>
@@ -642,7 +636,7 @@ export function FixtureResultModal({
                     {/* Player matchup header */}
                     <div className="flex items-center gap-4">
                       <PlayerBlock player={homePlayer} align="right" />
-                      <div className="text-xs text-white/25 font-bold uppercase tracking-widest flex-shrink-0">vs</div>
+                      <div className="text-xs text-white/60 font-bold uppercase tracking-widest flex-shrink-0">vs</div>
                       <PlayerBlock player={awayPlayer} align="left" />
                     </div>
 
@@ -655,7 +649,7 @@ export function FixtureResultModal({
                         disabled={saving}
                         highlight={(parseInt(score.home) || 0) > (parseInt(score.away) || 0)}
                       />
-                      <div className="font-orbitron text-2xl font-black text-white/25">–</div>
+                      <div className="font-orbitron text-2xl font-black text-white/60">–</div>
                       <ScoreStepper
                         label={awayPlayer?.username?.split(' ')[0] ?? 'Away'}
                         value={score.away}
@@ -698,7 +692,7 @@ export function FixtureResultModal({
 
                     {/* Notes */}
                     <div>
-                      <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                      <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                         Notes (optional)
                       </label>
                       <textarea
@@ -707,8 +701,8 @@ export function FixtureResultModal({
                         disabled={saving}
                         rows={2}
                         placeholder="Any additional notes about this match…"
-                        className="w-full bg-white/4 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none
-                                   outline-none focus:border-cyan-500/50 placeholder:text-white/20 transition-colors"
+                        className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5 resize-none
+                                   outline-none focus:border-cyan-500/50 placeholder:text-white/50 transition-colors"
                       />
                     </div>
 
@@ -717,7 +711,7 @@ export function FixtureResultModal({
                       <Button
                         onClick={handleSaveResult}
                         disabled={saving || !bothFilled}
-                        className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold rounded-xl disabled:opacity-50"
+                        className="w-full h-11 bg-primary text-white font-bold rounded-xl disabled:opacity-50"
                       >
                         {saving
                           ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Saving…</>
@@ -736,7 +730,7 @@ export function FixtureResultModal({
                           <button
                             onClick={() => setView('postpone')}
                             disabled={saving}
-                            className="h-9 rounded-xl border border-white/12 bg-white/4 text-white/40 text-xs font-bold hover:bg-white/8 hover:text-white/70 transition-colors"
+                            className="h-9 rounded-xl border border-border bg-white/[0.04] text-white/60 text-xs font-bold hover:bg-white/[0.08] hover:text-white/70 transition-colors"
                           >
                             <Clock className="w-3 h-3 inline mr-1.5" />Postpone
                           </button>
@@ -749,9 +743,9 @@ export function FixtureResultModal({
                 {/* Unauthorized state */}
                 {!canRecord && (
                   <div className="text-center py-8">
-                    <Shield className="w-10 h-10 mx-auto text-white/15 mb-3" />
-                    <p className="text-sm text-white/40">You don't have permission to record results for this fixture.</p>
-                    <p className="text-xs text-white/20 mt-1">Contact the tournament host or admin.</p>
+                    <Shield className="w-10 h-10 mx-auto text-white/50 mb-3" />
+                    <p className="text-sm text-white/60">You don't have permission to record results for this fixture.</p>
+                    <p className="text-xs text-white/60 mt-1">Contact the tournament host or admin.</p>
                   </div>
                 )}
               </>
@@ -771,12 +765,12 @@ export function FixtureResultModal({
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
                     onClick={() => setView('result')}
-                    className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold"
+                    className="bg-amber-600 text-white font-bold"
                   >
                     <Edit3 className="w-3.5 h-3.5 mr-1.5" />Proceed to Edit
                   </Button>
@@ -796,7 +790,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Reason <span className="text-red-400">*</span>
                   </label>
                   <div className="space-y-1.5">
@@ -808,7 +802,7 @@ export function FixtureResultModal({
                           'w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all',
                           disputeReason === r
                             ? 'bg-red-500/12 border-red-500/40 text-red-300'
-                            : 'bg-white/3 border-white/8 text-white/50 hover:border-white/18 hover:text-white/75',
+                            : 'bg-white/[0.03] border-border text-white/50 hover:border-foreground/30 hover:text-white/75',
                         )}
                       >
                         {r}
@@ -818,7 +812,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Additional details (optional)
                   </label>
                   <textarea
@@ -826,19 +820,19 @@ export function FixtureResultModal({
                     onChange={e => setDisputeNotes(e.target.value)}
                     rows={3}
                     placeholder="Describe the issue in detail…"
-                    className="w-full bg-white/4 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 resize-none
-                               outline-none focus:border-red-500/50 placeholder:text-white/20 transition-colors"
+                    className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5 resize-none
+                               outline-none focus:border-red-500/50 placeholder:text-white/50 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
                     onClick={handleDispute}
                     disabled={saving || !disputeReason}
-                    className="bg-gradient-to-r from-red-500 to-pink-600 text-white font-bold disabled:opacity-50"
+                    className="bg-red-600 text-white font-bold disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Flag className="w-4 h-4 mr-1" />}
                     Raise Dispute
@@ -851,7 +845,7 @@ export function FixtureResultModal({
             {view === 'postpone' && (
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Reason <span className="text-red-400">*</span>
                   </label>
                   <div className="space-y-1.5">
@@ -863,7 +857,7 @@ export function FixtureResultModal({
                           'w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all',
                           postponeReason === r
                             ? 'bg-amber-500/12 border-amber-500/40 text-amber-300'
-                            : 'bg-white/3 border-white/8 text-white/50 hover:border-white/18 hover:text-white/75',
+                            : 'bg-white/[0.03] border-border text-white/50 hover:border-foreground/30 hover:text-white/75',
                         )}
                       >
                         {r}
@@ -873,26 +867,26 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-2">
+                  <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-2">
                     Rescheduled date (optional)
                   </label>
                   <input
                     type="datetime-local"
                     value={newDate}
                     onChange={e => setNewDate(e.target.value)}
-                    className="w-full bg-white/4 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5
+                    className="w-full bg-white/[0.04] border border-border text-white text-sm rounded-xl px-3 py-2.5
                                outline-none focus:border-amber-500/50 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
                     onClick={handlePostpone}
                     disabled={saving || !postponeReason}
-                    className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold disabled:opacity-50"
+                    className="bg-amber-600 text-white font-bold disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Clock className="w-4 h-4 mr-1" />}
                     Postpone
@@ -913,7 +907,7 @@ export function FixtureResultModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest block mb-3">
+                  <label className="text-[11px] font-bold text-white/60 uppercase tracking-widest block mb-3">
                     Which side forfeited? <span className="text-red-400">*</span>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -927,17 +921,17 @@ export function FixtureResultModal({
                             'rounded-2xl border p-4 text-center transition-all',
                             forfeitSide === side
                               ? 'bg-red-500/12 border-red-500/40'
-                              : 'bg-white/3 border-white/8 hover:border-white/18',
+                              : 'bg-white/[0.03] border-border hover:border-foreground/30',
                           )}
                         >
                           <Avatar className="h-10 w-10 mx-auto mb-2">
-                            <AvatarImage src={player?.avatar_url ?? undefined} />
-                            <AvatarFallback className="bg-gradient-to-br from-red-500 to-orange-600 text-white text-xs font-bold">
+                            <AvatarImage src={player?.avatar_url ?? undefined} alt="" />
+                            <AvatarFallback className="bg-red-600 text-white text-xs font-bold">
                               {player?.username?.[0]?.toUpperCase() ?? '?'}
                             </AvatarFallback>
                           </Avatar>
                           <div className="text-xs font-bold text-white truncate">{player?.username ?? (side === 'home' ? 'Home' : 'Away')}</div>
-                          <div className="text-[10px] text-white/30 mt-0.5 capitalize">{side}</div>
+                          <div className="text-[11px] text-white/60 mt-0.5 capitalize">{side}</div>
                         </button>
                       );
                     })}
@@ -945,13 +939,13 @@ export function FixtureResultModal({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={() => setView('result')} className="border-white/15 text-white/50">
+                  <Button variant="outline" onClick={() => setView('result')} className="border-border text-white/50">
                     Cancel
                   </Button>
                   <Button
                     onClick={handleForfeit}
                     disabled={saving || !forfeitSide}
-                    className="bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold disabled:opacity-50"
+                    className="bg-orange-600 text-white font-bold disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Flag className="w-4 h-4 mr-1" />}
                     Confirm Forfeit
@@ -962,18 +956,18 @@ export function FixtureResultModal({
           </div>
 
           {/* Footer meta */}
-          <div className="px-5 py-3 border-t border-white/6 flex items-center justify-between">
-            <div className="text-[10px] text-white/20">
+          <div className="px-5 py-3 border-t border-border flex items-center justify-between">
+            <div className="text-[11px] text-white/60">
               {profile?.username ?? 'You'} · {staffRole ?? (isAdmin ? 'admin' : 'viewer')}
             </div>
             {fixture.played_at && (
-              <div className="text-[10px] text-white/20">
+              <div className="text-[11px] text-white/60">
                 Played: {format(new Date(fixture.played_at), 'MMM d · HH:mm')}
               </div>
             )}
           </div>
         </motion.div>
-      </div>
+      </ModalShell>
     </AnimatePresence>
   );
 }
@@ -993,8 +987,8 @@ function PlayerBlock({
       align === 'center' && 'flex-col',
     )}>
       <Avatar className="h-9 w-9 flex-shrink-0">
-        <AvatarImage src={player?.avatar_url ?? undefined} />
-        <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-xs font-bold">
+        <AvatarImage src={player?.avatar_url ?? undefined} alt="" />
+        <AvatarFallback className="bg-primary text-white text-xs font-bold">
           {player?.username?.[0]?.toUpperCase() ?? '?'}
         </AvatarFallback>
       </Avatar>

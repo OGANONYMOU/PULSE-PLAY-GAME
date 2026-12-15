@@ -32,6 +32,7 @@ export function useNotifications() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
     load();
     if (!user) return;
     const channel = supabase.channel(`notifs_${user.id}`)

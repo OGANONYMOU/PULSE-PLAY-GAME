@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
 export type GlobalPermission = 
@@ -60,7 +60,7 @@ export function usePermissions() {
     setLoading(true);
     
     // Fetch global permissions
-    const { data: permsData, error: permsError } = await (supabase as any)
+    const { data: permsData, error: permsError } = await supabaseUntyped
       .from('global_permissions')
       .select('*')
       .eq('user_id', profile.id)
@@ -73,7 +73,7 @@ export function usePermissions() {
     }
 
     // Fetch organizer memberships
-    const { data: membersData, error: membersError } = await (supabase as any)
+    const { data: membersData, error: membersError } = await supabaseUntyped
       .from('organizer_members')
       .select('*')
       .eq('user_id', profile.id);
@@ -88,6 +88,7 @@ export function usePermissions() {
   }, [profile]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
     fetchPermissions();
   }, [fetchPermissions]);
 
@@ -173,6 +174,7 @@ export function useTournamentRole(tournamentId: string | null) {
 
   useEffect(() => {
     if (!tournamentId || !profile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the id/user goes away
       setRole({ role: null, isAdmin: false });
       setLoading(false);
       return;
@@ -189,7 +191,7 @@ export function useTournamentRole(tournamentId: string | null) {
       }
 
       // Use the database function to get role
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabaseUntyped
         .rpc('get_tournament_role', {
           p_user_id: profile.id,
           p_tournament_id: tournamentId,
@@ -221,13 +223,14 @@ export function useUserPermissions(userId: string | null) {
 
   useEffect(() => {
     if (!userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the id/user goes away
       setPermissions([]);
       return;
     }
 
     const fetchUserPermissions = async () => {
       setLoading(true);
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabaseUntyped
         .from('global_permissions')
         .select('*')
         .eq('user_id', userId)
@@ -262,7 +265,7 @@ export function usePermissionManagement() {
       return { success: false, error: 'Unauthorized' };
     }
 
-    const { error } = await (supabase as any).from('global_permissions').insert({
+    const { error } = await supabaseUntyped.from('global_permissions').insert({
       user_id: userId,
       granted_by: profile.id,
       permission,
@@ -291,7 +294,7 @@ export function usePermissionManagement() {
       return { success: false, error: 'Unauthorized' };
     }
 
-    const { error } = await (supabase as any)
+    const { error } = await supabaseUntyped
       .from('global_permissions')
       .update({
         is_active: false,
@@ -316,7 +319,7 @@ export function usePermissionManagement() {
       return { success: false, error: 'Unauthorized' };
     }
 
-    const { error } = await (supabase as any)
+    const { error } = await supabaseUntyped
       .from('organizer_members')
       .update({ can_host_tournaments: canHost })
       .eq('id', membershipId);

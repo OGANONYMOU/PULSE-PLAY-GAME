@@ -105,12 +105,11 @@ export async function toggleLike(clipId: string, userId: string, currentlyLiked:
   if (currentlyLiked) {
     await supabase.from('clip_interactions')
       .delete().eq('clip_id', clipId).eq('user_id', userId).eq('type', 'like');
-    await (supabase as any).rpc('increment_clip_likes', { clip_id: clipId, delta: -1 });
   } else {
     await supabase.from('clip_interactions')
       .insert({ clip_id: clipId, user_id: userId, type: 'like' } as never);
-    await (supabase as any).rpc('increment_clip_likes', { clip_id: clipId, delta: 1 });
   }
+  // clips.likes_count is derived by a database trigger — never written from the client.
 }
 
 export async function fetchUserLikes(userId: string, clipIds: string[]): Promise<Set<string>> {
@@ -120,6 +119,28 @@ export async function fetchUserLikes(userId: string, clipIds: string[]): Promise
     .select('clip_id')
     .eq('user_id', userId)
     .eq('type', 'like')
+    .in('clip_id', clipIds);
+  return new Set((data as Array<{ clip_id: string }> ?? []).map(r => r.clip_id));
+}
+
+export async function toggleRepost(clipId: string, userId: string, currentlyReposted: boolean): Promise<void> {
+  if (currentlyReposted) {
+    await supabase.from('clip_interactions')
+      .delete().eq('clip_id', clipId).eq('user_id', userId).eq('type', 'repost');
+  } else {
+    await supabase.from('clip_interactions')
+      .insert({ clip_id: clipId, user_id: userId, type: 'repost' } as never);
+  }
+  // clips.reposts_count is maintained by a database trigger.
+}
+
+export async function fetchUserReposts(userId: string, clipIds: string[]): Promise<Set<string>> {
+  if (!clipIds.length) return new Set();
+  const { data } = await supabase
+    .from('clip_interactions')
+    .select('clip_id')
+    .eq('user_id', userId)
+    .eq('type', 'repost')
     .in('clip_id', clipIds);
   return new Set((data as Array<{ clip_id: string }> ?? []).map(r => r.clip_id));
 }

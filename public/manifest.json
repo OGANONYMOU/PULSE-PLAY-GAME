@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "PulsePlay — Mobile Gaming Tournament Platform",
+  "short_name": "PulsePlay",
+  "description": "Competitive mobile gaming tournaments, OCR-verified match rooms, PulsePoints Reward Shop, clips, clubs, and GamerCred leaderboards.",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a12",
+  "theme_color": "#06b6d4",
+  "categories": ["games", "sports", "entertainment"],
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pulseplay-logo-256.jpg",
+      "sizes": "256x256",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tournaments",
+      "short_name": "Tournaments",
+      "url": "/tournaments"
+    },
+    {
+      "name": "Reward Shop",
+      "short_name": "Shop",
+      "url": "/shop"
+    },
+    {
+      "name": "Wallet",
+      "short_name": "Wallet",
+      "url": "/wallet"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Trophy, DollarSign, Gamepad2, Users, Check, ArrowRight, Mail, MessageCircle } from 'lucide-react';
+import { Trophy, DollarSign, Gamepad2, Users, Check, ArrowRight, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AboutSEO } from '@/components/SEO';
 import { getPlatformStats, type PlatformStats } from '@/lib/platformStats';
@@ -55,8 +55,6 @@ export function About() {
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative px-4 sm:px-6 py-14 sm:py-20 overflow-hidden">
         {/* Ambient blobs — clipped to section */}
-        <div className="absolute top-10 left-0 w-48 sm:w-64 h-48 sm:h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-0 w-56 sm:w-80 h-56 sm:h-80 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
         <div className="max-w-5xl mx-auto relative">
           <motion.div
@@ -65,19 +63,19 @@ export function About() {
             transition={{ duration: 0.7 }}
             className="text-center mb-12 sm:mb-16"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 text-xs sm:text-sm font-medium mb-5 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-foreground/[0.04] border border-purple-500/30 text-xs sm:text-sm font-medium mb-5 sm:mb-6">
               Empowering Mobile Gamers Since 2024
             </div>
             <h1 className="font-orbitron text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-bold mb-5 leading-tight">
               We Live &amp;<br />
-              <span className="gradient-text">Breathe Gaming</span>
+              Breathe Gaming
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-xl sm:max-w-2xl mx-auto mb-8 px-2">
               PulsePlay is the home of competitive mobile gaming in Nigeria and beyond.
               We build community-first experiences for players who are hungry to compete, connect, and win.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center px-4 sm:px-0">
-              <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold h-12 px-6">
+              <Button asChild size="lg" className="bg-primary text-white font-bold h-12 px-6">
                 <Link to="/register">
                   Join PulsePlay<ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
@@ -98,7 +96,7 @@ export function About() {
             {stats.map((s) => (
               <div key={s.label} className="gaming-card p-4 sm:p-6 text-center">
                 <s.icon className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 sm:mb-3 text-cyan-400" />
-                <div className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold gradient-text">{s.value}</div>
+                <div className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold text-primary">{s.value}</div>
                 <div className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-tight">{s.label}</div>
               </div>
             ))}
@@ -171,7 +169,6 @@ export function About() {
 
       {/* ── Values ───────────────────────────────────────────────────────────── */}
       <section className="py-14 sm:py-20 px-4 sm:px-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-cyan-500/5 pointer-events-none" />
         <div className="max-w-5xl mx-auto relative">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -219,7 +216,7 @@ export function About() {
 
           <div className="relative">
             {/* Vertical line — hidden on very small screens */}
-            <div className="absolute left-4 sm:left-1/2 sm:-translate-x-px top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/40 via-purple-500/30 to-transparent" />
+            <div className="absolute left-4 sm:left-1/2 sm:-translate-x-px top-0 bottom-0 w-px bg-border" />
 
             <div className="space-y-8 sm:space-y-10">
               {timeline.map((item, i) => (
@@ -238,7 +235,7 @@ export function About() {
                     <div className={`w-3 h-3 rounded-full border-2 ${
                       item.current
                         ? 'bg-cyan-400 border-cyan-400 shadow-glow'
-                        : 'bg-background border-white/30'
+                        : 'bg-background border-border'
                     }`} />
                   </div>
 
@@ -270,21 +267,15 @@ export function About() {
             viewport={{ once: true }}
             className="gaming-card p-7 sm:p-10 text-center relative overflow-hidden"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/8 via-purple-500/8 to-pink-500/8 pointer-events-none" />
             <div className="relative z-10">
               <h2 className="font-orbitron text-2xl sm:text-3xl font-bold mb-3">Get in Touch</h2>
               <p className="text-muted-foreground text-sm sm:text-base mb-7 max-w-md mx-auto">
                 Questions? Partnerships? We'd love to hear from you.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold gap-2 h-11 px-6">
+                <Button asChild className="bg-primary text-white font-bold gap-2 h-11 px-6">
                   <a href="mailto:hello@pulseplay.gg">
                     <Mail className="w-4 h-4" />Email Us
-                  </a>
-                </Button>
-                <Button asChild variant="outline" className="border-purple-500/40 hover:bg-purple-500/10 gap-2 h-11 px-6">
-                  <a href="https://discord.com" target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="w-4 h-4" />Discord
                   </a>
                 </Button>
               </div>

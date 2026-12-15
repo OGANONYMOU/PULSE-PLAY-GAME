@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { writeAudit } from '@/lib/audit';
+import { invalidateQueries } from '@/lib/cachedQuery';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -75,12 +76,12 @@ const CATEGORIES: { id: GameCategory; label: string; icon: string; color: string
   { id: 'rpg', label: 'RPG', icon: '🎭', color: 'text-purple-400' },
   { id: 'strategy', label: 'Strategy', icon: '♟️', color: 'text-cyan-400' },
   { id: 'racing', label: 'Racing', icon: '🏎️', color: 'text-pink-400' },
-  { id: 'other', label: 'Other', icon: '🎮', color: 'text-slate-400' },
+  { id: 'other', label: 'Other', icon: '🎮', color: 'text-muted-foreground' },
 ];
 
 const STATUS_CONFIG = {
   active: { color: 'text-green-400', bg: 'bg-green-500/20', label: 'Active' },
-  inactive: { color: 'text-slate-400', bg: 'bg-slate-500/20', label: 'Inactive' },
+  inactive: { color: 'text-muted-foreground', bg: 'bg-slate-500/20', label: 'Inactive' },
   coming_soon: { color: 'text-blue-400', bg: 'bg-blue-500/20', label: 'Coming Soon' },
 };
 
@@ -111,11 +112,11 @@ function StatCard({ title, value, change, icon: Icon, color }: {
   color: string;
 }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-800">
+    <Card className="bg-card border-border">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-500 mb-1">{title}</p>
+            <p className="text-xs text-muted-foreground mb-1">{title}</p>
             <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
@@ -134,19 +135,19 @@ function GameCard({ game, onEdit, onDelete, index }: {
   onDelete: () => void;
   index: number;
 }) {
-  const category = CATEGORIES.find(c => c.id === game.category);
-  const statusConfig = STATUS_CONFIG[game.status];
+  const category = CATEGORIES.find(c => c.id === game.category?.toLowerCase()) ?? CATEGORIES[CATEGORIES.length - 1];
+  const statusConfig = STATUS_CONFIG[game.status] ?? STATUS_CONFIG.active;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04 }}
-      className="group relative bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden hover:border-slate-700 transition-all"
+      className="group relative bg-card border border-border rounded-xl overflow-hidden hover:border-border transition-all"
     >
       <div className="flex items-center gap-4 p-4">
         {/* Icon */}
-        <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden">
+        <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-border flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden">
           {game.image_url ? (
             <img src={game.image_url} alt={game.name} className="w-full h-full object-cover" />
           ) : (
@@ -172,34 +173,38 @@ function GameCard({ game, onEdit, onDelete, index }: {
             </Badge>
           </div>
 
-          <p className="text-xs text-slate-500 truncate">{game.description || 'No description'}</p>
+          <p className="text-xs text-muted-foreground truncate">{game.description || 'No description'}</p>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               {category?.icon} {category?.label}
             </span>
             <span className="flex items-center gap-1">
               <Users className="w-3 h-3" />
-              {game.player_count.toLocaleString()}
+              {(game.player_count ?? 0).toLocaleString()}
             </span>
             <span className="flex items-center gap-1">
               <Trophy className="w-3 h-3" />
-              {game.tournament_count}
+              {game.tournament_count ?? 0}
             </span>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           <button
+            type="button"
             onClick={onEdit}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-400 transition-all"
+            aria-label={`Edit ${game.name}`}
+            className="w-11 h-11 rounded-lg bg-muted hover:bg-cyan-500/20 text-muted-foreground hover:text-cyan-400 flex items-center justify-center transition-all"
           >
             <Pencil className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={onDelete}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-all"
+            aria-label={`Delete ${game.name}`}
+            className="w-11 h-11 rounded-lg bg-muted hover:bg-red-500/20 text-muted-foreground hover:text-red-400 flex items-center justify-center transition-all"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -209,11 +214,11 @@ function GameCard({ game, onEdit, onDelete, index }: {
       {/* Progress bar for popularity */}
       {game.popularity_score > 0 && (
         <div className="px-4 pb-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>Popularity</span>
             <span>{game.popularity_score}%</span>
           </div>
-          <Progress value={game.popularity_score} className="h-1.5 bg-slate-800" />
+          <Progress value={game.popularity_score} className="h-1.5 bg-muted" />
         </div>
       )}
     </motion.div>
@@ -260,6 +265,7 @@ function GameModal({ game, onClose, onSaved }: {
         : await supabase.from('games').insert(payload as never);
 
       if (error) throw error;
+      invalidateQueries('games:');
 
       await writeAudit(
         { actor_id: 'system', actor_email: 'system@pulseplay.gg', actor_role: 'system' },
@@ -279,15 +285,15 @@ function GameModal({ game, onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="bg-slate-950 border-slate-800 max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-card border-border max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-slate-700 flex items-center justify-center text-lg">
+            <div className="w-8 h-8 rounded-lg bg-foreground/[0.04] border border-border flex items-center justify-center text-lg">
               {form.icon}
             </div>
             {isEdit ? 'Edit Game' : 'Add New Game'}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             {isEdit ? 'Update game details' : 'Create a new game entry'}
           </DialogDescription>
         </DialogHeader>
@@ -295,58 +301,58 @@ function GameModal({ game, onClose, onSaved }: {
         <div className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Game Name</label>
+              <label className="text-xs text-muted-foreground">Game Name</label>
               <Input
                 value={form.name}
                 onChange={(e) => updateField('name', e.target.value)}
                 placeholder="e.g. PUBG Mobile"
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Icon</label>
+              <label className="text-xs text-muted-foreground">Icon</label>
               <Input
                 value={form.icon}
                 onChange={(e) => updateField('icon', e.target.value)}
                 placeholder="🎮"
                 maxLength={4}
-                className="bg-slate-900 border-slate-800 text-2xl"
+                className="bg-card border-border text-2xl"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-slate-500">Logo URL</label>
+            <label className="text-xs text-muted-foreground">Logo URL</label>
             <Input
               value={form.image_url || ''}
               onChange={(e) => updateField('image_url', e.target.value || null)}
               placeholder="https://..."
-              className="bg-slate-900 border-slate-800"
+              className="bg-card border-border"
             />
             {form.image_url && (
-              <img src={form.image_url} alt="preview" className="mt-2 w-16 h-16 rounded-xl object-cover border border-slate-800" />
+              <img src={form.image_url} alt="preview" className="mt-2 w-16 h-16 rounded-xl object-cover border border-border" />
             )}
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-slate-500">Description</label>
+            <label className="text-xs text-muted-foreground">Description</label>
             <textarea
               value={form.description}
               onChange={(e) => updateField('description', e.target.value)}
               placeholder="Short description..."
               rows={2}
-              className="w-full bg-slate-900 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50 resize-none"
+              className="w-full bg-card border border-border text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50 resize-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Category</label>
+              <label className="text-xs text-muted-foreground">Category</label>
               <Select value={form.category} onValueChange={(v) => updateField('category', v as GameCategory)}>
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   {CATEGORIES.map(c => (
                     <SelectItem key={c.id} value={c.id}>
                       <span className="mr-2">{c.icon}</span>
@@ -357,12 +363,12 @@ function GameModal({ game, onClose, onSaved }: {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Status</label>
+              <label className="text-xs text-muted-foreground">Status</label>
               <Select value={form.status} onValueChange={(v) => updateField('status', v as Game['status'])}>
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
+                <SelectContent className="bg-card border-border">
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
                   <SelectItem value="coming_soon">Coming Soon</SelectItem>
@@ -373,32 +379,32 @@ function GameModal({ game, onClose, onSaved }: {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Players</label>
+              <label className="text-xs text-muted-foreground">Players</label>
               <Input
                 type="number"
                 value={form.player_count}
                 onChange={(e) => updateField('player_count', parseInt(e.target.value) || 0)}
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
                 min={0}
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Tournaments</label>
+              <label className="text-xs text-muted-foreground">Tournaments</label>
               <Input
                 type="number"
                 value={form.tournament_count}
                 onChange={(e) => updateField('tournament_count', parseInt(e.target.value) || 0)}
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
                 min={0}
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Popularity %</label>
+              <label className="text-xs text-muted-foreground">Popularity %</label>
               <Input
                 type="number"
                 value={form.popularity_score}
                 onChange={(e) => updateField('popularity_score', parseInt(e.target.value) || 0)}
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
                 min={0}
                 max={100}
               />
@@ -407,35 +413,35 @@ function GameModal({ game, onClose, onSaved }: {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs text-slate-500">Badge</label>
+              <label className="text-xs text-muted-foreground">Badge</label>
               <Input
                 value={form.badge || ''}
                 onChange={(e) => updateField('badge', e.target.value || null)}
                 placeholder="e.g. Hot, New"
-                className="bg-slate-900 border-slate-800"
+                className="bg-card border-border"
               />
             </div>
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border">
               <Switch
                 checked={form.featured}
                 onCheckedChange={(v) => updateField('featured', v)}
               />
               <div>
                 <p className="text-sm font-medium text-white">Featured</p>
-                <p className="text-xs text-slate-500">Show in featured banner</p>
+                <p className="text-xs text-muted-foreground">Show in featured banner</p>
               </div>
             </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="border-slate-700">
+          <Button variant="outline" onClick={onClose} className="border-border">
             Cancel
           </Button>
           <Button
             onClick={save}
             disabled={saving}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+            className="bg-primary hover:opacity-90"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
             {isEdit ? 'Save Changes' : 'Add Game'}
@@ -458,6 +464,7 @@ function DeleteConfirm({ game, onClose, onDeleted }: {
     try {
       const { error } = await supabase.from('games').delete().eq('id', game.id);
       if (error) throw error;
+      invalidateQueries('games:');
 
       await writeAudit(
         { actor_id: 'system', actor_email: 'system@pulseplay.gg', actor_role: 'system' },
@@ -476,7 +483,7 @@ function DeleteConfirm({ game, onClose, onDeleted }: {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="bg-slate-950 border-slate-800 max-w-sm">
+      <DialogContent className="bg-card border-border max-w-sm">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
@@ -484,16 +491,16 @@ function DeleteConfirm({ game, onClose, onDeleted }: {
             </div>
             <div>
               <DialogTitle className="font-orbitron text-white">Delete Game</DialogTitle>
-              <DialogDescription className="text-slate-400">This cannot be undone</DialogDescription>
+              <DialogDescription className="text-muted-foreground">This cannot be undone</DialogDescription>
             </div>
           </div>
         </DialogHeader>
-        <p className="text-sm text-slate-400 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           Are you sure you want to delete <span className="font-bold text-white">{game.name}</span>?
           All tournaments linked to this game will lose their game reference.
         </p>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="border-slate-700">
+          <Button variant="outline" onClick={onClose} className="border-border">
             Cancel
           </Button>
           <Button
@@ -629,7 +636,7 @@ export function AdminGames(): React.ReactElement {
   };
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -641,7 +648,7 @@ export function AdminGames(): React.ReactElement {
             <Gamepad2 className="w-6 h-6 text-cyan-400" />
             Games
           </h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             {stats.totalGames} games • {stats.activeGames} active • {stats.featuredGames} featured
           </p>
         </div>
@@ -649,7 +656,7 @@ export function AdminGames(): React.ReactElement {
           {canManageGames && (
             <Button
               onClick={handleAddGame}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               <Plus className="w-4 h-4 mr-1" />
               Add Game
@@ -657,9 +664,10 @@ export function AdminGames(): React.ReactElement {
           )}
           <Button
             variant="outline"
-            onClick={() => setIsLoading(true)}
+            onClick={fetchGames}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            aria-label="Refresh games"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
           </Button>
@@ -677,7 +685,6 @@ export function AdminGames(): React.ReactElement {
         <StatCard
           title="Active Players"
           value={stats.totalPlayers}
-          change="+12% this month"
           icon={Users}
           color="bg-green-500/20"
         />
@@ -689,7 +696,7 @@ export function AdminGames(): React.ReactElement {
         />
         <StatCard
           title="Avg Popularity"
-          value={Math.round(games.reduce((s, g) => s + g.popularity_score, 0) / (games.length || 1))}
+          value={Math.round(games.reduce((s, g) => s + (g.popularity_score ?? 0), 0) / (games.length || 1))}
           icon={TrendingUp}
           color="bg-purple-500/20"
         />
@@ -698,20 +705,21 @@ export function AdminGames(): React.ReactElement {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search games"
             placeholder="Search games by name or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-slate-900/50 border-slate-800"
+            className="pl-10 bg-card border-border"
           />
         </div>
         <Select value={categoryFilter} onValueChange={(v) => setCategoryFilter(v as GameCategory | 'all')}>
-          <SelectTrigger className="w-48 bg-slate-900/50 border-slate-800">
+          <SelectTrigger className="w-48 bg-card border-border">
             <Filter className="w-4 h-4 mr-2" />
             <SelectValue placeholder="Category" />
           </SelectTrigger>
-          <SelectContent className="bg-slate-900 border-slate-800">
+          <SelectContent className="bg-card border-border">
             <SelectItem value="all">All Categories</SelectItem>
             {CATEGORIES.map(c => (
               <SelectItem key={c.id} value={c.id}>
@@ -725,19 +733,19 @@ export function AdminGames(): React.ReactElement {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-slate-900/50 border border-slate-800">
-          <TabsTrigger value="all" className="data-[state=active]:bg-slate-800">
+        <TabsList className="bg-card border border-border">
+          <TabsTrigger value="all" className="data-[state=active]:bg-muted">
             All Games
           </TabsTrigger>
-          <TabsTrigger value="featured" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="featured" className="data-[state=active]:bg-muted">
             <Star className="w-3 h-3 mr-1" />
             Featured
           </TabsTrigger>
-          <TabsTrigger value="active" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="active" className="data-[state=active]:bg-muted">
             <Zap className="w-3 h-3 mr-1" />
             Active
           </TabsTrigger>
-          <TabsTrigger value="inactive" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="inactive" className="data-[state=active]:bg-muted">
             <EyeOff className="w-3 h-3 mr-1" />
             Inactive
           </TabsTrigger>
@@ -754,7 +762,7 @@ export function AdminGames(): React.ReactElement {
             <div className="text-center py-12">
               <Gamepad2 className="w-16 h-16 mx-auto mb-4 text-slate-700" />
               <h3 className="text-lg font-medium text-white mb-2">No games found</h3>
-              <p className="text-slate-500">Try adjusting your filters</p>
+              <p className="text-muted-foreground">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -776,7 +784,7 @@ export function AdminGames(): React.ReactElement {
 
       {/* Top Games Sidebar */}
       {stats.topGames.length > 0 && (
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-card border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-white text-base flex items-center gap-2">
               <Crown className="w-5 h-5 text-yellow-400" />
@@ -786,16 +794,16 @@ export function AdminGames(): React.ReactElement {
           <CardContent>
             <div className="space-y-2">
               {stats.topGames.map((game, i) => (
-                <div key={game.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-950/50">
-                  <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-400 text-xs flex items-center justify-center font-bold">
+                <div key={game.id} className="flex items-center gap-3 p-2 rounded-lg bg-card">
+                  <span className="w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs flex items-center justify-center font-bold">
                     {i + 1}
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">
+                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-lg">
                     {game.icon}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{game.name}</p>
-                    <p className="text-xs text-slate-500">{game.player_count.toLocaleString()} players</p>
+                    <p className="text-xs text-muted-foreground">{game.player_count.toLocaleString()} players</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-cyan-400">{game.popularity_score}%</p>

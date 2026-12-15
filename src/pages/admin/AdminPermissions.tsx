@@ -2,7 +2,7 @@
 // PulsePlay Admin System - Permissions & Role Management Module
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { Fragment, useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAdmin } from '@/contexts/AdminContext';
 import { supabase } from '@/lib/supabase';
@@ -94,7 +94,7 @@ const ROLE_CONFIG: Record<AdminRole, {
   USER: {
     label: 'User',
     description: 'Standard user with no admin privileges',
-    color: 'text-slate-400',
+    color: 'text-muted-foreground',
     bgColor: 'bg-slate-500/20',
     icon: Users,
     level: 0,
@@ -212,12 +212,16 @@ export function AdminPermissions(): React.ReactElement {
   };
 
   const canManagePermissions = hasPermission('system.admin_access') || role === 'SUPER_ADMIN' || role === 'ADMIN';
+  const isSuperAdmin = role === 'SUPER_ADMIN';
+  const assignableRoles = (Object.keys(ROLE_CONFIG) as AdminRole[]).filter(
+    (r) => isSuperAdmin || r !== 'SUPER_ADMIN'
+  );
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
       const { data: profiles, error } = await supabase
-        .from('profiles')
+        .from('admin_profiles')
         .select('id, username, email, avatar_url, role, created_at, updated_at')
         .order('created_at', { ascending: false });
 
@@ -350,13 +354,13 @@ export function AdminPermissions(): React.ReactElement {
       <div className="p-8 text-center">
         <ShieldAlert className="w-12 h-12 mx-auto mb-4 text-red-400" />
         <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-        <p className="text-slate-400">Only administrators can manage permissions.</p>
+        <p className="text-muted-foreground">Only administrators can manage permissions.</p>
       </div>
     );
   }
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -368,8 +372,8 @@ export function AdminPermissions(): React.ReactElement {
             <Shield className="w-6 h-6 text-cyan-400" />
             Permissions & Roles
           </h1>
-          <p className="text-slate-400 text-sm">
-            {stats.totalUsers} users • {Object.keys(stats.roleDistribution).filter(r => stats.roleDistribution[r as AdminRole] > 0).length} roles
+          <p className="text-muted-foreground text-sm">
+            {stats.totalUsers} users • {Object.keys(stats.roleDistribution).filter(r => stats.roleDistribution[r as AdminRole] > 0).length} active roles
           </p>
         </div>
         <div className="flex gap-2">
@@ -378,7 +382,7 @@ export function AdminPermissions(): React.ReactElement {
             variant="outline"
             onClick={() => setIsBulkDialogOpen(true)}
             disabled={selectedUserIds.size === 0}
-            className="border-slate-700 hover:bg-slate-800 disabled:opacity-50"
+            className="border-border hover:bg-muted disabled:opacity-50"
           >
             <Users className="w-4 h-4 mr-1" />
             Bulk Edit{selectedUserIds.size > 0 ? ` (${selectedUserIds.size})` : ''}
@@ -388,7 +392,8 @@ export function AdminPermissions(): React.ReactElement {
             variant="outline"
             onClick={fetchUsers}
             disabled={isLoading}
-            className="border-slate-700 hover:bg-slate-800"
+            aria-label="Refresh users"
+            className="border-border hover:bg-muted"
           >
             <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
           </Button>
@@ -402,12 +407,12 @@ export function AdminPermissions(): React.ReactElement {
           const count = stats.roleDistribution[roleKey] || 0;
           const Icon = config.icon;
           return (
-            <Card key={roleKey} className="bg-slate-900/50 border-slate-800">
+            <Card key={roleKey} className="bg-card border-border">
               <CardContent className="p-3 flex items-center gap-2">
                 <Icon className={cn("w-5 h-5", config.color)} />
                 <div>
                   <p className="text-lg font-bold text-white">{count}</p>
-                  <p className="text-[10px] text-slate-500">{config.label}</p>
+                  <p className="text-[11px] text-muted-foreground">{config.label}</p>
                 </div>
               </CardContent>
             </Card>
@@ -417,16 +422,16 @@ export function AdminPermissions(): React.ReactElement {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-slate-900/50 border border-slate-800">
-          <TabsTrigger value="users" className="data-[state=active]:bg-slate-800">
+        <TabsList className="bg-card border border-border">
+          <TabsTrigger value="users" className="data-[state=active]:bg-muted">
             <Users className="w-4 h-4 mr-1" />
             Users
           </TabsTrigger>
-          <TabsTrigger value="matrix" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="matrix" className="data-[state=active]:bg-muted">
             <LayoutGrid className="w-4 h-4 mr-1" />
             Permission Matrix
           </TabsTrigger>
-          <TabsTrigger value="templates" className="data-[state=active]:bg-slate-800">
+          <TabsTrigger value="templates" className="data-[state=active]:bg-muted">
             <Key className="w-4 h-4 mr-1" />
             Templates
           </TabsTrigger>
@@ -434,12 +439,13 @@ export function AdminPermissions(): React.ReactElement {
 
         <TabsContent value="users" className="space-y-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
+              aria-label="Search users by username or email"
               placeholder="Search users by username or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-900/50 border-slate-800"
+              className="pl-10 bg-card border-border"
             />
           </div>
 
@@ -452,7 +458,7 @@ export function AdminPermissions(): React.ReactElement {
           ) : filteredUsers.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-16 h-16 mx-auto mb-4 text-slate-700" />
-              <h3 className="text-lg font-medium text-white mb-2">No users found</h3>
+              <h2 className="text-lg font-medium text-white mb-2">No users found</h2>
             </div>
           ) : (
             <div className="space-y-2">
@@ -466,34 +472,36 @@ export function AdminPermissions(): React.ReactElement {
                     transition={{ delay: index * 0.03 }}
                   >
                     <Card className={cn(
-                      "bg-slate-900/50 border-slate-800 hover:border-slate-700 transition-colors",
+                      "bg-card border-border hover:border-border transition-colors",
                       selectedUserIds.has(u.id) && "border-cyan-500/50 bg-cyan-500/5"
                     )}>
                       <CardContent className="p-4">
                         <div className="flex items-center gap-4">
                           <Checkbox
                             checked={selectedUserIds.has(u.id)}
+                            disabled={(!isSuperAdmin && u.role === 'SUPER_ADMIN') || u.id === profile?.id}
                             onCheckedChange={() => toggleUserSelected(u.id)}
                             aria-label={`Select ${u.username}`}
                           />
                           <Avatar className="w-10 h-10">
-                            <AvatarImage src={u.avatar_url || ''} />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white">
+                            <AvatarImage src={u.avatar_url || ''} alt="" />
+                            <AvatarFallback className="bg-primary text-white">
                               {u.username[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-medium text-white">@{u.username}</h3>
+                              <h2 className="font-medium text-white">@{u.username}</h2>
                               <RoleBadge role={u.role} />
                             </div>
-                            <p className="text-xs text-slate-500">{u.email}</p>
+                            <p className="text-xs text-muted-foreground">{u.email}</p>
                           </div>
                           <Button
                             size="sm"
                             variant="outline"
+                            disabled={(!isSuperAdmin && u.role === 'SUPER_ADMIN') || u.id === profile?.id}
                             onClick={() => handleEditUser(u)}
-                            className="border-slate-700 text-slate-400"
+                            className="border-border text-muted-foreground"
                           >
                             <Edit3 className="w-4 h-4 mr-1" />
                             Edit
@@ -509,17 +517,17 @@ export function AdminPermissions(): React.ReactElement {
         </TabsContent>
 
         <TabsContent value="matrix" className="space-y-4">
-          <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-800">
-            <p className="text-sm text-slate-400 mb-4">
+          <div className="p-4 rounded-lg bg-card border border-border">
+            <p className="text-sm text-muted-foreground mb-4">
               Permission matrix shows which permissions are available per role.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800">
-                    <th className="text-left py-2 text-slate-400 font-medium">Permission</th>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 text-muted-foreground font-medium">Permission</th>
                     {(Object.keys(ROLE_CONFIG) as AdminRole[]).map(role => (
-                      <th key={role} className="text-center py-2 text-slate-400 font-medium">
+                      <th key={role} className="text-center py-2 text-muted-foreground font-medium">
                         {ROLE_CONFIG[role].label}
                       </th>
                     ))}
@@ -527,15 +535,15 @@ export function AdminPermissions(): React.ReactElement {
                 </thead>
                 <tbody>
                   {PERMISSION_CATEGORIES.map(cat => (
-                    <>
-                      <tr key={cat.id} className="bg-slate-900/30">
+                    <Fragment key={cat.id}>
+                      <tr className="bg-card">
                         <td colSpan={6} className="py-2 px-2 text-xs font-medium text-cyan-400">
                           {cat.label}
                         </td>
                       </tr>
                       {cat.permissions.map(perm => (
-                        <tr key={perm.id} className="border-b border-slate-800/50">
-                          <td className="py-2 px-4 text-slate-300">{perm.label}</td>
+                        <tr key={perm.id} className="border-b border-border">
+                          <td className="py-2 px-4 text-foreground/85">{perm.label}</td>
                           {(Object.keys(ROLE_CONFIG) as AdminRole[]).map(role => {
                             const hasAccess = role === 'SUPER_ADMIN' ||
                               (role === 'ADMIN' && perm.id !== 'users.delete') ||
@@ -545,14 +553,14 @@ export function AdminPermissions(): React.ReactElement {
                                 {hasAccess ? (
                                   <CheckCircle2 className="w-4 h-4 text-green-400 mx-auto" />
                                 ) : (
-                                  <XCircle className="w-4 h-4 text-slate-600 mx-auto" />
+                                  <XCircle className="w-4 h-4 text-muted-foreground mx-auto" />
                                 )}
                               </td>
                             );
                           })}
                         </tr>
                       ))}
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
@@ -565,7 +573,7 @@ export function AdminPermissions(): React.ReactElement {
             {ROLE_TEMPLATES.map(template => {
               const config = ROLE_CONFIG[template.role as AdminRole];
               return (
-                <Card key={template.id} className="bg-slate-900/50 border-slate-800">
+                <Card key={template.id} className="bg-card border-border">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -580,12 +588,12 @@ export function AdminPermissions(): React.ReactElement {
                   <CardContent>
                     <div className="flex flex-wrap gap-1">
                       {template.permissions.slice(0, 6).map(p => (
-                        <Badge key={p} variant="outline" className="text-[10px] text-slate-400">
-                          {p.split('.').pop()}
+                        <Badge key={p} variant="outline" className="text-[11px] text-muted-foreground">
+                          {p.replace('.', ': ')}
                         </Badge>
                       ))}
                       {template.permissions.length > 6 && (
-                        <Badge variant="outline" className="text-[10px] text-slate-400">
+                        <Badge variant="outline" className="text-[11px] text-muted-foreground">
                           +{template.permissions.length - 6} more
                         </Badge>
                       )}
@@ -600,26 +608,26 @@ export function AdminPermissions(): React.ReactElement {
 
       {/* Edit User Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="bg-slate-950 border-slate-800 max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-card border-border max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-white flex items-center gap-2">
               <Edit3 className="w-5 h-5 text-cyan-400" />
               Edit User Role
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               {selectedUser && `@${selectedUser.username}`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-sm text-slate-400">Role</label>
+              <label className="text-sm text-muted-foreground">Role</label>
               <Select value={tempRole} onValueChange={(v) => setTempRole(v as AdminRole)}>
-                <SelectTrigger className="bg-slate-900 border-slate-800">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800">
-                  {(Object.keys(ROLE_CONFIG) as AdminRole[]).map(r => (
+                <SelectContent className="bg-card border-border">
+                  {assignableRoles.map(r => (
                     <SelectItem key={r} value={r}>
                       <div className="flex items-center gap-2">
                         {(() => {
@@ -632,7 +640,7 @@ export function AdminPermissions(): React.ReactElement {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 {ROLE_CONFIG[tempRole].description}
               </p>
             </div>
@@ -642,14 +650,14 @@ export function AdminPermissions(): React.ReactElement {
             <Button
               variant="outline"
               onClick={() => setIsEditDialogOpen(false)}
-              className="border-slate-700"
+              className="border-border"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSaveUser}
               disabled={saving}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
               Save Changes
@@ -660,24 +668,24 @@ export function AdminPermissions(): React.ReactElement {
 
       {/* Bulk Edit Dialog */}
       <Dialog open={isBulkDialogOpen} onOpenChange={setIsBulkDialogOpen}>
-        <DialogContent className="bg-slate-950 border-slate-800">
+        <DialogContent className="bg-card border-border">
           <DialogHeader>
             <DialogTitle className="font-orbitron text-white">Bulk Role Change</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Assign a new role to {selectedUserIds.size} selected user{selectedUserIds.size === 1 ? '' : 's'}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
               {users.filter(u => selectedUserIds.has(u.id)).map(u => (
-                <Badge key={u.id} variant="outline" className="border-slate-700 text-slate-300">
+                <Badge key={u.id} variant="outline" className="border-border text-foreground/85">
                   @{u.username}
                 </Badge>
               ))}
             </div>
             <div className="space-y-2">
               <Select value={bulkRole} onValueChange={(v) => setBulkRole(v as AdminRole)}>
-                <SelectTrigger className="bg-slate-900 border-slate-700">
+                <SelectTrigger className="bg-card border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -694,21 +702,21 @@ export function AdminPermissions(): React.ReactElement {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-500">{ROLE_CONFIG[bulkRole].description}</p>
+              <p className="text-xs text-muted-foreground">{ROLE_CONFIG[bulkRole].description}</p>
             </div>
           </div>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setIsBulkDialogOpen(false)}
-              className="border-slate-700"
+              className="border-border"
             >
               Cancel
             </Button>
             <Button
               onClick={handleBulkSave}
               disabled={bulkSaving || selectedUserIds.size === 0}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90"
+              className="bg-primary hover:opacity-90"
             >
               {bulkSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
               Apply to {selectedUserIds.size} user{selectedUserIds.size === 1 ? '' : 's'}

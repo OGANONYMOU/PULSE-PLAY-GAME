@@ -20,7 +20,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { writeAuditLog } from '@/lib/auditLog';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FixtureResultModal, type Fixture, type StaffRole } from './Fixtureresultmodal';
 import { RoomCodePanel } from './RoomCodePanel';
+import { escapeLike } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -122,7 +123,7 @@ const STAFF_ROLES: { value: StaffRole; label: string; desc: string }[] = [
 const PARTICIPANT_STATUS_STYLE: Record<string, string> = {
   joined:     'text-cyan-400 bg-cyan-500/12 border-cyan-500/25',
   checked_in: 'text-green-400 bg-green-500/12 border-green-500/25',
-  dropped:    'text-white/25 bg-white/5 border-white/10',
+  dropped:    'text-white/60 bg-white/5 border-border',
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -138,7 +139,7 @@ function SectionHeader({ title, count, action }: {
       <div className="flex items-center gap-2">
         <h3 className="font-orbitron font-bold text-sm text-white">{title}</h3>
         {typeof count === 'number' && (
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/8 text-white/40 font-bold">{count}</span>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-white/60 font-bold">{count}</span>
         )}
       </div>
       {action && (
@@ -146,7 +147,7 @@ function SectionHeader({ title, count, action }: {
           size="sm"
           onClick={action.onClick}
           disabled={action.loading}
-          className="h-7 px-3 text-[11px] bg-white/8 hover:bg-white/14 text-white border border-white/12"
+          className="h-7 px-3 text-[11px] bg-white/[0.08] hover:bg-white/[0.14] text-white border border-border"
         >
           {action.loading ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Plus className="w-3 h-3 mr-1" />}
           {action.label}
@@ -158,7 +159,7 @@ function SectionHeader({ title, count, action }: {
 
 function EmptySlate({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-10 text-white/20">
+    <div className="flex flex-col items-center gap-2 py-10 text-white/60">
       {icon}
       <p className="text-xs">{text}</p>
     </div>
@@ -320,7 +321,7 @@ export function TournamentOrganizerPanel({
     try {
       const { data: target } = await supabase
         .from('profiles').select('id, username')
-        .ilike('username', inviteUsername.trim())
+        .ilike('username', escapeLike(inviteUsername.trim()))   // exact, case-insensitive; no wildcards
         .single<{ id: string; username: string }>();
 
       if (!target) { toast.error('User not found'); setInviting(false); return; }
@@ -422,7 +423,7 @@ export function TournamentOrganizerPanel({
     if (!canRecordResults) return;
     setGeneratingFixtures(true);
     try {
-      const { data, error } = await (supabase as any).rpc('generate_fixtures_auto', {
+      const { data, error } = await supabaseUntyped.rpc('generate_fixtures_auto', {
         p_tournament_id: tournament.id,
       });
       if (error) { toast.error(error.message || 'Failed to generate fixtures.'); return; }
@@ -527,23 +528,23 @@ export function TournamentOrganizerPanel({
       {/* Organizer panel header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+          <div className="w-6 h-6 rounded-lg bg-amber-600 flex items-center justify-center">
             <Crown className="w-3.5 h-3.5 text-white" />
           </div>
           <div>
             <span className="font-orbitron font-bold text-xs text-white">Organizer Panel</span>
-            <span className="ml-2 text-[9px] text-amber-400 bg-amber-500/12 border border-amber-500/22 px-1.5 py-0.5 rounded-full uppercase font-bold">
+            <span className="ml-2 text-[11px] text-amber-400 bg-amber-500/12 border border-amber-500/22 px-1.5 py-0.5 rounded-full uppercase font-bold">
               {myRole ?? (isAdmin ? 'admin' : 'view')}
             </span>
           </div>
         </div>
-        <button onClick={loadAll} className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center hover:bg-white/12 transition-colors">
-          <RefreshCw className="w-3.5 h-3.5 text-white/40" />
+        <button onClick={loadAll} className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center hover:bg-white/[0.12] transition-colors">
+          <RefreshCw className="w-3.5 h-3.5 text-white/60" />
         </button>
       </div>
 
       {/* Tab bar */}
-      <div className="flex items-center gap-0 overflow-x-auto scrollbar-none border-b border-white/8 mb-5">
+      <div className="flex items-center gap-0 overflow-x-auto scrollbar-none border-b border-border mb-5">
         {TABS.map(tab => (
           <button
             key={tab.id}
@@ -552,14 +553,14 @@ export function TournamentOrganizerPanel({
               'flex items-center gap-1.5 px-3.5 py-2.5 text-[11px] font-bold whitespace-nowrap transition-all border-b-2 -mb-px',
               activeTab === tab.id
                 ? 'border-amber-400 text-amber-400'
-                : 'border-transparent text-white/35 hover:text-white/60',
+                : 'border-transparent text-white/60 hover:text-white/60',
             )}
           >
             {tab.icon}{tab.label}
             {typeof tab.count === 'number' && tab.count > 0 && (
               <span className={cn(
-                'text-[8px] px-1.5 py-0.5 rounded-full font-black ml-0.5',
-                activeTab === tab.id ? 'bg-amber-500/20 text-amber-400' : 'bg-white/8 text-white/30',
+                'text-[11px] px-1.5 py-0.5 rounded-full font-black ml-0.5',
+                activeTab === tab.id ? 'bg-amber-500/20 text-amber-400' : 'bg-white/[0.08] text-white/60',
                 tab.id === 'disputes' && tab.count > 0 && activeTab !== tab.id && 'bg-red-500/20 text-red-400',
               )}>
                 {tab.count}
@@ -571,7 +572,7 @@ export function TournamentOrganizerPanel({
 
       {loading ? (
         <div className="space-y-2">
-          {[1, 2, 3].map(i => <div key={i} className="h-14 bg-white/4 rounded-xl animate-pulse" />)}
+          {[1, 2, 3].map(i => <div key={i} className="h-14 bg-white/[0.04] rounded-xl animate-pulse" />)}
         </div>
       ) : (
         <AnimatePresence mode="wait">
@@ -603,21 +604,21 @@ export function TournamentOrganizerPanel({
                     { label: 'Dropped',    val: participants.filter(p => p.status === 'dropped').length,  cls: 'text-red-400/70' },
                     { label: 'Capacity',   val: `${tournament.current_players}/${tournament.max_players}`, cls: 'text-cyan-400' },
                   ].map(s => (
-                    <div key={s.label} className="text-[10px] px-2.5 py-1 rounded-full bg-white/5 border border-white/8">
+                    <div key={s.label} className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-border">
                       <span className={s.cls}>{s.val}</span>
-                      <span className="text-white/25 ml-1">{s.label}</span>
+                      <span className="text-white/60 ml-1">{s.label}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* Search */}
                 <div className="relative mb-3">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/60" />
                   <Input
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Search players…"
-                    className="pl-8 h-9 text-xs bg-white/4 border-white/10 text-white placeholder:text-white/25"
+                    className="pl-8 h-9 text-xs bg-white/[0.04] border-border text-white placeholder:text-white/50"
                   />
                 </div>
 
@@ -633,17 +634,17 @@ export function TournamentOrganizerPanel({
                         transition={{ delay: idx * 0.02 }}
                         className={cn(
                           'flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-colors',
-                          p.status === 'dropped' ? 'opacity-40 bg-white/[0.01] border-white/5' : 'bg-white/[0.02] border-white/7 hover:border-white/14',
+                          p.status === 'dropped' ? 'opacity-40 bg-white/[0.01] border-border' : 'bg-white/[0.02] border-border hover:border-foreground/30',
                         )}
                       >
                         {/* Rank / seed */}
-                        <div className="w-5 text-center text-[10px] text-white/25 font-mono flex-shrink-0">
+                        <div className="w-5 text-center text-[11px] text-white/60 font-mono flex-shrink-0">
                           {p.seed ?? (idx + 1)}
                         </div>
 
                         <Avatar className="h-8 w-8 flex-shrink-0">
-                          <AvatarImage src={p.profiles?.avatar_url ?? undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white text-[9px] font-bold">
+                          <AvatarImage src={p.profiles?.avatar_url ?? undefined} alt="" />
+                          <AvatarFallback className="bg-primary text-white text-[11px] font-bold">
                             {p.profiles?.username?.[0]?.toUpperCase() ?? '?'}
                           </AvatarFallback>
                         </Avatar>
@@ -651,22 +652,22 @@ export function TournamentOrganizerPanel({
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold text-white truncate">{p.profiles?.username ?? 'Unknown'}</div>
                           {p.in_game_username && (
-                            <div className="text-[10px] text-white/30 truncate">IGN: {p.in_game_username}</div>
+                            <div className="text-[11px] text-white/60 truncate">IGN: {p.in_game_username}</div>
                           )}
                         </div>
 
-                        <span className={cn('text-[9px] px-2 py-0.5 rounded-full border font-bold capitalize flex-shrink-0', PARTICIPANT_STATUS_STYLE[p.status])}>
+                        <span className={cn('text-[11px] px-2 py-0.5 rounded-full border font-bold capitalize flex-shrink-0', PARTICIPANT_STATUS_STYLE[p.status])}>
                           {p.status === 'checked_in' ? '✓ In' : p.status}
                         </span>
 
                         {canManageParticipants && p.status !== 'dropped' && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <button className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center hover:bg-white/12 transition-colors flex-shrink-0">
-                                <MoreHorizontal className="w-3.5 h-3.5 text-white/40" />
+                              <button className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center hover:bg-white/[0.12] transition-colors flex-shrink-0">
+                                <MoreHorizontal className="w-3.5 h-3.5 text-white/60" />
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="bg-[#0d0d1e] border-white/12 text-white w-44">
+                            <DropdownMenuContent align="end" className="bg-card border-border text-white w-44">
                               {p.status === 'joined' && tournament.requires_check_in && (
                                 <DropdownMenuItem onClick={() => handleCheckIn(p)} className="text-xs">
                                   <UserCheck className="w-3.5 h-3.5 mr-2 text-green-400" />Check In
@@ -681,7 +682,7 @@ export function TournamentOrganizerPanel({
                               >
                                 <Zap className="w-3.5 h-3.5 mr-2 text-yellow-400" />Set Seed
                               </DropdownMenuItem>
-                              <DropdownMenuSeparator className="bg-white/8" />
+                              <DropdownMenuSeparator className="bg-white/[0.08]" />
                               <DropdownMenuItem onClick={() => handleDrop(p)} className="text-xs text-red-400">
                                 <UserX className="w-3.5 h-3.5 mr-2" />Drop Player
                               </DropdownMenuItem>
@@ -701,14 +702,14 @@ export function TournamentOrganizerPanel({
                 <SectionHeader title="Fixtures" count={fixtures.length} />
 
                 {fixtures.length === 0 ? (
-                  <div className="flex flex-col items-center gap-4 py-10 text-white/20">
+                  <div className="flex flex-col items-center gap-4 py-10 text-white/60">
                     <Swords className="w-10 h-10" />
                     <p className="text-xs">No fixtures generated yet.</p>
                     {canRecordResults && (
                       <button
                         onClick={handleGenerateFixtures}
                         disabled={generatingFixtures}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold disabled:opacity-50 hover:opacity-90 transition-all"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold disabled:opacity-50 hover:opacity-90 transition-all"
                       >
                         {generatingFixtures ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                         Generate Fixtures
@@ -719,11 +720,11 @@ export function TournamentOrganizerPanel({
                   <div className="space-y-2">
                     {fixtures.map((f, idx) => {
                       const STATUS_STYLE = {
-                        scheduled:   'text-white/40 bg-white/5 border-white/10',
+                        scheduled:   'text-white/60 bg-white/5 border-border',
                         in_progress: 'text-cyan-400 bg-cyan-500/12 border-cyan-500/25 animate-pulse',
                         completed:   'text-green-400 bg-green-500/10 border-green-500/18',
                         postponed:   'text-amber-400 bg-amber-500/10 border-amber-500/18',
-                        cancelled:   'text-white/20 bg-white/3 border-white/7',
+                        cancelled:   'text-white/60 bg-white/[0.03] border-border',
                       };
 
                       return (
@@ -732,11 +733,11 @@ export function TournamentOrganizerPanel({
                           initial={{ opacity: 0, y: 3 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.02 }}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/7 hover:border-white/14 transition-colors"
+                          className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-border hover:border-foreground/30 transition-colors"
                         >
                           {/* Round badge */}
-                          <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-white/8 flex items-center justify-center">
-                            <span className="text-[10px] text-white/50 font-bold">{f.round_number}</span>
+                          <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-white/[0.08] flex items-center justify-center">
+                            <span className="text-[11px] text-white/50 font-bold">{f.round_number}</span>
                           </div>
 
                           {/* Players */}
@@ -745,25 +746,25 @@ export function TournamentOrganizerPanel({
                               <span className="font-semibold text-white truncate max-w-[90px]">
                                 {f.home_participant?.username ?? 'TBD'}
                               </span>
-                              <span className="text-white/20 flex-shrink-0">vs</span>
+                              <span className="text-white/60 flex-shrink-0">vs</span>
                               <span className="font-semibold text-white truncate max-w-[90px]">
                                 {f.away_participant?.username ?? 'TBD'}
                               </span>
                             </div>
                             {f.status === 'completed' && f.home_score !== null && (
-                              <div className="text-[10px] text-white/30 mt-0.5">
+                              <div className="text-[11px] text-white/60 mt-0.5">
                                 Score: {f.home_score} – {f.away_score}
                               </div>
                             )}
                             {f.scheduled_at && (
-                              <div className="text-[10px] text-white/20 mt-0.5">
+                              <div className="text-[11px] text-white/60 mt-0.5">
                                 {format(new Date(f.scheduled_at), 'MMM d, HH:mm')}
                               </div>
                             )}
                           </div>
 
                           {/* Status */}
-                          <span className={cn('text-[9px] px-2 py-0.5 rounded-full border font-bold flex-shrink-0 capitalize', STATUS_STYLE[f.status])}>
+                          <span className={cn('text-[11px] px-2 py-0.5 rounded-full border font-bold flex-shrink-0 capitalize', STATUS_STYLE[f.status])}>
                             {f.status === 'in_progress' ? '● Live' : f.status}
                           </span>
 
@@ -771,7 +772,7 @@ export function TournamentOrganizerPanel({
                           {canRecordResults && f.status !== 'cancelled' && (
                             <button
                               onClick={() => setSelectedFixture(f)}
-                              className="flex-shrink-0 h-7 px-2.5 rounded-lg bg-white/6 border border-white/10 hover:bg-white/12 hover:border-white/25 transition-all text-[10px] text-white/50 hover:text-white"
+                              className="flex-shrink-0 h-7 px-2.5 rounded-lg bg-white/[0.06] border border-border hover:bg-white/[0.12] hover:border-foreground/30 transition-all text-[11px] text-white/50 hover:text-white"
                             >
                               {f.status === 'completed' ? 'Edit' : 'Record'}
                             </button>
@@ -792,7 +793,7 @@ export function TournamentOrganizerPanel({
                 {disputes.length === 0 ? (
                   <div className="flex flex-col items-center gap-2 py-10">
                     <CheckCircle2 className="w-10 h-10 text-green-400/30" />
-                    <p className="text-xs text-white/25">No open disputes — all clear!</p>
+                    <p className="text-xs text-white/60">No open disputes — all clear!</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -810,21 +811,21 @@ export function TournamentOrganizerPanel({
                             <div>
                               <div className="flex items-center gap-2 mb-1">
                                 {isOverdue && (
-                                  <span className="text-[9px] text-red-400 bg-red-500/15 border border-red-500/25 px-1.5 py-0.5 rounded-full font-bold uppercase">
+                                  <span className="text-[11px] text-red-400 bg-red-500/15 border border-red-500/25 px-1.5 py-0.5 rounded-full font-bold uppercase">
                                     Overdue
                                   </span>
                                 )}
-                                <span className="text-[9px] text-white/30">
+                                <span className="text-[11px] text-white/60">
                                   by {d.profiles?.username ?? 'Unknown'} · {formatDistanceToNow(new Date(d.created_at), { addSuffix: true })}
                                 </span>
                               </div>
                               <div className="text-xs font-semibold text-white">{d.reason}</div>
-                              {d.notes && <p className="text-[11px] text-white/40 mt-0.5 leading-relaxed">{d.notes}</p>}
+                              {d.notes && <p className="text-[11px] text-white/60 mt-0.5 leading-relaxed">{d.notes}</p>}
                             </div>
                             {d.due_by && (
                               <div className="text-right flex-shrink-0">
-                                <div className="text-[9px] text-white/25">Due</div>
-                                <div className={cn('text-[10px] font-bold', isOverdue ? 'text-red-400' : 'text-amber-400')}>
+                                <div className="text-[11px] text-white/60">Due</div>
+                                <div className={cn('text-[11px] font-bold', isOverdue ? 'text-red-400' : 'text-amber-400')}>
                                   {format(new Date(d.due_by), 'MMM d HH:mm')}
                                 </div>
                               </div>
@@ -834,7 +835,7 @@ export function TournamentOrganizerPanel({
                             <div className="flex gap-2 pt-1">
                               <button
                                 onClick={() => handleResolveDispute(d, 'dismiss')}
-                                className="flex-1 h-8 rounded-lg text-[11px] font-bold border border-white/12 bg-white/4 text-white/40 hover:bg-white/8 hover:text-white/70 transition-all"
+                                className="flex-1 h-8 rounded-lg text-[11px] font-bold border border-border bg-white/[0.04] text-white/60 hover:bg-white/[0.08] hover:text-white/70 transition-all"
                               >
                                 <XCircle className="w-3 h-3 inline mr-1" />Dismiss
                               </button>
@@ -870,13 +871,13 @@ export function TournamentOrganizerPanel({
                 <SectionHeader title="Tournament Staff" count={staff.length} />
 
                 {/* Invite form */}
-                <div className="rounded-2xl bg-white/[0.025] border border-white/8 p-4 mb-4 space-y-3">
-                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Add Staff Member</div>
+                <div className="rounded-2xl bg-white/[0.025] border border-border p-4 mb-4 space-y-3">
+                  <div className="text-[11px] font-bold text-white/60 uppercase tracking-widest">Add Staff Member</div>
                   <Input
                     value={inviteUsername}
                     onChange={e => setInviteUsername(e.target.value)}
                     placeholder="Username…"
-                    className="h-9 text-xs bg-white/4 border-white/10 text-white placeholder:text-white/25"
+                    className="h-9 text-xs bg-white/[0.04] border-border text-white placeholder:text-white/50"
                     onKeyDown={e => e.key === 'Enter' && handleInviteStaff()}
                   />
                   <div className="flex gap-2">
@@ -884,7 +885,7 @@ export function TournamentOrganizerPanel({
                       <select
                         value={inviteRole}
                         onChange={e => setInviteRole(e.target.value as StaffRole)}
-                        className="w-full h-9 text-xs bg-white/4 border border-white/10 text-white rounded-lg px-2 outline-none"
+                        className="w-full h-9 text-xs bg-white/[0.04] border border-border text-white rounded-lg px-2 outline-none"
                       >
                         {STAFF_ROLES.map(r => (
                           <option key={r.value} value={r.value}>{r.label} — {r.desc}</option>
@@ -895,7 +896,7 @@ export function TournamentOrganizerPanel({
                       onClick={handleInviteStaff}
                       disabled={inviting || !inviteUsername.trim()}
                       size="sm"
-                      className="h-9 px-4 bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold disabled:opacity-50"
+                      className="h-9 px-4 bg-primary text-white text-xs font-bold disabled:opacity-50"
                     >
                       {inviting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Add'}
                     </Button>
@@ -907,20 +908,20 @@ export function TournamentOrganizerPanel({
                 ) : (
                   <div className="space-y-1.5">
                     {staff.map(s => (
-                      <div key={s.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/[0.02] border border-white/7">
+                      <div key={s.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/[0.02] border border-border">
                         <Avatar className="h-8 w-8 flex-shrink-0">
-                          <AvatarImage src={s.profiles?.avatar_url ?? undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-amber-500 to-orange-600 text-white text-[9px] font-bold">
+                          <AvatarImage src={s.profiles?.avatar_url ?? undefined} alt="" />
+                          <AvatarFallback className="bg-amber-600 text-white text-[11px] font-bold">
                             {s.profiles?.username?.[0]?.toUpperCase() ?? '?'}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold text-white truncate">{s.profiles?.username ?? 'Unknown'}</div>
-                          <div className="text-[10px] text-white/25">
+                          <div className="text-[11px] text-white/60">
                             Added {formatDistanceToNow(new Date(s.added_at), { addSuffix: true })}
                           </div>
                         </div>
-                        <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-400 border border-amber-500/22 font-bold capitalize flex-shrink-0">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-400 border border-amber-500/22 font-bold capitalize flex-shrink-0">
                           {s.role.replace('_', ' ')}
                         </span>
                         {s.user_id !== user?.id && (
@@ -928,7 +929,7 @@ export function TournamentOrganizerPanel({
                             onClick={() => handleRemoveStaff(s)}
                             className="w-6 h-6 rounded-lg flex items-center justify-center hover:bg-red-500/12 transition-colors flex-shrink-0"
                           >
-                            <Trash2 className="w-3 h-3 text-white/25 hover:text-red-400 transition-colors" />
+                            <Trash2 className="w-3 h-3 text-white/60 hover:text-red-400 transition-colors" />
                           </button>
                         )}
                       </div>
@@ -944,20 +945,20 @@ export function TournamentOrganizerPanel({
                 <SectionHeader title="Tournament Controls" />
 
                 {/* Status display */}
-                <div className="rounded-2xl bg-white/[0.025] border border-white/8 p-4">
-                  <div className="text-[10px] text-white/30 mb-1 uppercase tracking-wider">Current Status</div>
+                <div className="rounded-2xl bg-white/[0.025] border border-border p-4">
+                  <div className="text-[11px] text-white/60 mb-1 uppercase tracking-wider">Current Status</div>
                   <div className={cn(
                     'text-sm font-bold capitalize',
                     tournament.status === 'ongoing' ? 'text-green-400' :
                     tournament.status === 'upcoming' ? 'text-cyan-400' :
-                    'text-white/40',
+                    'text-white/60',
                   )}>
                     {tournament.status === 'ongoing' ? '● Live' : tournament.status}
                   </div>
                 </div>
 
                 {/* Edit Tournament */}
-                <div className="rounded-2xl bg-white/[0.025] border border-white/8 overflow-hidden">
+                <div className="rounded-2xl bg-white/[0.025] border border-border overflow-hidden">
                   <button
                     onClick={() => setShowEditForm(v => !v)}
                     className="w-full flex items-center gap-3 p-4 hover:bg-white/[0.03] transition-colors"
@@ -965,9 +966,9 @@ export function TournamentOrganizerPanel({
                     <Edit2 className="w-5 h-5 text-cyan-400 flex-shrink-0" />
                     <div className="text-left flex-1">
                       <div className="text-sm font-bold text-cyan-400">Edit Tournament</div>
-                      <div className="text-[10px] text-white/30">Update details, dates, rules, prize info</div>
+                      <div className="text-[11px] text-white/60">Update details, dates, rules, prize info</div>
                     </div>
-                    <XIcon className={cn('w-4 h-4 text-white/25 transition-transform', showEditForm ? 'rotate-0' : 'rotate-45')} />
+                    <XIcon className={cn('w-4 h-4 text-white/60 transition-transform', showEditForm ? 'rotate-0' : 'rotate-45')} />
                   </button>
 
                   <AnimatePresence>
@@ -979,81 +980,81 @@ export function TournamentOrganizerPanel({
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 pb-4 space-y-3 border-t border-white/8 pt-3">
+                        <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
                           {/* Name */}
                           <div>
-                            <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Tournament Name *</label>
+                            <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Tournament Name *</label>
                             <Input
                               value={editForm.name}
                               onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
-                              className="h-9 bg-white/5 border-white/10 text-white text-xs"
+                              className="h-9 bg-white/5 border-border text-white text-xs"
                               placeholder="Tournament name"
                             />
                           </div>
                           {/* Description */}
                           <div>
-                            <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Description</label>
+                            <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Description</label>
                             <textarea
                               value={editForm.description}
                               onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))}
                               rows={2}
-                              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-cyan-500/50 resize-none"
+                              className="w-full bg-white/5 border border-border rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-500/50 resize-none"
                               placeholder="Tournament description"
                             />
                           </div>
                           {/* Rules */}
                           <div>
-                            <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Rules</label>
+                            <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Rules</label>
                             <textarea
                               value={editForm.rules}
                               onChange={e => setEditForm(f => ({ ...f, rules: e.target.value }))}
                               rows={3}
-                              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-cyan-500/50 resize-none"
+                              className="w-full bg-white/5 border border-border rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-500/50 resize-none"
                               placeholder="Tournament rules"
                             />
                           </div>
                           {/* Prize + Entry fee */}
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Prize Pool</label>
+                              <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Prize Pool</label>
                               <Input
                                 value={editForm.prize_pool}
                                 onChange={e => setEditForm(f => ({ ...f, prize_pool: e.target.value }))}
-                                className="h-9 bg-white/5 border-white/10 text-white text-xs"
+                                className="h-9 bg-white/5 border-border text-white text-xs"
                                 placeholder="₦50,000"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Entry Fee (PP)</label>
+                              <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Entry Fee (PP)</label>
                               <Input
                                 type="number"
                                 min="0"
                                 value={editForm.entry_fee}
                                 onChange={e => setEditForm(f => ({ ...f, entry_fee: e.target.value }))}
                                 disabled={tournament.status !== 'upcoming'}
-                                className="h-9 bg-white/5 border-white/10 text-white text-xs disabled:opacity-40"
+                                className="h-9 bg-white/5 border-border text-white text-xs disabled:opacity-40"
                               />
                             </div>
                           </div>
                           {/* Max players + Banner */}
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Max Players</label>
+                              <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Max Players</label>
                               <Input
                                 type="number"
                                 min="2"
                                 value={editForm.max_players}
                                 onChange={e => setEditForm(f => ({ ...f, max_players: e.target.value }))}
                                 disabled={tournament.status !== 'upcoming'}
-                                className="h-9 bg-white/5 border-white/10 text-white text-xs disabled:opacity-40"
+                                className="h-9 bg-white/5 border-border text-white text-xs disabled:opacity-40"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Banner URL</label>
+                              <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Banner URL</label>
                               <Input
                                 value={editForm.banner_url}
                                 onChange={e => setEditForm(f => ({ ...f, banner_url: e.target.value }))}
-                                className="h-9 bg-white/5 border-white/10 text-white text-xs"
+                                className="h-9 bg-white/5 border-border text-white text-xs"
                                 placeholder="https://..."
                               />
                             </div>
@@ -1062,27 +1063,27 @@ export function TournamentOrganizerPanel({
                           {tournament.status === 'upcoming' && (
                             <div className="grid grid-cols-2 gap-2">
                               <div>
-                                <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">Start Date</label>
+                                <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">Start Date</label>
                                 <Input
                                   type="datetime-local"
                                   value={editForm.date}
                                   onChange={e => setEditForm(f => ({ ...f, date: e.target.value }))}
-                                  className="h-9 bg-white/5 border-white/10 text-white text-xs"
+                                  className="h-9 bg-white/5 border-border text-white text-xs"
                                 />
                               </div>
                               <div>
-                                <label className="text-[10px] text-white/40 uppercase tracking-wider mb-1 block">End Date</label>
+                                <label className="text-[11px] text-white/60 uppercase tracking-wider mb-1 block">End Date</label>
                                 <Input
                                   type="datetime-local"
                                   value={editForm.end_date}
                                   onChange={e => setEditForm(f => ({ ...f, end_date: e.target.value }))}
-                                  className="h-9 bg-white/5 border-white/10 text-white text-xs"
+                                  className="h-9 bg-white/5 border-border text-white text-xs"
                                 />
                               </div>
                             </div>
                           )}
                           {tournament.status !== 'upcoming' && (
-                            <p className="text-[10px] text-amber-400/70 flex items-center gap-1">
+                            <p className="text-[11px] text-amber-400/70 flex items-center gap-1">
                               <AlertTriangle className="w-3 h-3" />
                               Dates, entry fee, and max players are locked once a tournament has started.
                             </p>
@@ -1092,7 +1093,7 @@ export function TournamentOrganizerPanel({
                               onClick={handleEditSave}
                               disabled={editLoading || !editForm.name.trim()}
                               size="sm"
-                              className="flex-1 h-9 bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-bold"
+                              className="flex-1 h-9 bg-primary text-white text-xs font-bold"
                             >
                               {editLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Save className="w-3.5 h-3.5 mr-1" />}
                               Save Changes
@@ -1101,7 +1102,7 @@ export function TournamentOrganizerPanel({
                               onClick={() => setShowEditForm(false)}
                               variant="ghost"
                               size="sm"
-                              className="h-9 px-3 text-white/40 text-xs"
+                              className="h-9 px-3 text-white/60 text-xs"
                             >
                               Cancel
                             </Button>
@@ -1124,7 +1125,7 @@ export function TournamentOrganizerPanel({
                       {lifecycleLoading ? <Loader2 className="w-5 h-5 animate-spin text-green-400" /> : <Play className="w-5 h-5 text-green-400" />}
                       <div className="text-left">
                         <div className="text-sm font-bold text-green-400">Start Tournament</div>
-                        <div className="text-[10px] text-white/30">Sets status to ongoing, locks registrations</div>
+                        <div className="text-[11px] text-white/60">Sets status to ongoing, locks registrations</div>
                       </div>
                     </button>
                   )}
@@ -1139,7 +1140,7 @@ export function TournamentOrganizerPanel({
                       {lifecycleLoading ? <Loader2 className="w-5 h-5 animate-spin text-purple-400" /> : <Trophy className="w-5 h-5 text-purple-400" />}
                       <div className="text-left">
                         <div className="text-sm font-bold text-purple-400">End Tournament</div>
-                        <div className="text-[10px] text-white/30">Marks tournament as completed</div>
+                        <div className="text-[11px] text-white/60">Marks tournament as completed</div>
                       </div>
                     </button>
                   )}
@@ -1154,24 +1155,24 @@ export function TournamentOrganizerPanel({
                       {lifecycleLoading ? <Loader2 className="w-5 h-5 animate-spin text-red-400" /> : <Square className="w-5 h-5 text-red-400" />}
                       <div className="text-left">
                         <div className="text-sm font-bold text-red-400">Cancel Tournament</div>
-                        <div className="text-[10px] text-white/30">Cannot be undone. Audit trail preserved.</div>
+                        <div className="text-[11px] text-white/60">Cannot be undone. Audit trail preserved.</div>
                       </div>
                     </button>
                   )}
 
                   {tournament.status === 'completed' && (
-                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/3 border border-white/8">
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.03] border border-border">
                       <CheckCircle2 className="w-5 h-5 text-green-400" />
                       <div>
                         <div className="text-sm font-bold text-white/50">Tournament Concluded</div>
-                        <div className="text-[10px] text-white/25">No further lifecycle actions available.</div>
+                        <div className="text-[11px] text-white/60">No further lifecycle actions available.</div>
                       </div>
                     </div>
                   )}
 
                   {/* Delete Tournament */}
                   {(isAdmin || (tournament.status in { upcoming: 1, cancelled: 1 })) && (
-                    <div className="pt-2 border-t border-white/8">
+                    <div className="pt-2 border-t border-border">
                       {!showDeleteConfirm ? (
                         <button
                           onClick={() => setShowDeleteConfirm(true)}
@@ -1181,13 +1182,13 @@ export function TournamentOrganizerPanel({
                           <Trash2 className="w-5 h-5 text-red-500/70 flex-shrink-0" />
                           <div className="text-left">
                             <div className="text-sm font-bold text-red-500/70">Delete Tournament</div>
-                            <div className="text-[10px] text-white/25">Permanently remove this tournament and all its data.</div>
+                            <div className="text-[11px] text-white/60">Permanently remove this tournament and all its data.</div>
                           </div>
                         </button>
                       ) : (
                         <div className="p-4 rounded-2xl bg-red-900/10 border border-red-500/25 space-y-3">
                           <p className="text-xs text-red-400 font-semibold">This cannot be undone.</p>
-                          <p className="text-[10px] text-white/40">
+                          <p className="text-[11px] text-white/60">
                             Type <span className="text-white/70 font-mono">{tournament.name}</span> to confirm deletion.
                           </p>
                           <Input
@@ -1210,7 +1211,7 @@ export function TournamentOrganizerPanel({
                               onClick={() => { setShowDeleteConfirm(false); setConfirmDeleteText(''); }}
                               variant="ghost"
                               size="sm"
-                              className="h-9 px-3 text-white/40 text-xs"
+                              className="h-9 px-3 text-white/60 text-xs"
                             >
                               Cancel
                             </Button>

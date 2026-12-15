@@ -1,30 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { SUPPORT_EMAIL } from '@/lib/siteConfig';
 
 export function Terms() {
+  useEffect(() => { document.title = 'Terms of Service — PulsePlay'; }, []);
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 relative">
-      <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-5" />
-      
-      <div className="max-w-4xl mx-auto relative z-10">
+    <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 relative">
+      <div className="max-w-3xl mx-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          className="text-center mb-10"
         >
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 mb-4">
-            <FileText className="w-8 h-8 text-cyan-400" />
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-card border border-border mb-4">
+            <FileText className="w-6 h-6 text-primary" />
           </div>
-          <h1 className="font-orbitron text-4xl sm:text-5xl font-black text-white mb-4 uppercase tracking-wider">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-3">
             Terms of Service
           </h1>
-          <p className="text-slate-400 max-w-2xl mx-auto text-lg">
-            Last Updated: June 24, 2026. Please read these terms carefully before participating in PulsePlay tournaments.
+          <p className="text-muted-foreground max-w-xl mx-auto text-sm sm:text-base">
+            Last Updated: November 26, 2026. Please read these terms carefully before participating in PulsePlay tournaments.
           </p>
         </motion.div>
 
-        <div className="space-y-8 text-slate-300">
+        <div className="space-y-8 text-foreground/85">
           <Section title="1. Acceptance of Terms">
             <p>
               By accessing or using the PulsePlay platform, registering for an account, or participating in any tournament, you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not access or use the platform.
@@ -33,7 +34,7 @@ export function Terms() {
 
           <Section title="2. Eligibility">
             <p>
-              PulsePlay is designed for users across Africa. You must be at least 13 years of age to use the platform. If you are under 18, you must have permission from a parent or legal guardian to participate in tournaments with monetary prizes. You must also comply with all local laws regarding competitive gaming and prize eligibility in your jurisdiction (e.g., Nigeria, Kenya, South Africa).
+              PulsePlay is designed for users across Africa. You must be at least 13 years old to create an account and play free tournaments. You must be at least 18 years old to enter any tournament that has an entry fee, to win or receive prizes, and to use any cash redemption feature if one becomes available. You must also comply with all local laws regarding competitive gaming and prize eligibility in your jurisdiction (e.g., Nigeria, Kenya, South Africa). We may ask you to verify your age or identity, and we may suspend accounts that misstate their age.
             </p>
           </Section>
 
@@ -54,7 +55,7 @@ export function Terms() {
 
           <Section title="5. Payouts and Withdrawals">
             <p>
-              Prize pools are distributed according to the tournament's specific payout structure. Withdrawals are processed via our local fintech partners (such as Paystack or Flutterwave). You must provide accurate banking or mobile money details. PulsePlay is not responsible for delayed payouts due to incorrect information provided by the user.
+              Entry fees and prizes are denominated in PulsePoints and distributed according to each tournament's published payout structure. PulsePoints currently have no cash value and can be used only on PulsePlay. Cash redemption is not available yet. If we launch it, we will publish the conversion rate, any minimum, our payment partners and any identity or age verification required, and update these Terms before it opens. Once available, you must provide accurate payout details, and PulsePlay is not responsible for delays caused by incorrect information.
             </p>
           </Section>
 
@@ -71,8 +72,10 @@ export function Terms() {
           </Section>
         </div>
 
-        <div className="mt-12 text-center text-slate-500 text-sm">
-          If you have any questions about these Terms, please contact support@pulseplay.gg
+        <div className="mt-10 text-center text-muted-foreground text-sm">
+          {SUPPORT_EMAIL
+            ? <>If you have any questions about these Terms, please contact <a className="text-cyan-400 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</>
+            : <>If you have any questions about these Terms, please reach out via our <Link to="/about" className="text-cyan-400 underline underline-offset-2">About &amp; Support page</Link>.</>}
         </div>
       </div>
     </div>
@@ -81,19 +84,13 @@ export function Terms() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="p-6 sm:p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors"
-    >
-      <h2 className="font-orbitron text-xl font-bold text-white mb-4 flex items-center gap-2">
-        <ChevronRight className="w-5 h-5 text-cyan-400" />
+    <section className="p-6 sm:p-7 rounded-2xl bg-card border border-border">
+      <h2 className="text-lg font-semibold text-white mb-3">
         {title}
       </h2>
-      <div className="text-slate-400 leading-relaxed">
+      <div className="text-sm sm:text-base text-muted-foreground leading-relaxed">
         {children}
       </div>
-    </motion.section>
+    </section>
   );
 }

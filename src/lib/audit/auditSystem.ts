@@ -6,6 +6,7 @@
 import { supabase } from '@/lib/supabase';
 import { checkServerPermission } from '@/lib/security/permissions';
 import type { AdminPermission, PermissionScope } from '@/types/admin';
+import { orContains } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -250,7 +251,7 @@ export async function reverseAuditAction(
 
     // 4. Write reversal audit entry
     const { data: reverser } = await supabase
-      .from('profiles')
+      .from('admin_profiles')
       .select('email, role')
       .eq('id', reversed_by)
       .single<{ email: string; role: string }>();
@@ -326,7 +327,7 @@ export async function queryAuditLogs(
       }
     }
     if (filter.search) {
-      query = query.or(`action.ilike.%${filter.search}%,target_name.ilike.%${filter.search}%`);
+      query = query.or(orContains(['action', 'target_name'], filter.search));
     }
 
     // Pagination
@@ -477,7 +478,7 @@ export async function executeSecuredAction<T extends Record<string, unknown>>(
 ): Promise<{ success: boolean; result?: T; error?: string }> {
   // 1. Get user context
   const { data: user } = await supabase
-    .from('profiles')
+    .from('admin_profiles')
     .select('email, role')
     .eq('id', userId)
     .single<{ email: string; role: string }>();

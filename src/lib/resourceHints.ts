@@ -116,7 +116,7 @@ export const PERFORMANCE_CONFIG = {
 export function initResourceHints(): void {
   if (!('requestIdleCallback' in window)) {
     // Polyfill: use setTimeout if requestIdleCallback unavailable
-    (window as any).requestIdleCallback = (cb: () => void) => setTimeout(cb, 1000);
+    (window as unknown as { requestIdleCallback: (cb: () => void) => unknown }).requestIdleCallback = (cb: () => void) => setTimeout(cb, 1000);
   }
 
   // Preconnect to critical domains

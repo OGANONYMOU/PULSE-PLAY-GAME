@@ -5,11 +5,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGames } from '@/hooks/useGames';
 import { useWallet } from '@/hooks/useWallet';
-import { useIsRealMoneyMode } from '@/lib/killSwitch';
 import { toast } from 'sonner';
 
 const ENTRY_FEE_PRESETS = [0, 50, 100, 250, 500];
@@ -25,21 +24,18 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
   const { games } = useGames();
   const { balance } = useWallet(profile?.id);
 
-  const realMoneyMode = useIsRealMoneyMode();
   const [gameId, setGameId] = useState('');
-  const [entryFeeRaw, setEntryFee] = useState(0);
+  const [entryFee, setEntryFee] = useState(0);
   const [inGameId, setInGameId] = useState('');
   const [creating, setCreating] = useState(false);
 
-  // Paid quick tournaments are only possible in real-money mode.
-  const entryFee = realMoneyMode ? entryFeeRaw : 0;
   const winnerGets = entryFee * QUICK_MAX_PLAYERS;
   const insufficientBalance = balance < entryFee;
   const canCreate = !!gameId && inGameId.trim() !== '' && !insufficientBalance;
 
   const resolveOrganizerId = async (): Promise<string | null> => {
     if (!profile) return null;
-    const { data: existing } = await (supabase as any)
+    const { data: existing } = await supabaseUntyped
       .from('organizers')
       .select('id')
       .eq('owner_id', profile.id)
@@ -48,7 +44,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
     if (existing) return (existing as { id: string }).id;
 
     const baseName = `${profile.username}'s Tournaments`;
-    const { data: created, error } = await (supabase as any)
+    const { data: created, error } = await supabaseUntyped
       .from('organizers')
       .insert({
         name: baseName,
@@ -76,7 +72,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
     const game = games.find(g => g.id === gameId);
     const startDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-    const { data: tournament, error } = await supabase.from('tournaments').insert({
+    const { data: tournament, error } = await supabaseUntyped.from('tournaments').insert({
       organizer_id: organizerId,
       name: `${game?.name ?? 'Quick'} Pickup Tournament`,
       game_id: gameId,
@@ -95,7 +91,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
       is_public: true,
       requires_check_in: false,
       created_by: user.id,
-    } as any).select('id').single();
+    }).select('id').single();
 
     if (error || !tournament) {
       toast.error(error?.message ?? 'Failed to create tournament');
@@ -105,20 +101,20 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
     const tournamentId = (tournament as { id: string }).id;
 
-    await supabase.from('tournament_staff').insert({
+    await supabaseUntyped.from('tournament_staff').insert({
       tournament_id: tournamentId,
       user_id: user.id,
       role: 'host',
       added_by: user.id,
-    } as any);
+    });
 
-    await supabase.from('tournament_participants').insert({
-      tournament_id: tournamentId,
-      user_id: user.id,
-      in_game_username: inGameId.trim(),
-    } as any);
-
-    toast.success('Tournament created! 🎮');
+    // The host joins through the same server-side path as everyone else (pays the same fee).
+    const { error: joinErr } = await supabaseUntyped.rpc('join_tournament', {
+      p_tournament_id: tournamentId,
+      p_in_game_username: inGameId.trim(),
+    });
+    if (joinErr) toast.warning(`Tournament created, but you couldn't be auto-registered: ${joinErr.message}`);
+    else toast.success('Tournament created! 🎮');
     setCreating(false);
     onOpenChange(false);
     navigate(`/tournaments/${tournamentId}`);
@@ -126,7 +122,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full bg-[#0d0d1e] border-white/10">
+      <DialogContent className="max-w-md w-full bg-card border-border">
         <DialogHeader>
           <DialogTitle className="font-orbitron text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-cyan-400" />Quick Tournament
@@ -137,7 +133,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Game</label>
             <Select value={gameId} onValueChange={setGameId}>
-              <SelectTrigger className="bg-white/5 border-white/10 text-white">
+              <SelectTrigger className="bg-white/5 border-border text-white">
                 <SelectValue placeholder="Select a game" />
               </SelectTrigger>
               <SelectContent>
@@ -148,7 +144,6 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
             </Select>
           </div>
 
-          {realMoneyMode ? (
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Entry Fee (PP)</label>
             <div className="flex gap-1.5 mb-2 flex-wrap">
@@ -160,7 +155,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                     entryFee === preset
                       ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400'
-                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                      : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                   }`}
                 >
                   {preset === 0 ? 'Free' : preset}
@@ -172,14 +167,9 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               min={0}
               value={entryFee}
               onChange={e => setEntryFee(Math.max(0, Number(e.target.value)))}
-              className="bg-white/5 border-white/10 text-white"
+              className="bg-white/5 border-border text-white"
             />
           </div>
-          ) : (
-            <p className="text-xs text-cyan-200/80 rounded-lg bg-cyan-500/10 border border-cyan-500/25 px-3 py-2">
-              Beta: quick tournaments are free to enter with virtual prizes.
-            </p>
-          )}
 
           <div>
             <label className="text-xs text-white/50 mb-1.5 block">Your In-Game ID</label>
@@ -187,17 +177,17 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
               value={inGameId}
               onChange={e => setInGameId(e.target.value)}
               placeholder="e.g. Pulse_Killer99"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/25"
+              className="bg-white/5 border-border text-white placeholder:text-white/50"
             />
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-sm">
+          <div className="p-3.5 rounded-xl bg-white/5 border border-border flex items-center justify-between text-sm">
             <div>
-              <p className="text-[10px] text-white/40 uppercase tracking-wider">Your Balance</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider">Your Balance</p>
               <p className={`font-bold ${insufficientBalance ? 'text-red-400' : 'text-white'}`}>{balance.toLocaleString()} PP</p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] text-white/40 uppercase tracking-wider">Winner Gets</p>
+              <p className="text-[11px] text-white/60 uppercase tracking-wider">Winner Gets</p>
               <p className="font-bold text-yellow-400">{winnerGets.toLocaleString()} PP</p>
             </div>
           </div>
@@ -211,7 +201,7 @@ export function QuickTournamentModal({ open, onOpenChange }: { open: boolean; on
           <Button
             onClick={handleCreate}
             disabled={!canCreate || creating}
-            className="w-full h-11 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold disabled:opacity-50"
+            className="w-full h-11 bg-primary text-white font-bold disabled:opacity-50"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create Tournament'}
           </Button>

@@ -8,18 +8,29 @@ type ParticipantStatus  = 'registered' | 'checked_in' | 'eliminated' | 'winner' 
 type PostTag            = 'general' | 'tournament' | 'tips' | 'clips';
 type UserRole           = 'USER' | 'MODERATOR' | 'ADMIN' | 'SUPER_ADMIN';
 
+/**
+ * Full profile row. `email`, `phone`, `first_name`, `last_name` are PII: the database
+ * only returns them through the `my_profile` (own row) and `admin_profiles` (staff)
+ * views — direct SELECTs on `profiles` are limited to the public columns.
+ */
+export interface ProfileRow {
+  id: string; username: string; email: string;
+  first_name: string | null; last_name: string | null; phone: string | null;
+  avatar_url: string | null; banner_url: string | null; bio: string | null;
+  discord_username: string | null; twitter_username: string | null;
+  role: UserRole; is_banned: boolean; ban_reason: string | null;
+  created_at: string; updated_at: string;
+}
+
+/** Columns of `profiles` that anyone (including signed-out visitors) may read. */
+export const PUBLIC_PROFILE_COLUMNS =
+  'id, username, avatar_url, banner_url, bio, discord_username, twitter_username, role, is_banned, created_at, updated_at' as const;
+
 export interface Database {
   public: {
     Tables: {
       profiles: {
-        Row: {
-          id: string; username: string; email: string;
-          first_name: string | null; last_name: string | null; phone: string | null;
-          avatar_url: string | null; banner_url: string | null; bio: string | null;
-          discord_username: string | null; twitter_username: string | null;
-          role: UserRole; is_banned: boolean; ban_reason: string | null;
-          created_at: string; updated_at: string;
-        };
+        Row: ProfileRow;
         Insert: {
           id: string; username: string; email: string;
           first_name?: string | null; last_name?: string | null; phone?: string | null;
@@ -336,7 +347,10 @@ export interface Database {
         };
       };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      my_profile:     { Row: ProfileRow; Relationships: [] };
+      admin_profiles: { Row: ProfileRow; Relationships: [] };
+    };
     Functions: {
       has_global_permission: {
         Args: { p_user_id: string; p_permission: string; p_scope_type?: string; p_scope_id?: string };

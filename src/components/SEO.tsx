@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { SITE_URL } from '@/lib/siteConfig';
 
 interface SEOProps {
   title?: string;
@@ -11,8 +12,7 @@ interface SEOProps {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined) ?? (typeof window !== 'undefined' ? window.location.origin : 'https://pulseplay.app');
-const DEFAULT_IMAGE = '/pulseplay-logo.jpg';
+const DEFAULT_IMAGE = '/og-image.jpg';
 
 export function SEO({
   title = 'PulsePlay — Nigeria\'s Premier Mobile Gaming Platform',
@@ -25,7 +25,7 @@ export function SEO({
 }: SEOProps): React.ReactElement {
   const fullUrl = url ? `${SITE_URL}${url}` : SITE_URL;
   const fullImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
-  const fullTitle = title.includes('PulsePlay') ? title : `${title} | PulsePlay`;
+  const fullTitle = title.includes('PulsePlay') ? title : `${title} — PulsePlay`;
 
   return (
     <Helmet>
@@ -84,7 +84,7 @@ function organizationJsonLd() {
     '@type': 'Organization',
     name: 'PulsePlay',
     url: SITE_URL,
-    logo: `${SITE_URL}/pulseplay-logo.jpg`,
+    logo: `${SITE_URL}/pulseplay-logo-256.jpg`,
     description: 'Nigeria\'s premier mobile gaming tournament platform. Compete, win, and connect with the gaming community.',
     sameAs: [],
   };

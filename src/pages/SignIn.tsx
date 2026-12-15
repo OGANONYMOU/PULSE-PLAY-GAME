@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Gamepad2, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { AuthSEO } from '@/components/SEO';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 export function SignIn(): React.ReactElement {
   const { signIn, signInWithOAuth, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeRedirect(params.get('next'));
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw]     = useState(false);
@@ -19,9 +22,9 @@ export function SignIn(): React.ReactElement {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(next, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, next]);
 
   const handleSubmit = async () => {
     setError('');
@@ -37,20 +40,20 @@ export function SignIn(): React.ReactElement {
       return;
     }
     toast.success('Welcome back!');
-    navigate('/');
+    navigate(next, { replace: true });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-10 overflow-x-hidden">
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-12 overflow-x-hidden">
       <AuthSEO mode="signin" />
       <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 mb-4">
-            <Gamepad2 className="w-7 h-7 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl overflow-hidden border border-white/15 bg-card mb-4 shadow-float">
+            <img src="/pulseplay-logo-256.jpg" alt="PulsePlay" className="w-full h-full object-cover object-center" />
           </div>
           <h1 className="font-orbitron text-2xl font-bold mb-1">
-            Welcome back to <span className="gradient-text">PulsePlay</span>
+            Welcome back to PulsePlay
           </h1>
           <p className="text-muted-foreground text-sm">Sign in to your account</p>
         </div>
@@ -67,9 +70,9 @@ export function SignIn(): React.ReactElement {
               }
             }}
             disabled={oauthLoading}
-            className="w-full h-11 flex items-center justify-center gap-2 border border-white/10 bg-white/5 text-white hover:bg-white/10"
+            className="w-full h-11 flex items-center justify-center gap-2 border border-border bg-white/5 text-white hover:bg-white/10"
           >
-            <span className="inline-flex h-5 w-5 rounded-full bg-white text-black font-bold items-center justify-center text-[10px]">G</span>
+            <span className="inline-flex h-5 w-5 rounded-full bg-white text-black font-bold items-center justify-center text-[11px]">G</span>
             {oauthLoading ? 'Opening Google…' : 'Continue with Google'}
           </Button>
           <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase tracking-[0.24em]">
@@ -86,10 +89,10 @@ export function SignIn(): React.ReactElement {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Email</label>
+            <label htmlFor="signin-email" className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
+              <Input id="signin-email"
                 type="email" value={email} placeholder="you@example.com"
                 onChange={e => setEmail(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSubmit()}
@@ -98,29 +101,29 @@ export function SignIn(): React.ReactElement {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Password</label>
+            <label htmlFor="signin-password" className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
+              <Input id="signin-password"
                 type={showPw ? 'text' : 'password'} value={password} placeholder="••••••••"
                 onChange={e => setPassword(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSubmit()}
                 className="pl-10 pr-10" autoComplete="current-password" />
               <button type="button"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
-                onClick={() => setShowPw(p => !p)}>
+                onClick={() => setShowPw(p => !p)}
+                aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}>
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <div className="text-right mt-1.5">
-              <Link to="/auth/reset" className="text-xs text-white/40 hover:text-cyan-300 transition-colors">
-                Forgot password?
-              </Link>
-            </div>
+          </div>
+
+          <div className="text-right -mt-2">
+            <Link to="/forgot-password" className="text-xs text-cyan-400 hover:text-cyan-300">Forgot password?</Link>
           </div>
 
           <Button onClick={handleSubmit} disabled={loading}
-            className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-10">
+            className="w-full bg-primary text-white h-10">
             {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Signing In…</> : 'Sign In'}
           </Button>
 

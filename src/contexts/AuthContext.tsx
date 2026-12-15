@@ -20,34 +20,33 @@ export interface Profile {
   updated_at: string;
 }
 
+/** The only profile fields a user may change themselves (the database enforces this too). */
+export type EditableProfileFields = Partial<Pick<Profile,
+  'username' | 'first_name' | 'last_name' | 'phone' | 'avatar_url' | 'banner_url' |
+  'bio' | 'discord_username' | 'twitter_username'>>;
+
 interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   isLoading: boolean;
+  /** True while a signed-in user's profile (role, ban state) has not been resolved yet. */
+  isProfileLoading: boolean;
   isAuthenticated: boolean;
-  /** ADMIN or SUPER_ADMIN only. Gates sensitive surfaces (roles, permissions, economy, settings). */
   isAdmin: boolean;
-  /** SUPER_ADMIN only. Gates irreversible / platform-wide actions (e.g. kill switch). */
-  isSuperAdmin: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, metadata: {
     username: string;
     first_name?: string;
     last_name?: string;
     phone?: string;
+    terms_accepted_at?: string;
   }) => Promise<{ error: Error | null }>;
   signInWithOAuth: (provider: 'google' | 'twitter' | 'discord' | 'facebook') => Promise<{ error: Error | null }>;
-  /** Send a password-reset email. */
-  resetPassword: (email: string) => Promise<{ error: Error | null }>;
-  /** Set a new password (used on the recovery callback, and from account settings). */
-  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
-  /** Re-send the signup confirmation email. */
-  resendVerification: (email: string) => Promise<{ error: Error | null }>;
-  /** True once the user has confirmed their email address. */
-  isEmailVerified: boolean;
   signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (password: string) => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
-  updateProfile: (data: Partial<Profile>) => Promise<{ error: Error | null }>;
+  updateProfile: (data: EditableProfileFields) => Promise<{ error: Error | null }>;
   isBanned: boolean;
   canParticipate: boolean;
   isModerator: boolean;
@@ -58,18 +57,21 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileResolved, setProfileResolved] = useState(false);
   // isLoading only tracks whether we know the *auth state* yet — NOT profile loading.
   const [isLoading, setIsLoading] = useState(true);
   // Guard against double-fetch: init() and onAuthStateChange both fire on mount.
   const initDone = useRef(false);
-  const fetchingProfile = useRef(false);
+  // Latest request wins; sign-out bumps it so a late response can't resurrect the old user's profile.
+  const profileSeq = useRef(0);
 
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
-    if (fetchingProfile.current) return null;
-    fetchingProfile.current = true;
+    const seq = ++profileSeq.current;
     try {
+      // `my_profile` is the only place the owner's email/phone can be read —
+      // direct SELECTs on `profiles` only expose public columns.
       const { data, error } = await supabase
-        .from('profiles')
+        .from('my_profile')
         .select('*')
         .eq('id', userId)
         .single();
@@ -77,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error('[Auth] fetchProfile error:', error.message, error.code);
         return null;
       }
+      if (seq !== profileSeq.current) return null;
       const p = data as Profile;
       setProfile(p);
       return p;
@@ -84,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('[Auth] fetchProfile threw:', err);
       return null;
     } finally {
-      fetchingProfile.current = false;
+      if (seq === profileSeq.current) setProfileResolved(true);
     }
   }, []);
 
@@ -140,30 +143,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(session.user);
         fetchProfile(session.user.id);
       } else {
+        profileSeq.current++;
         setUser(null);
         setProfile(null);
+        setProfileResolved(false);
       }
       if (mounted) setIsLoading(false);
     });
 
-    const channel = supabase
-      .channel('auth-profile-realtime')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
-        if (!mounted) return;
-        setProfile((prev) => {
-          if (prev && payload.new && (payload.new as Profile).id === prev.id) {
-            return payload.new as Profile;
-          }
-          return prev;
-        });
-      })
-      .subscribe();
+    // Keep the profile (role, ban status) fresh without a global realtime channel on
+    // `profiles` (which would broadcast every user's row). Refresh when the tab regains focus.
+    const refreshOnFocus = () => {
+      if (document.visibilityState !== 'visible' || !mounted) return;
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user && mounted) fetchProfile(session.user.id);
+      });
+    };
+    document.addEventListener('visibilitychange', refreshOnFocus);
+    window.addEventListener('focus', refreshOnFocus);
 
     return () => {
       mounted = false;
       clearTimeout(loadingTimeout);
       subscription.unsubscribe();
-      supabase.removeChannel(channel);
+      document.removeEventListener('visibilitychange', refreshOnFocus);
+      window.removeEventListener('focus', refreshOnFocus);
     };
   }, [fetchProfile]);
 
@@ -171,7 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (user?.id) await fetchProfile(user.id);
   };
 
-  const updateProfile = async (data: Partial<Profile>): Promise<{ error: Error | null }> => {
+  const updateProfile = async (data: EditableProfileFields): Promise<{ error: Error | null }> => {
     if (!user?.id) return { error: new Error('Not authenticated') };
     const { error } = await supabase
       .from('profiles')
@@ -191,8 +195,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     first_name?: string;
     last_name?: string;
     phone?: string;
+    terms_accepted_at?: string;
   }) => {
-    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
+    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata, emailRedirectTo: window.location.origin + '/auth/callback' } });
     return { error: error as Error | null };
   };
 
@@ -206,23 +211,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/auth/reset',
+      redirectTo: window.location.origin + '/reset-password',
     });
     return { error: error as Error | null };
   };
 
-  const updatePassword = async (newPassword: string) => {
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    return { error: error as Error | null };
-  };
-
-  const resendVerification = async (email: string) => {
-    const { error } = await supabase.auth.resend({ type: 'signup', email });
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
     return { error: error as Error | null };
   };
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+    profileSeq.current++;
     setUser(null);
     setProfile(null);
   };
@@ -232,22 +233,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       profile,
       isLoading,
+      isProfileLoading: !!user && !profileResolved,
       isAuthenticated: !!user,
-      // NOTE: MODERATOR is intentionally NOT an admin. Moderation-only surfaces
-      // use `isModerator`; sensitive surfaces use `isAdmin`.
-      isAdmin: profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN',
-      isSuperAdmin: profile?.role === 'SUPER_ADMIN',
+      isAdmin: profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN' || profile?.role === 'MODERATOR',
   isBanned: profile?.is_banned ?? false,
   canParticipate: !!user && !profile?.is_banned,
   isModerator: profile?.role === 'MODERATOR' || profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN',
-      isEmailVerified: !!(user?.email_confirmed_at ?? (user as unknown as { confirmed_at?: string })?.confirmed_at),
       signIn,
       signUp,
       signInWithOAuth,
+      signOut: handleSignOut,
       resetPassword,
       updatePassword,
-      resendVerification,
-      signOut: handleSignOut,
       refreshProfile,
       updateProfile,
     }}>

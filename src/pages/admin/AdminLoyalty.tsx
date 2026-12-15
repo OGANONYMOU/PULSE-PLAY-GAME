@@ -133,25 +133,26 @@ export function AdminLoyalty(): React.ReactElement {
     });
   };
 
-  const totalUses = codes.reduce((s, c) => s + c.uses_count, 0);
+  const totalUses = codes.reduce((s, c) => s + (c.uses_count ?? 0), 0);
   const activeCodes = codes.filter(c => c.is_active).length;
 
   return (
-    <div className="p-5 sm:p-7 max-w-7xl space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
         className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-orbitron text-2xl font-black text-white mb-1">Loyalty Codes</h1>
-          <p className="text-white/35 text-sm">Create and manage promotional codes for players</p>
+          <p className="text-white/60 text-sm">Create and manage promotional codes for players</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={load} disabled={loading}
-            className="text-white/40 hover:text-white hover:bg-white/8 gap-1.5">
+            aria-label="Refresh loyalty codes"
+            className="text-white/60 hover:text-white hover:bg-white/[0.08] gap-1.5">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
           <Button onClick={() => { setForm({ ...emptyForm, code: generateCode() }); setIsOpen(true); }}
-            className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90 gap-2 font-bold text-sm">
+            className="bg-primary hover:opacity-90 gap-2 font-bold text-sm">
             <Plus className="w-4 h-4" />New Code
           </Button>
         </div>
@@ -164,11 +165,11 @@ export function AdminLoyalty(): React.ReactElement {
           { label: 'Active', val: activeCodes, Icon: CheckCircle, cls: 'text-green-400' },
           { label: 'Total Redemptions', val: totalUses, Icon: Users, cls: 'text-purple-400' },
         ].map(({ label, val, Icon, cls }) => (
-          <div key={label} className="p-4 rounded-2xl bg-white/4 border border-white/8 flex items-center gap-3">
+          <div key={label} className="p-4 rounded-2xl bg-white/[0.04] border border-border flex items-center gap-3">
             <Icon className={`w-5 h-5 ${cls} flex-shrink-0`} />
             <div>
               <div className="font-orbitron text-xl font-black text-white">{val}</div>
-              <div className="text-[10px] text-white/35">{label}</div>
+              <div className="text-[11px] text-white/60">{label}</div>
             </div>
           </div>
         ))}
@@ -179,8 +180,8 @@ export function AdminLoyalty(): React.ReactElement {
         <div className="space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
       ) : codes.length === 0 ? (
         <div className="text-center py-20">
-          <Gift className="w-12 h-12 text-white/15 mx-auto mb-3" />
-          <p className="text-white/30 text-sm">No loyalty codes yet. Create your first one.</p>
+          <Gift className="w-12 h-12 text-white/50 mx-auto mb-3" />
+          <p className="text-white/60 text-sm">No loyalty codes yet. Create your first one.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -191,14 +192,15 @@ export function AdminLoyalty(): React.ReactElement {
             return (
               <motion.div key={c.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04 }}
-                className="flex items-center gap-3 p-4 rounded-2xl bg-white/4 border border-white/8 flex-wrap">
+                className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.04] border border-border flex-wrap">
                 {/* Code */}
                 <div className="flex items-center gap-2 min-w-[160px]">
-                  <code className="font-mono font-bold text-sm text-white bg-white/8 px-2 py-1 rounded-lg">
+                  <code className="font-mono font-bold text-sm text-white bg-white/[0.08] px-2 py-1 rounded-lg">
                     {c.code}
                   </code>
-                  <button onClick={() => copyCode(c.code)}
-                    className="text-white/30 hover:text-cyan-400 transition-colors">
+                  <button type="button" onClick={() => copyCode(c.code)}
+                    aria-label={`Copy code ${c.code}`}
+                    className="text-white/60 hover:text-cyan-400 transition-colors p-1.5">
                     {copied === c.code
                       ? <CheckCircle className="w-3.5 h-3.5 text-green-400" />
                       : <Copy className="w-3.5 h-3.5" />}
@@ -209,7 +211,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <div className="flex-1 min-w-[120px]">
                   <div className="text-xs text-white/60 truncate">{c.description ?? '—'}</div>
                   {c.expires_at && (
-                    <div className={`text-[10px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/30'}`}>
+                    <div className={`text-[11px] flex items-center gap-1 mt-0.5 ${expired ? 'text-red-400' : 'text-white/60'}`}>
                       <Calendar className="w-2.5 h-2.5" />
                       {expired ? 'Expired' : `Expires ${formatDistanceToNow(new Date(c.expires_at), { addSuffix: true })}`}
                     </div>
@@ -217,35 +219,36 @@ export function AdminLoyalty(): React.ReactElement {
                 </div>
 
                 {/* Reward */}
-                <Badge className={`text-[10px] ${rewardColor(c.reward_type)}`}>
+                <Badge className={`text-[11px] ${rewardColor(c.reward_type)}`}>
                   {rewardLabel(c.reward_type, c.reward_value)}
                 </Badge>
 
                 {/* Usage */}
-                <div className="text-xs text-white/40 whitespace-nowrap">
+                <div className="text-xs text-white/60 whitespace-nowrap">
                   {c.uses_count}/{c.max_uses} uses
                   <div className="w-20 h-1 rounded-full bg-white/10 mt-1 overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500"
+                    <div className="h-full rounded-full bg-primary"
                       style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
                 </div>
 
                 {/* Status badges */}
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  {exhausted && <Badge className="text-[10px] bg-red-500/15 text-red-400 border-red-500/25">Exhausted</Badge>}
-                  {expired && !exhausted && <Badge className="text-[10px] bg-orange-500/15 text-orange-400 border-orange-500/25">Expired</Badge>}
+                  {exhausted && <Badge className="text-[11px] bg-red-500/15 text-red-400 border-red-500/25">Exhausted</Badge>}
+                  {expired && !exhausted && <Badge className="text-[11px] bg-orange-500/15 text-orange-400 border-orange-500/25">Expired</Badge>}
                 </div>
 
                 {/* Active toggle */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-white/30">{c.is_active ? 'Active' : 'Off'}</span>
-                  <Switch checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
+                  <span className="text-[11px] text-white/60">{c.is_active ? 'Active' : 'Off'}</span>
+                  <Switch aria-label={`Toggle code ${c.code} active`} checked={c.is_active} onCheckedChange={() => toggleActive(c.id, c.is_active)}
                     className="scale-75" />
                 </div>
 
                 {/* Delete */}
-                <button onClick={() => setDeleteId(c.id)}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-white/25 hover:text-red-400 transition-all">
+                <button type="button" onClick={() => setDeleteId(c.id)}
+                  aria-label={`Delete code ${c.code}`}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-white/60 hover:text-red-400 transition-all">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </motion.div>
@@ -267,7 +270,7 @@ export function AdminLoyalty(): React.ReactElement {
                 <Input value={form.code} onChange={e => setF('code', e.target.value.toUpperCase())}
                   className="font-mono uppercase" placeholder="PULSE-XXXXXX" />
                 <Button size="sm" variant="outline" onClick={() => setF('code', generateCode())}
-                  className="whitespace-nowrap text-xs border-white/15 text-white/50 hover:text-white">
+                  className="whitespace-nowrap text-xs border-border text-white/50 hover:text-white">
                   Generate
                 </Button>
               </div>
@@ -316,7 +319,7 @@ export function AdminLoyalty(): React.ReactElement {
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={isSaving}
-              className="bg-gradient-to-r from-cyan-500 to-purple-600 gap-1.5">
+              className="bg-primary gap-1.5">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Create
             </Button>

@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 
 export type PlatformStats = {
   activeGamers: number;
@@ -10,14 +10,10 @@ export type PlatformStats = {
 export async function getPlatformStats(): Promise<PlatformStats> {
   const [{ count: activeGamers }, { count: tournamentsHosted }, { count: partnerGames }, { data: prizeRows }] =
     await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('profiles').select('id', { count: 'exact', head: true }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('tournaments').select('id', { count: 'exact', head: true }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('games').select('id', { count: 'exact', head: true }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any).from('tournaments').select('prize_amount'),
+      supabaseUntyped.from('profiles').select('id', { count: 'exact', head: true }),
+      supabaseUntyped.from('tournaments').select('id', { count: 'exact', head: true }),
+      supabaseUntyped.from('games').select('id', { count: 'exact', head: true }),
+      supabaseUntyped.from('tournaments').select('prize_amount'),
     ]);
 
   const totalPrizePool = ((prizeRows as { prize_amount: number | null }[]) ?? [])

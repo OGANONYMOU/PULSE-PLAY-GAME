@@ -1,0 +1,19 @@
+# PulsePlay
+> Competitive mobile gaming tournament platform built for Nigeria & Africa (eFootball, Call of Duty Mobile, PUBG Mobile, Free Fire).
+
+## Core Capabilities
+- **Tournaments & Multi-Stage Brackets**: Single/Double Elimination, Swiss, Round Robin, GSL, Battle Royale scoring presets (PUBG, Free Fire, CODM), and multi-tournament Circuits.
+- **Private Match Rooms & Client-Side OCR**: Real-time participant-only match rooms (`/match-room/:id`) with in-browser Tesseract.js scoreboard OCR pre-verification, SHA-256 proof hashing, and SLA-tracked dispute arbitration.
+- **3-Bucket PulsePoints Economy & Reward Shop**: Separates Credits, Entry Tokens, and Prize Balance. Players redeem earned PulsePoints in `/shop` for PUBG UC, Free Fire Diamonds, CODM CP, Nigerian Airtime/Data, and VIP Entry Tickets.
+- **Branded Organizer Spaces**: Verified organizer hubs (`/space/:slug`) with custom accent branding, hosted events, and circuits.
+- **Trust & Reputation**: GamerCred tiers, immutable `audit_log`, fraud detection, and community moderation.
+
+## Public Routes
+- `/` — Home
+- `/tournaments` — Live & upcoming tournaments
+- `/games` — Supported mobile game hubs
+- `/shop` — PulsePoints Digital Reward Shop
+- `/space/:slug` — Branded Organizer Spaces
+- `/match/:matchId` — Public finished match records
+- `/community`, `/clips`, `/clubs` — Community ecosystem
+- `/platform.json` — Machine-readable platform specification

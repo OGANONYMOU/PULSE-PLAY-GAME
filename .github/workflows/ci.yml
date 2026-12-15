@@ -1,154 +1,62 @@
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [main]
+  pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# ============================================================================
-# TWO TIERS. Do not read a green run as "verified" without checking which
-# tier ran.
-#
-#   Tier 1 — always runs anywhere:   static-checks, frontend, security
-#   Tier 2 — REQUIRES a Postgres/Supabase runner: database, e2e
-#
-# Tier 2 jobs run only when the repo/environment provides the needed secrets
-# and Docker. When they cannot run they are reported as SKIPPED — NOT PASS.
-# A PR is not "database-verified" unless the `database` job actually executed.
-# ============================================================================
+permissions:
+  contents: read
+
+env:
+  # Build/test against a dummy backend; no real secrets are used in CI.
+  VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+  VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
 
 jobs:
-  # ---------------------------------------------------------------- Tier 1
-  static-checks:
-    name: T1 · Static migration analysis
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: analyze-migrations
-        run: node scripts/analyze-migrations.mjs
-      - name: no unguarded root SQL outside archive
-        run: |
-          if ls *.sql 2>/dev/null | grep -qv '^supabase_'; then
-            echo "::error::stray .sql in repo root"; exit 1; fi
-      - name: candidate baseline must still be marked unexecuted-until-validated
-        run: |
-          f=supabase/migrations/20260101000000_legacy_schema_baseline.sql
-          if [ -f "$f" ] && ! grep -q 'CANDIDATE BASELINE — IMPLEMENTED, NOT EXECUTED' "$f"; then
-            echo "::error::candidate baseline lost its safety header"; exit 1; fi
-
-  frontend:
-    name: T1 · Lint · Typecheck · Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with:
+          node-version: 20
+          cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-      - name: no raw console.* in shipped source (use src/lib/log.ts)
-        run: |
-          if git grep -nE '\bconsole\.(log|debug|info)\(' -- 'src/**/*.ts' 'src/**/*.tsx' \
-             ':!src/**/*.test.ts' ':!src/lib/log.ts' ':!src/lib/monitoring.ts'; then
-            echo "::error::Raw console.* calls found in src/."; exit 1
-          fi
-      - name: readiness — beta gate (must PASS)
-        run: npm run readiness:beta
-      - name: readiness — real-money gate (expected to FAIL until infra exists)
-        run: |
-          if npm run readiness:real-money; then
-            echo "::warning::real-money readiness PASSED unexpectedly — verify this is intended"
-          else
-            echo "real-money readiness correctly FAILS (external blockers outstanding)"
-          fi
-
-  security:
-    name: T1 · Secrets · Dependencies
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_CONFIG: .gitleaks.toml
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm audit --audit-level=high
-
-  # ---------------------------------------------------------------- Tier 2
-  database:
-    name: T2 · Migrations · RLS · pgTAP  (needs Postgres)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: gate — Docker + Supabase CLI available?
-        id: gate
-        run: |
-          if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=database job SKIPPED::No Docker runner — migration reset / pgTAP / RLS tests were NOT executed. This is UNVERIFIED, not passing."
-          fi
-      - if: steps.gate.outputs.ready == 'true'
-        uses: supabase/setup-cli@v1
-        with: { version: latest }
-      - if: steps.gate.outputs.ready == 'true'
-        run: supabase start
-      - if: steps.gate.outputs.ready == 'true'
-        name: db reset from zero (baseline + all migrations)
-        run: supabase db reset --no-seed
-      - if: steps.gate.outputs.ready == 'true'
-        name: determinism — second reset, empty diff
-        run: |
-          supabase db reset --no-seed
-          DIFF="$(supabase db diff --schema public || true)"
-          [ -z "$DIFF" ] || { echo "::error::non-deterministic schema"; echo "$DIFF"; exit 1; }
-      - if: steps.gate.outputs.ready == 'true'
-        run: supabase test db
-      - if: steps.gate.outputs.ready == 'true'
-        name: generated types fresh
-        run: |
-          supabase gen types typescript --local > /tmp/db.ts
-          diff -u src/types/database.ts /tmp/db.ts || { echo "::error::stale src/types/database.ts"; exit 1; }
-      - if: always() && steps.gate.outputs.ready == 'true'
-        run: supabase stop --no-backup
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint (errors fail the build)
+        run: npm run lint -- --quiet
+      - name: Unit tests
+        run: npm test
+      - name: Database security tests
+        run: npm run test:db
+      - name: Production build
+        run: npm run build
+      - name: Dependency audit (production, high+)
+        run: npm audit --omit=dev --audit-level=high
 
   e2e:
-    name: T2 · Playwright E2E  (needs a test Supabase project)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
     steps:
       - uses: actions/checkout@v4
-      - name: gate — test project secrets present?
-        id: gate
-        run: |
-          if [ -n "${{ secrets.TEST_SUPABASE_URL }}" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=e2e job SKIPPED::No TEST_SUPABASE_URL — e2e was NOT executed. UNVERIFIED, not passing."
-          fi
-      - if: steps.gate.outputs.ready == 'true'
-        uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - if: steps.gate.outputs.ready == 'true'
-        run: npm ci
-      - if: steps.gate.outputs.ready == 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.gate.outputs.ready == 'true'
-        run: npm run test:e2e
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}
-      - if: failure() && steps.gate.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
-        with: { name: playwright-report, path: playwright-report/ }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

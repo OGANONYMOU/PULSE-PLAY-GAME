@@ -20,10 +20,10 @@ import { CommunitySEO } from '@/components/SEO';
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
 
 const tags: { value: PostTag; label: string; color: string }[] = [
-  { value: 'general',    label: '💬 General',    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
-  { value: 'tournament', label: '🏆 Tournament', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
-  { value: 'tips',       label: '💡 Tips',       color: 'bg-green-500/20 text-green-400 border-green-500/30' },
-  { value: 'clips',      label: '🎬 Clips',      color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
+  { value: 'general',    label: 'General',    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+  { value: 'tournament', label: 'Tournament', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
+  { value: 'tips',       label: 'Tips',       color: 'bg-green-500/20 text-green-400 border-green-500/30' },
+  { value: 'clips',      label: 'Clips',      color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
 ];
 
 const TRENDING = [
@@ -50,11 +50,11 @@ function AvatarBlock({
   url, username, size = 'md',
 }: { url: string | null; username: string; size?: 'sm' | 'md' }) {
   const sz  = size === 'sm' ? 'w-7 h-7'   : 'w-9 h-9';
-  const txt = size === 'sm' ? 'text-[10px]' : 'text-xs';
+  const txt = size === 'sm' ? 'text-[11px]' : 'text-xs';
   return (
     <Avatar className={`${sz} flex-shrink-0`}>
-      {url && <AvatarImage src={url} />}
-      <AvatarFallback className={`bg-gradient-to-br from-cyan-500 to-purple-600 text-white ${txt} font-bold`}>
+      {url && <AvatarImage src={url} alt="" />}
+      <AvatarFallback className={`bg-primary text-white ${txt} font-bold`}>
         {username[0]?.toUpperCase()}
       </AvatarFallback>
     </Avatar>
@@ -208,10 +208,9 @@ export function Community() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto mb-10">
         <div className="gaming-card p-5 sm:p-8 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10" />
           <div className="relative z-10">
             <h1 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3">
-              The <span className="gradient-text">PulsePlay</span> Community
+              The PulsePlay Community
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-5">
               Share highlights, drop knowledge, and connect with competitors across Africa.
@@ -265,7 +264,7 @@ export function Community() {
                             className={`px-2.5 py-1 rounded-full text-xs border font-medium transition-all ${
                               selectedTag === tag.value
                                 ? tag.color + ' ring-1 ring-current'
-                                : 'bg-muted/40 text-muted-foreground border-border/40 hover:border-white/20'
+                                : 'bg-muted/40 text-muted-foreground border-border/40 hover:border-foreground/30'
                             }`}>
                             {tag.label}
                           </button>
@@ -273,13 +272,13 @@ export function Community() {
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {newPostContent.length > 0 && (
-                          <span className={`text-[10px] tabular-nums ${charsWarning ? 'text-red-400' : 'text-muted-foreground'}`}>
+                          <span className={`text-[11px] tabular-nums ${charsWarning ? 'text-red-400' : 'text-muted-foreground'}`}>
                             {charsLeft}
                           </span>
                         )}
                         <Button
                           disabled={!newPostContent.trim() || isSubmitting}
-                          className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white gap-2 text-xs h-8"
+                          className="bg-primary text-white gap-2 text-xs h-8"
                           onClick={handleSubmitPost}>
                           {isSubmitting
                             ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -295,11 +294,9 @@ export function Community() {
                   <div className="flex items-center gap-2 text-muted-foreground text-sm">
                     <Lock className="w-4 h-4" />Sign in to join the conversation
                   </div>
-                  <Link to="/signin">
-                    <Button size="sm" className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs">
-                      Sign In
-                    </Button>
-                  </Link>
+                  <Button asChild size="sm" className="bg-primary text-white text-xs min-h-[40px]">
+                    <Link to="/signin">Sign In</Link>
+                  </Button>
                 </div>
               )}
             </div>
@@ -310,8 +307,8 @@ export function Community() {
                 <button onClick={() => setActiveFilter('all')}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                     activeFilter === 'all'
-                      ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white border-0'
-                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                      ? 'bg-primary text-white border-0'
+                      : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                   }`}>
                   All Posts
                 </button>
@@ -320,7 +317,7 @@ export function Community() {
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       activeFilter === tag.value
                         ? tag.color + ' ring-1 ring-current'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                        : 'bg-white/5 border-border text-white/50 hover:bg-white/10'
                     }`}>
                     {tag.label}
                   </button>
@@ -336,7 +333,7 @@ export function Community() {
                   <button key={value} onClick={() => setSortBy(value)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                       sortBy === value
-                        ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white'
+                        ? 'bg-primary text-white'
                         : 'text-white/50 hover:text-white hover:bg-white/10'
                     }`}>
                     <Icon className="w-3.5 h-3.5" />{label}
@@ -372,7 +369,7 @@ export function Community() {
             ) : sortedPosts.length === 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="gaming-card p-12 text-center">
-                <MessageSquare className="w-12 h-12 mx-auto text-white/15 mb-4" />
+                <MessageSquare className="w-12 h-12 mx-auto text-white/50 mb-4" />
                 <h3 className="font-orbitron text-base mb-2">Nothing here yet</h3>
                 <p className="text-muted-foreground text-sm">
                   {activeFilter !== 'all'
@@ -399,11 +396,11 @@ export function Community() {
                               className="font-bold text-sm hover:text-cyan-400 transition-colors">
                               {post.profiles?.username ?? 'Unknown'}
                             </Link>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full border ${tagClass(post.tag)}`}>
+                            <span className={`text-[11px] px-2 py-0.5 rounded-full border ${tagClass(post.tag)}`}>
                               {tags.find(t => t.value === post.tag)?.label ?? post.tag}
                             </span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
                           </span>
                         </div>
@@ -451,35 +448,46 @@ export function Community() {
 
             {/* Trending topics — clicking sets the tag filter */}
             <div className="gaming-card p-5">
-              <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+              <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-cyan-400" />Trending Topics
-              </h3>
+              </h2>
               <div className="space-y-1">
-                {TRENDING.map(({ label, filter }) => (
-                  <button key={label} onClick={() => setActiveFilter(filter)}
-                    className="w-full flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-all group text-left">
-                    <Hash className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                    <span className="text-sm group-hover:text-cyan-400 transition-colors flex-1">{label}</span>
-                    <Zap className="w-3 h-3 text-transparent group-hover:text-cyan-400/60 transition-all" />
-                  </button>
-                ))}
+                {TRENDING.map(({ label, filter }) => {
+                  const isActive = activeFilter === filter;
+                  return (
+                    <button key={label} type="button" onClick={() => {
+                      setActiveFilter(isActive ? 'all' : filter);
+                      toast.info(isActive ? 'Showing all posts' : `Filtered by ${label}`);
+                    }}
+                      aria-pressed={isActive}
+                      className={`w-full flex items-center gap-2 py-2.5 px-2.5 rounded-lg border transition-all group text-left ${
+                        isActive
+                          ? 'bg-primary/15 border-primary/40 text-white'
+                          : 'hover:bg-white/5 border-transparent hover:border-foreground/30'
+                      }`}>
+                      <Hash className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={`text-sm transition-colors flex-1 ${isActive ? 'text-white font-medium' : 'group-hover:text-cyan-400'}`}>{label}</span>
+                      <Zap className={`w-3 h-3 transition-all ${isActive ? 'text-primary' : 'text-transparent group-hover:text-cyan-400/60'}`} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Live tournaments */}
             {live.length > 0 && (
               <div className="gaming-card p-5">
-                <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+                <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-yellow-400" />Live Now
-                </h3>
+                </h2>
                 <div className="space-y-3">
                   {live.slice(0, 3).map(t => (
-                    <Link to="/tournaments" key={t.id}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+                    <Link to={`/tournaments/${t.id}`} key={t.id}
+                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors">
                       <span className="text-xl">{(t as { games?: { icon?: string } }).games?.icon ?? '🎮'}</span>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{t.name}</div>
-                        <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />Live
                         </div>
                       </div>
@@ -491,9 +499,9 @@ export function Community() {
 
             {/* Community Rules */}
             <div className="gaming-card p-5">
-              <h3 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
+              <h2 className="font-orbitron text-sm font-bold mb-4 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-purple-400" />Community Rules
-              </h3>
+              </h2>
               <ol className="space-y-2.5">
                 {RULES.map((rule, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
@@ -507,26 +515,21 @@ export function Community() {
             {/* CTA for guests */}
             {!isAuthenticated && (
               <div className="gaming-card p-5 text-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-pink-500/5" />
                 <div className="relative z-10">
-                  <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-full bg-white/5 border border-border flex items-center justify-center mx-auto mb-3">
                     <Lock className="w-5 h-5 text-muted-foreground" />
                   </div>
-                  <h3 className="font-bold mb-1 text-sm">Join the Community</h3>
+                  <h2 className="font-bold mb-1 text-sm">Join the Community</h2>
                   <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
                     Post, comment, like, and compete with players across Africa.
                   </p>
                   <div className="space-y-2">
-                    <Link to="/register">
-                      <Button className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-sm">
-                        Create Account
-                      </Button>
-                    </Link>
-                    <Link to="/signin">
-                      <Button variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white">
-                        Already a member? Sign in
-                      </Button>
-                    </Link>
+                    <Button asChild className="w-full bg-primary text-white text-sm min-h-[44px]">
+                      <Link to="/register">Create Account</Link>
+                    </Button>
+                    <Button asChild variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white min-h-[44px]">
+                      <Link to="/signin">Already a member? Sign in</Link>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -559,7 +562,7 @@ export function Community() {
               </DialogHeader>
 
               <div className="space-y-4">
-                <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full border ${tagClass(selectedPost.tag)}`}>
+                <span className={`inline-block text-[11px] px-2 py-0.5 rounded-full border ${tagClass(selectedPost.tag)}`}>
                   {tags.find(t => t.value === selectedPost.tag)?.label ?? selectedPost.tag}
                 </span>
 
@@ -570,7 +573,7 @@ export function Community() {
                   {selectedPost.content}
                 </p>
 
-                <div className="flex items-center gap-4 py-3 border-y border-white/10">
+                <div className="flex items-center gap-4 py-3 border-y border-border">
                   <button onClick={() => handleLike(selectedPost.id)}
                     className={`flex items-center gap-1.5 text-sm transition-all hover:scale-110 active:scale-95 ${
                       currentDialogPost?.liked_by_me ? 'text-red-400' : 'text-muted-foreground hover:text-red-400'
@@ -593,7 +596,7 @@ export function Community() {
                     </div>
                   ) : postComments.length === 0 ? (
                     <div className="text-center py-6">
-                      <MessageSquare className="w-8 h-8 mx-auto text-white/15 mb-2" />
+                      <MessageSquare className="w-8 h-8 mx-auto text-white/50 mb-2" />
                       <p className="text-muted-foreground text-sm">No comments yet — start the conversation.</p>
                     </div>
                   ) : (
@@ -604,7 +607,7 @@ export function Community() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="font-medium text-sm">{comment.profiles?.username ?? 'Unknown'}</span>
-                              <span className="text-[10px] text-muted-foreground">
+                              <span className="text-[11px] text-muted-foreground">
                                 {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
                               </span>
                             </div>
@@ -639,7 +642,7 @@ export function Community() {
                         onClick={handleSubmitComment}
                         disabled={!commentText.trim() || submittingComment}
                         size="sm"
-                        className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white h-9 px-3 mb-0.5 flex-shrink-0">
+                        className="bg-primary text-white h-9 px-3 mb-0.5 flex-shrink-0">
                         {submittingComment
                           ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           : <Send className="w-3.5 h-3.5" />}

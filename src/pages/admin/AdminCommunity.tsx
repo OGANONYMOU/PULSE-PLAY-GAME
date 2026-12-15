@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { writeAudit } from '@/lib/audit';
+import { containsPattern } from '@/lib/postgrestSearch';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -151,39 +152,39 @@ function ContentCard({
       animate={{ opacity: 1, y: 0 }}
       className={cn(
         "group relative p-4 rounded-xl border transition-all cursor-pointer",
-        "hover:border-slate-600 hover:bg-slate-800/30",
-        isFlagged ? 'border-yellow-500/30 bg-yellow-500/5' : 'border-slate-800 bg-slate-900/50',
+        "hover:border-border hover:bg-muted",
+        isFlagged ? 'border-yellow-500/30 bg-yellow-500/5' : 'border-border bg-card',
         item.status === 'deleted' && 'opacity-60'
       )}
       onClick={onSelect}
     >
       {/* Header */}
       <div className="flex items-start gap-3 mb-3">
-        <Avatar className="w-10 h-10 border-2 border-slate-700">
-          <AvatarImage src={item.author.avatar_url || ''} />
-          <AvatarFallback className="bg-slate-700 text-slate-300">
+        <Avatar className="w-10 h-10 border-2 border-border">
+          <AvatarImage src={item.author.avatar_url || ''} alt="" />
+          <AvatarFallback className="bg-accent text-foreground/85">
             {item.author.username[0]?.toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-slate-200">{item.author.username}</span>
-            <Badge variant="outline" className={cn("text-[10px]", TypeConfig.color)}>
+            <span className="font-medium text-foreground/85">{item.author.username}</span>
+            <Badge variant="outline" className={cn("text-[11px]", TypeConfig.color)}>
               <TypeIcon className="w-3 h-3 mr-1" />
               {TypeConfig.label}
             </Badge>
-            <Badge variant="outline" className={cn("text-[10px]", StatusConfig.color)}>
+            <Badge variant="outline" className={cn("text-[11px]", StatusConfig.color)}>
               <StatusIcon className="w-3 h-3 mr-1" />
               {StatusConfig.label}
             </Badge>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
             <Clock className="w-3 h-3" />
             {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
             {item.status === 'featured' && item.featured_until && (
               <>
-                <span className="text-slate-600">•</span>
+                <span className="text-muted-foreground">•</span>
                 <Sparkles className="w-3 h-3 text-cyan-400" />
                 Featured until {format(new Date(item.featured_until), 'MMM d')}
               </>
@@ -209,16 +210,16 @@ function ContentCard({
       {/* Content */}
       <div className="space-y-2">
         {item.title && (
-          <h4 className="font-medium text-slate-200 line-clamp-2">{item.title}</h4>
+          <h2 className="font-medium text-foreground/85 line-clamp-2">{item.title}</h2>
         )}
-        <p className="text-sm text-slate-400 line-clamp-3">{item.content}</p>
+        <p className="text-sm text-muted-foreground line-clamp-3">{item.content}</p>
 
         {/* Media Preview */}
         {item.media_url && (
-          <div className="mt-3 relative rounded-lg overflow-hidden bg-slate-800 aspect-video max-h-40">
+          <div className="mt-3 relative rounded-lg overflow-hidden bg-muted aspect-video max-h-40">
             {item.media_type === 'video' ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                <Video className="w-8 h-8 text-slate-600" />
+                <Video className="w-8 h-8 text-muted-foreground" />
               </div>
             ) : (
               <img src={item.media_url} alt="" className="w-full h-full object-cover" />
@@ -231,7 +232,7 @@ function ContentCard({
       {item.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-3">
           {item.tags.map((tag, i) => (
-            <Badge key={i} variant="outline" className="text-[10px] border-slate-700 text-slate-500">
+            <Badge key={i} variant="outline" className="text-[11px] border-border text-muted-foreground">
               #{tag}
             </Badge>
           ))}
@@ -239,20 +240,20 @@ function ContentCard({
       )}
 
       {/* Engagement Stats */}
-      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-slate-800">
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-border">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Eye className="w-3.5 h-3.5" />
           {item.engagement.views.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <ThumbsUp className="w-3.5 h-3.5" />
           {item.engagement.likes.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <MessageCircle className="w-3.5 h-3.5" />
           {item.engagement.comments.toLocaleString()}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Share2 className="w-3.5 h-3.5" />
           {item.engagement.shares.toLocaleString()}
         </div>
@@ -299,15 +300,15 @@ function ContentDetailSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-2xl bg-slate-950 border-slate-800 overflow-y-auto">
-        <SheetHeader className="pb-4 border-b border-slate-800">
+      <SheetContent className="w-full sm:max-w-2xl bg-card border-border overflow-y-auto">
+        <SheetHeader className="pb-4 border-b border-border">
           <div className="flex items-center gap-3">
             <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", TypeConfig.color)}>
               <TypeIcon className="w-5 h-5" />
             </div>
             <div>
               <SheetTitle className="text-white">{TypeConfig.label} Details</SheetTitle>
-              <SheetDescription className="text-slate-400">
+              <SheetDescription className="text-muted-foreground">
                 Posted {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
               </SheetDescription>
             </div>
@@ -316,16 +317,16 @@ function ContentDetailSheet({
 
         <div className="space-y-6 py-6">
           {/* Author Info */}
-          <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-900/50 border border-slate-800">
+          <div className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border">
             <Avatar className="w-12 h-12">
-              <AvatarImage src={item.author.avatar_url || ''} />
-              <AvatarFallback className="bg-slate-700 text-slate-300">
+              <AvatarImage src={item.author.avatar_url || ''} alt="" />
+              <AvatarFallback className="bg-accent text-foreground/85">
                 {item.author.username[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <p className="font-medium text-slate-200">{item.author.username}</p>
-              <p className="text-sm text-slate-500 capitalize">{item.author.role}</p>
+              <p className="font-medium text-foreground/85">{item.author.username}</p>
+              <p className="text-sm text-muted-foreground capitalize">{item.author.role}</p>
             </div>
             <Badge className={cn("border", StatusConfig.color)}>
               {StatusConfig.label}
@@ -337,10 +338,10 @@ function ContentDetailSheet({
             {item.title && (
               <h3 className="text-lg font-semibold text-white">{item.title}</h3>
             )}
-            <p className="text-slate-300 whitespace-pre-wrap">{item.content}</p>
+            <p className="text-foreground/85 whitespace-pre-wrap">{item.content}</p>
 
             {item.media_url && (
-              <div className="rounded-lg overflow-hidden border border-slate-800">
+              <div className="rounded-lg overflow-hidden border border-border">
                 {item.media_type === 'video' ? (
                   <video src={item.media_url} controls className="w-full max-h-64 object-cover" />
                 ) : (
@@ -359,28 +360,28 @@ function ContentDetailSheet({
               </h4>
               <div className="space-y-2 text-sm">
                 {item.moderation.report_count > 0 && (
-                  <p className="text-slate-300">
-                    <span className="text-slate-500">Reports:</span>{' '}
+                  <p className="text-foreground/85">
+                    <span className="text-muted-foreground">Reports:</span>{' '}
                     <span className="text-red-400 font-medium">{item.moderation.report_count}</span>
                   </p>
                 )}
                 {item.moderation.flag_reason && (
-                  <p className="text-slate-300">
-                    <span className="text-slate-500">Flag Reason:</span>{' '}
+                  <p className="text-foreground/85">
+                    <span className="text-muted-foreground">Flag Reason:</span>{' '}
                     {item.moderation.flag_reason}
                   </p>
                 )}
                 {item.moderation.toxicity_score !== undefined && (
-                  <p className="text-slate-300">
-                    <span className="text-slate-500">Toxicity Score:</span>{' '}
+                  <p className="text-foreground/85">
+                    <span className="text-muted-foreground">Toxicity Score:</span>{' '}
                     <span className={getToxicityColor(item.moderation.toxicity_score)}>
                       {item.moderation.toxicity_score}%
                     </span>
                   </p>
                 )}
                 {item.moderation.moderated_by && (
-                  <p className="text-slate-300">
-                    <span className="text-slate-500">Last Action By:</span>{' '}
+                  <p className="text-foreground/85">
+                    <span className="text-muted-foreground">Last Action By:</span>{' '}
                     {item.moderation.moderated_by}
                   </p>
                 )}
@@ -390,42 +391,42 @@ function ContentDetailSheet({
 
           {/* Engagement Stats */}
           <div className="grid grid-cols-4 gap-3">
-            <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
-              <Eye className="w-5 h-5 text-slate-400 mx-auto mb-1" />
+            <div className="p-3 rounded-lg bg-card border border-border text-center">
+              <Eye className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.views.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Views</p>
+              <p className="text-xs text-muted-foreground">Views</p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
-              <ThumbsUp className="w-5 h-5 text-slate-400 mx-auto mb-1" />
+            <div className="p-3 rounded-lg bg-card border border-border text-center">
+              <ThumbsUp className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.likes.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Likes</p>
+              <p className="text-xs text-muted-foreground">Likes</p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
-              <MessageCircle className="w-5 h-5 text-slate-400 mx-auto mb-1" />
+            <div className="p-3 rounded-lg bg-card border border-border text-center">
+              <MessageCircle className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.comments.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Comments</p>
+              <p className="text-xs text-muted-foreground">Comments</p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-center">
-              <Share2 className="w-5 h-5 text-slate-400 mx-auto mb-1" />
+            <div className="p-3 rounded-lg bg-card border border-border text-center">
+              <Share2 className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
               <p className="text-lg font-semibold text-white">{item.engagement.shares.toLocaleString()}</p>
-              <p className="text-xs text-slate-500">Shares</p>
+              <p className="text-xs text-muted-foreground">Shares</p>
             </div>
           </div>
 
           {/* Moderator Note */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Moderator Note</label>
+            <label className="text-sm font-medium text-foreground/85">Moderator Note</label>
             <Textarea
               value={moderatorNote}
               onChange={(e) => setModeratorNote(e.target.value)}
               placeholder="Add a note about this action..."
-              className="bg-slate-900/50 border-slate-800 text-slate-200 placeholder:text-slate-600"
+              className="bg-card border-border text-foreground/85 placeholder:text-muted-foreground"
             />
           </div>
 
           {/* Actions */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-slate-300">Actions</h4>
+            <h4 className="text-sm font-medium text-foreground/85">Actions</h4>
             <div className="grid grid-cols-2 gap-2">
               {item.status !== 'active' && (
                 <Button
@@ -525,21 +526,13 @@ export function AdminCommunity(): React.JSX.Element {
       // Build base query for posts, clips, and comments
       let postsQuery = supabase
         .from('posts')
-        .select('*, profiles!user_id(username, avatar_url, role), post_likes(count), post_comments(count), post_reports!inner(*)')
+        .select('*, profiles!author_id(username, avatar_url, role)')
         .order('created_at', { ascending: false });
 
-      // Apply filters
-      if (filters.type !== 'all' && filters.type !== 'comment') {
-        postsQuery = postsQuery.eq('type', filters.type);
-      }
-      if (filters.status !== 'all') {
-        postsQuery = postsQuery.eq('status', filters.status);
-      }
-      if (filters.flaggedOnly) {
-        postsQuery = postsQuery.not('post_reports', 'is', null);
-      }
+      // `posts` has no type/status columns (everything here is a post); those filters apply client-side below,
+      // and report data comes from content_reports.
       if (filters.search) {
-        postsQuery = postsQuery.ilike('content', `%${filters.search}%`);
+        postsQuery = postsQuery.ilike('content', containsPattern(filters.search));
       }
 
       // Pagination: Get count first for total pages
@@ -560,15 +553,30 @@ export function AdminCommunity(): React.JSX.Element {
         toast.error('Failed to load content');
       }
 
+      // Pending reports per post, from the real content_reports table
+      const postIds = (postsData || []).map((p: Record<string, unknown>) => p.id as string);
+      const reportCounts: Record<string, number> = {};
+      if (postIds.length > 0) {
+        const { data: reports } = await supabase
+          .from('content_reports')
+          .select('content_id')
+          .eq('content_type', 'post')
+          .eq('status', 'pending')
+          .in('content_id', postIds);
+        for (const r of (reports ?? []) as { content_id: string }[]) {
+          reportCounts[r.content_id] = (reportCounts[r.content_id] ?? 0) + 1;
+        }
+      }
+
       // Transform posts to ContentItem format
       const transformedContent: ContentItem[] = (postsData || []).map((p: Record<string, unknown>) => {
-        const reportCount = (p.post_reports as unknown[])?.length ?? 0;
+        const reportCount = reportCounts[p.id as string] ?? 0;
         const contentType = (p.type as string) || 'post';
         return {
           id: p.id as string,
           type: contentType as ContentType,
           author: {
-            id: p.user_id as string,
+            id: p.author_id as string,
             username: (p.profiles as { username: string })?.username || 'Unknown',
             avatar_url: (p.profiles as { avatar_url: string | null })?.avatar_url || null,
             role: (p.profiles as { role: string })?.role || 'user',
@@ -580,8 +588,8 @@ export function AdminCommunity(): React.JSX.Element {
           status: (p.status as ContentStatus) || 'active',
           engagement: {
             views: (p.views as number) || 0,
-            likes: (p.post_likes as unknown[])?.length ?? 0,
-            comments: (p.post_comments as unknown[])?.length ?? 0,
+            likes: (p.likes as number) || 0,
+            comments: (p.comments as number) || 0,
             shares: (p.shares as number) || 0,
           },
           moderation: {
@@ -600,6 +608,9 @@ export function AdminCommunity(): React.JSX.Element {
 
       // Apply local filters (author role, date range)
       let filtered = transformedContent;
+      if (filters.type !== 'all') filtered = filtered.filter(c => c.type === filters.type);
+      if (filters.status !== 'all') filtered = filtered.filter(c => c.status === filters.status);
+      if (filters.flaggedOnly) filtered = filtered.filter(c => c.moderation.is_flagged);
       if (filters.authorRole !== 'all') {
         filtered = filtered.filter(c => c.author.role === filters.authorRole);
       }
@@ -649,7 +660,7 @@ export function AdminCommunity(): React.JSX.Element {
     
     // Subscribe to post reports
     const reportsChannel = subscriptionManager.subscribe({
-      table: 'post_reports',
+      table: 'content_reports',
       event: 'INSERT',
       callback: () => {
         toast.warning('New content report received');
@@ -721,12 +732,12 @@ export function AdminCommunity(): React.JSX.Element {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Community Management</h1>
-          <p className="text-slate-400 mt-1">Manage posts, clips, comments, and discussions</p>
+          <p className="text-muted-foreground mt-1">Manage posts, clips, comments, and discussions</p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={fetchContent} disabled={isLoading}>
@@ -739,7 +750,7 @@ export function AdminCommunity(): React.JSX.Element {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {statCards.map((stat, i) => (
-          <Card key={i} className="bg-slate-900/50 border-slate-800">
+          <Card key={i} className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", `bg-${stat.color}-500/10 text-${stat.color}-400`)}>
@@ -747,7 +758,7 @@ export function AdminCommunity(): React.JSX.Element {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{stat.value}</p>
-                  <p className="text-xs text-slate-500">{stat.label}</p>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </div>
             </CardContent>
@@ -756,26 +767,27 @@ export function AdminCommunity(): React.JSX.Element {
       </div>
 
       {/* Filters */}
-      <Card className="bg-slate-900/50 border-slate-800">
+      <Card className="bg-card border-border">
         <CardContent className="p-4">
           <div className="flex flex-wrap gap-3">
             <div className="flex-1 min-w-[200px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
+                  aria-label="Search community content"
                   placeholder="Search content..."
                   value={filters.search}
                   onChange={(e) => setFilters(f => ({ ...f, search: e.target.value }))}
-                  className="pl-10 bg-slate-800/50 border-slate-700 text-slate-200"
+                  className="pl-10 bg-muted border-border text-foreground/85"
                 />
               </div>
             </div>
             <Select value={filters.type} onValueChange={(v) => setFilters(f => ({ ...f, type: v as never }))}>
-              <SelectTrigger className="w-[140px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[140px] bg-muted border-border text-foreground/85">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="all">All Types</SelectItem>
                 <SelectItem value="post">Posts</SelectItem>
                 <SelectItem value="clip">Clips</SelectItem>
@@ -784,10 +796,10 @@ export function AdminCommunity(): React.JSX.Element {
               </SelectContent>
             </Select>
             <Select value={filters.status} onValueChange={(v) => setFilters(f => ({ ...f, status: v as never }))}>
-              <SelectTrigger className="w-[140px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[140px] bg-muted border-border text-foreground/85">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="hidden">Hidden</SelectItem>
@@ -797,10 +809,10 @@ export function AdminCommunity(): React.JSX.Element {
               </SelectContent>
             </Select>
             <Select value={filters.sortBy} onValueChange={(v) => setFilters(f => ({ ...f, sortBy: v as never }))}>
-              <SelectTrigger className="w-[160px] bg-slate-800/50 border-slate-700 text-slate-200">
+              <SelectTrigger className="w-[160px] bg-muted border-border text-foreground/85">
                 <SelectValue placeholder="Sort By" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
+              <SelectContent className="bg-card border-border">
                 <SelectItem value="newest">Newest First</SelectItem>
                 <SelectItem value="oldest">Oldest First</SelectItem>
                 <SelectItem value="most_liked">Most Liked</SelectItem>
@@ -809,16 +821,18 @@ export function AdminCommunity(): React.JSX.Element {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-800">
-            <label className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer">
+          <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-border">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
               <Switch
+                aria-label="Flagged only"
                 checked={filters.flaggedOnly}
                 onCheckedChange={(v: boolean) => setFilters(f => ({ ...f, flaggedOnly: v }))}
               />
               Flagged Only
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
               <Switch
+                aria-label="Featured only"
                 checked={filters.featuredOnly}
                 onCheckedChange={(v: boolean) => setFilters(f => ({ ...f, featuredOnly: v }))}
               />
@@ -832,7 +846,7 @@ export function AdminCommunity(): React.JSX.Element {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="bg-slate-900/50 border-slate-800">
+            <Card key={i} className="bg-card border-border">
               <CardContent className="p-4 space-y-4">
                 <div className="flex items-center gap-3">
                   <Skeleton className="w-10 h-10 rounded-full" />
@@ -847,10 +861,10 @@ export function AdminCommunity(): React.JSX.Element {
           ))}
         </div>
       ) : content.length === 0 ? (
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-8 text-center">
-            <p className="text-slate-400">No content found</p>
-            <p className="text-sm text-slate-500 mt-2">Try adjusting your filters</p>
+            <p className="text-muted-foreground">No content found</p>
+            <p className="text-sm text-muted-foreground mt-2">Try adjusting your filters</p>
           </CardContent>
         </Card>
       ) : (

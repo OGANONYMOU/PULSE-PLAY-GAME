@@ -83,18 +83,18 @@ function PlayerSlot({
 }) {
   if (isBye) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/3">
-        <div className="w-6 h-6 rounded-full bg-white/8 flex-shrink-0" />
-        <span className="text-[11px] text-white/25 italic font-medium">BYE</span>
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03]">
+        <div className="w-6 h-6 rounded-full bg-white/[0.08] flex-shrink-0" />
+        <span className="text-[11px] text-white/60 italic font-medium">BYE</span>
       </div>
     );
   }
 
   if (!player) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/3">
-        <div className="w-6 h-6 rounded-full border border-dashed border-white/15 flex-shrink-0" />
-        <span className="text-[11px] text-white/30 italic">TBD</span>
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03]">
+        <div className="w-6 h-6 rounded-full border border-dashed border-border flex-shrink-0" />
+        <span className="text-[11px] text-white/60 italic">TBD</span>
       </div>
     );
   }
@@ -103,11 +103,11 @@ function PlayerSlot({
     <div className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${
       isWinner
         ? 'bg-green-500/15 border border-green-500/30'
-        : 'bg-white/3 border border-transparent'
+        : 'bg-white/[0.03] border border-transparent'
     } ${isMyPlayer ? 'ring-1 ring-cyan-500/40' : ''}`}>
       <Avatar className="w-6 h-6 flex-shrink-0">
-        <AvatarImage src={player.avatar_url ?? undefined} />
-        <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-purple-600 text-white font-bold text-[9px]">
+        <AvatarImage src={player.avatar_url ?? undefined} alt="" />
+        <AvatarFallback className="bg-primary text-white font-bold text-[11px]">
           {player.username[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -148,10 +148,10 @@ function CopaBracketMatchCard({
     disputed:       { border: 'border-red-500/40',    badge: 'bg-red-500/20 text-red-400',     label: 'Disputed'      },
     completed:      { border: 'border-green-500/20',  badge: '', label: '' },
     verified:       { border: 'border-green-500/20',  badge: '', label: '' },
-    settled:        { border: 'border-white/8',       badge: '', label: '' },
+    settled:        { border: 'border-border',       badge: '', label: '' },
   };
 
-  const cfg = statusConfig[match.status] ?? { border: 'border-white/10', badge: '', label: '' };
+  const cfg = statusConfig[match.status] ?? { border: 'border-border', badge: '', label: '' };
 
   return (
     <motion.div
@@ -160,13 +160,13 @@ function CopaBracketMatchCard({
       transition={{ duration: 0.2 }}
       onClick={() => isClickable && isMyMatch ? onOpenMatch(match) : undefined}
       style={{ width: MATCH_W, height: MATCH_H }}
-      className={`relative rounded-xl border ${cfg.border} bg-[#0d0d1e]/90 backdrop-blur-sm flex flex-col justify-between p-2 gap-1 ${
-        isClickable && isMyMatch ? 'cursor-pointer hover:border-cyan-500/60 hover:bg-[#0f1020]' : ''
+      className={`relative rounded-xl border ${cfg.border} bg-card backdrop-blur-sm flex flex-col justify-between p-2 gap-1 ${
+        isClickable && isMyMatch ? 'cursor-pointer hover:border-cyan-500/60 hover:bg-card' : ''
       } transition-all shadow-lg`}
     >
       {/* Match number tag */}
       {match.match_number !== null && (
-        <span className="absolute top-1.5 left-2 text-[9px] font-mono text-white/20">
+        <span className="absolute top-1.5 left-2 text-[11px] font-mono text-white/60">
           #{match.match_number}
         </span>
       )}
@@ -181,9 +181,9 @@ function CopaBracketMatchCard({
 
       {/* Divider with VS */}
       <div className="flex items-center gap-1.5 px-3">
-        <div className="flex-1 h-px bg-white/8" />
-        <span className="text-[8px] font-mono text-white/20">VS</span>
-        <div className="flex-1 h-px bg-white/8" />
+        <div className="flex-1 h-px bg-white/[0.08]" />
+        <span className="text-[11px] font-mono text-white/60">VS</span>
+        <div className="flex-1 h-px bg-white/[0.08]" />
       </div>
 
       {/* Player 2 */}
@@ -197,7 +197,7 @@ function CopaBracketMatchCard({
 
       {/* Status badge */}
       {cfg.badge && (
-        <div className={`absolute bottom-1.5 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>
+        <div className={`absolute bottom-1.5 right-2 text-[11px] font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>
           {cfg.label}
         </div>
       )}
@@ -279,14 +279,14 @@ function RoundHeader({
         ? 'bg-green-500/8 border-green-500/15'
         : isActive
           ? 'bg-cyan-500/12 border-cyan-500/25'
-          : 'bg-white/4 border-white/8'
+          : 'bg-white/[0.04] border-border'
     }`} style={{ width: MATCH_W }}>
       <p className={`font-orbitron font-black text-xs tracking-wide ${
         isDone ? 'text-green-400' : isActive ? 'text-cyan-400' : 'text-white'
       }`}>
         {name}
       </p>
-      <p className="text-[10px] text-white/30 mt-0.5">
+      <p className="text-[11px] text-white/60 mt-0.5">
         {round.completed_matches}/{round.total_matches} matches
         {isActive && <span className="ml-1.5 text-cyan-400 animate-pulse">● Live</span>}
         {isDone && <span className="ml-1.5 text-green-400">✓</span>}
@@ -301,14 +301,14 @@ function BracketEmpty() {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-4">
       <div className="relative">
-        <Trophy className="w-16 h-16 text-white/10" />
+        <Trophy className="w-16 h-16 text-white/50" />
         <div className="absolute -top-1 -right-1">
           <Zap className="w-6 h-6 text-cyan-500/30" />
         </div>
       </div>
       <div className="text-center">
-        <p className="text-white/35 text-sm font-semibold">Bracket not generated yet</p>
-        <p className="text-white/20 text-xs mt-1">Waiting for check-in phase to complete</p>
+        <p className="text-white/60 text-sm font-semibold">Bracket not generated yet</p>
+        <p className="text-white/60 text-xs mt-1">Waiting for check-in phase to complete</p>
       </div>
     </div>
   );
@@ -346,15 +346,15 @@ export function FootballBracket({ rounds, matches, myId, onOpenMatch }: Football
       <div className="flex items-center gap-4 mb-6 flex-wrap">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-green-500/20 border border-green-500/30" />
-          <span className="text-[10px] text-white/40">Winner / Advancing</span>
+          <span className="text-[11px] text-white/60">Winner / Advancing</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded bg-cyan-500/20 border border-cyan-500/50" />
-          <span className="text-[10px] text-white/40">Live match</span>
+          <span className="text-[11px] text-white/60">Live match</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Shield className="w-3 h-3 text-white/20" />
-          <span className="text-[10px] text-white/40">Your match highlighted with ring</span>
+          <Shield className="w-3 h-3 text-white/60" />
+          <span className="text-[11px] text-white/60">Your match highlighted with ring</span>
         </div>
       </div>
 

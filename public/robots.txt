@@ -1,9 +1,22 @@
+# PulsePlay robots.txt
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /auth/callback
-Disallow: /wallet
+Allow: /match/
+Allow: /tournaments
+Allow: /space/
+Allow: /shop
+Allow: /llms.txt
+Allow: /platform.json
+Allow: /privacy
+Allow: /terms
 
-# Update the host below to the confirmed canonical domain (see
-# docs/production-readiness/decision-log.md D9).
-Sitemap: https://pulseplay.app/sitemap.xml
+# Private / authenticated / token-gated surfaces
+Disallow: /admin
+Disallow: /wallet
+Disallow: /match-room/
+Disallow: /team-invite/
+Disallow: /auth/
+
+# Machine / broadcast surfaces (transparent OBS overlays & chrome-less embeds)
+Disallow: /cast/
+Disallow: /embed/

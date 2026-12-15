@@ -88,16 +88,16 @@ export function AdminAnnouncements() {
   };
 
   return (
-    <div className="p-4 sm:p-5 lg:p-8 min-h-screen">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-orbitron text-3xl font-bold mb-1">
-              <span className="gradient-text">Announcements</span>
+              Announcements
             </h1>
             <p className="text-muted-foreground">Broadcast messages to all users</p>
           </div>
-          <Button onClick={() => setIsOpen(true)} className="bg-gradient-to-r from-cyan-500 to-purple-600">
+          <Button onClick={() => setIsOpen(true)} className="bg-primary">
             <Plus className="w-4 h-4 mr-2" /> New Announcement
           </Button>
         </div>
@@ -125,7 +125,7 @@ export function AdminAnnouncements() {
                         {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
                       </span>
                     </div>
-                    <h3 className="font-orbitron font-bold mb-1">{a.title}</h3>
+                    <h2 className="font-orbitron font-bold mb-1">{a.title}</h2>
                     <p className="text-sm text-muted-foreground">{a.content}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -133,6 +133,7 @@ export function AdminAnnouncements() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-cyan-400"
+                      aria-label={a.is_active ? 'Hide announcement' : 'Show announcement'}
                       onClick={() => handleToggleActive(a.id, a.is_active)}
                     >
                       {a.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -141,6 +142,7 @@ export function AdminAnnouncements() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      aria-label="Delete announcement"
                       onClick={() => setDeleteId(a.id)}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -191,7 +193,7 @@ export function AdminAnnouncements() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={isSaving} className="bg-gradient-to-r from-cyan-500 to-purple-600">
+            <Button onClick={handleSave} disabled={isSaving} className="bg-primary">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
               Publish
             </Button>

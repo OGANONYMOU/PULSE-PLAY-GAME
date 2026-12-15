@@ -9,6 +9,7 @@ export async function awardXpAndNotify(
 ): Promise<AwardResult | null> {
   const result = await awardGamerCred(userId, event, meta);
   if (!result) return null;
+  if (!(result.xp_gained > 0)) return result;   // cap reached or one-shot already claimed: stay quiet
 
   const { xp_gained, leveled_up, level } = result;
   const levelInfo = getLevelInfo(level);

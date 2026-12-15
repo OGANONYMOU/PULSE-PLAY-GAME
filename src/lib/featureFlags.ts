@@ -15,6 +15,18 @@ export const FLAG_KEYS = {
   USE_CLIPS             : 'ff_use_clips',
   USE_LEADERBOARDS      : 'ff_use_leaderboards',
   USE_GAMERCRED         : 'ff_use_gamercred',
+  USE_MATCH_ROOM        : 'ff_use_match_room',
+  USE_OCR_PROOFS        : 'ff_use_ocr_proofs',
+  USE_PLAYER_GUIDANCE   : 'ff_use_player_guidance',
+  USE_REWARD_SHOP       : 'ff_use_reward_shop',
+  USE_MULTISTAGE        : 'ff_use_multistage',
+  USE_SPACES            : 'ff_use_spaces',
+  USE_TEAM_INVITES      : 'ff_use_team_invites',
+  USE_OVERLAYS          : 'ff_use_overlays',
+  USE_SHARE_CARDS       : 'ff_use_share_cards',
+  USE_GAMING_IDS        : 'ff_use_gaming_ids',
+  USE_WEBHOOKS          : 'ff_use_webhooks',
+  USE_PAYSTACK_DEPOSITS : 'ff_use_paystack_deposits',
 } as const;
 
 export type FlagKey = typeof FLAG_KEYS[keyof typeof FLAG_KEYS];
@@ -30,6 +42,18 @@ const DEFAULTS: Record<FlagKey, boolean> = {
   ff_use_clips             : true,
   ff_use_leaderboards      : true,
   ff_use_gamercred         : true,
+  ff_use_match_room        : true,
+  ff_use_ocr_proofs        : true,
+  ff_use_player_guidance   : true,
+  ff_use_reward_shop       : true,
+  ff_use_multistage        : true,
+  ff_use_spaces            : true,
+  ff_use_team_invites      : true,
+  ff_use_overlays          : true,
+  ff_use_share_cards       : true,
+  ff_use_gaming_ids        : true,
+  ff_use_webhooks          : true,
+  ff_use_paystack_deposits : true,
 };
 
 export function getFlag(key: FlagKey): boolean {

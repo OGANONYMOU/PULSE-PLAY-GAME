@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabaseUntyped } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
 export interface Organizer {
@@ -60,7 +60,7 @@ export function useOrganizers() {
     setLoading(true); setError(null);
 
     // Fetch all visible organizers (RLS handles visibility)
-    const { data: orgs, error: orgErr } = await (supabase as any)
+    const { data: orgs, error: orgErr } = await supabaseUntyped
       .from('organizers')
       .select('*, owner:profiles!owner_id(username, avatar_url)')
       .order('tournament_count', { ascending: false });
@@ -70,7 +70,7 @@ export function useOrganizers() {
     if (!orgs?.length) { setOrganizers([]); setLoading(false); return; }
 
     // Fetch current user's memberships separately to avoid broken join
-    const { data: memberships } = await (supabase as any)
+    const { data: memberships } = await supabaseUntyped
       .from('organizer_members')
       .select('organizer_id, role, can_host_tournaments, can_manage_staff, can_edit_branding')
       .eq('user_id', profile.id);
@@ -103,6 +103,7 @@ export function useOrganizers() {
     setLoading(false);
   }, [profile]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { fetchOrganizers(); }, [fetchOrganizers]);
 
   return { organizers, loading, error, refresh: fetchOrganizers };
@@ -117,12 +118,13 @@ export function useOrganizer(slug: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the id/user goes away
     if (!slug) { setOrganizer(null); setMembers([]); setLoading(false); return; }
 
     const fetchOrganizer = async () => {
       setLoading(true); setError(null);
 
-      const { data: orgData, error: orgError } = await (supabase as any)
+      const { data: orgData, error: orgError } = await supabaseUntyped
         .from('organizers')
         .select('*, owner:profiles!owner_id(username, avatar_url)')
         .eq('slug', slug)
@@ -130,7 +132,7 @@ export function useOrganizer(slug: string | null) {
 
       if (orgError) { setError((orgError as { message: string }).message); setLoading(false); return; }
 
-      const { data: membersData } = await (supabase as any)
+      const { data: membersData } = await supabaseUntyped
         .from('organizer_members')
         .select('*, profile:user_id(username, avatar_url, role), added_by_profile:added_by(username)')
         .eq('organizer_id', (orgData as Organizer).id);
@@ -168,7 +170,7 @@ export function useOrganizerManagement() {
   }): Promise<{ success: boolean; organizer?: Organizer; error?: string }> => {
     if (!profile) return { success: false, error: 'Not authenticated' };
 
-    const { data: organizer, error } = await (supabase as any)
+    const { data: organizer, error } = await supabaseUntyped
       .from('organizers')
       .insert({
         name: data.name,
@@ -186,7 +188,7 @@ export function useOrganizerManagement() {
     }
 
     // Auto-add creator as co_host member with full permissions
-    await (supabase as any).from('organizer_members').insert({
+    await supabaseUntyped.from('organizer_members').insert({
       organizer_id: (organizer as Organizer).id,
       user_id: profile.id,
       role: 'co_host',
@@ -205,7 +207,7 @@ export function useOrganizerManagement() {
   ): Promise<{ success: boolean; error?: string }> => {
     if (!profile) return { success: false, error: 'Not authenticated' };
 
-    const { error } = await (supabase as any)
+    const { error } = await supabaseUntyped
       .from('organizers')
       .update({ ...data, updated_at: new Date().toISOString() })
       .eq('id', organizerId);
@@ -221,7 +223,7 @@ export function useOrganizerManagement() {
   ): Promise<{ success: boolean; error?: string }> => {
     if (!profile) return { success: false, error: 'Not authenticated' };
 
-    const { error } = await (supabase as any).from('organizer_members').insert({
+    const { error } = await supabaseUntyped.from('organizer_members').insert({
       organizer_id: organizerId,
       user_id: userId,
       role,
@@ -248,14 +250,14 @@ export function useOrganizerManagement() {
     }
   ): Promise<{ success: boolean; error?: string }> => {
     if (!profile) return { success: false, error: 'Not authenticated' };
-    const { error } = await (supabase as any).from('organizer_members').update(updates).eq('id', membershipId);
+    const { error } = await supabaseUntyped.from('organizer_members').update(updates).eq('id', membershipId);
     return error ? { success: false, error: (error as { message: string }).message } : { success: true };
   };
 
   const removeMember = async (membershipId: string): Promise<{ success: boolean; error?: string }> => {
     if (!profile) return { success: false, error: 'Not authenticated' };
 
-    const { data: membership } = await (supabase as any)
+    const { data: membership } = await supabaseUntyped
       .from('organizer_members')
       .select('organizer_id, user_id')
       .eq('id', membershipId)
@@ -263,10 +265,10 @@ export function useOrganizerManagement() {
 
     if (!membership) return { success: false, error: 'Membership not found' };
 
-    const { data: org } = await (supabase as any).from('organizers').select('owner_id').eq('id', (membership as { organizer_id: string; user_id: string }).organizer_id).single();
+    const { data: org } = await supabaseUntyped.from('organizers').select('owner_id').eq('id', (membership as { organizer_id: string; user_id: string }).organizer_id).single();
     if ((org as { owner_id: string } | null)?.owner_id === (membership as { user_id: string }).user_id) return { success: false, error: 'Cannot remove the owner' };
 
-    const { error } = await (supabase as any).from('organizer_members').delete().eq('id', membershipId);
+    const { error } = await supabaseUntyped.from('organizer_members').delete().eq('id', membershipId);
     return error ? { success: false, error: (error as { message: string }).message } : { success: true };
   };
 
@@ -285,7 +287,7 @@ export function useHostableOrganizers() {
 
     // Admins see all
     if (profile.role === 'ADMIN' || profile.role === 'SUPER_ADMIN') {
-      const { data } = await (supabase as any)
+      const { data } = await supabaseUntyped
         .from('organizers')
         .select('*, owner:profiles!owner_id(username, avatar_url)')
         .order('name');
@@ -295,13 +297,13 @@ export function useHostableOrganizers() {
     }
 
     // Owned organizers
-    const { data: owned } = await (supabase as any)
+    const { data: owned } = await supabaseUntyped
       .from('organizers')
       .select('*, owner:profiles!owner_id(username, avatar_url)')
       .eq('owner_id', profile.id);
 
     // Organizer memberships with hosting rights
-    const { data: memberRows } = await (supabase as any)
+    const { data: memberRows } = await supabaseUntyped
       .from('organizer_members')
       .select('organizer_id')
       .eq('user_id', profile.id)
@@ -311,7 +313,7 @@ export function useHostableOrganizers() {
 
     let memberOrgs: Organizer[] = [];
     if (memberOrgIds.length > 0) {
-      const { data } = await (supabase as any)
+      const { data } = await supabaseUntyped
         .from('organizers')
         .select('*, owner:profiles!owner_id(username, avatar_url)')
         .in('id', memberOrgIds);
@@ -329,6 +331,7 @@ export function useHostableOrganizers() {
     setLoading(false);
   }, [profile]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { fetchHostable(); }, [fetchHostable]);
 
   return { organizers, loading, refresh: fetchHostable };

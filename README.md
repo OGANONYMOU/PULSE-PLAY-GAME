@@ -14,39 +14,38 @@ npm run dev
 
 ### First-time Supabase setup
 
-1. Open Supabase → **SQL Editor → New Query**
-2. Run `supabase_migration.sql` (base schema: profiles, games, tournaments, posts, announcements)
-3. Run `supabase_trust_migration.sql` (trust tables: participants, matches, evidence, disputes, audit_log, outbox_events)
-4. Create Storage bucket named `avatars` and set it to **Public**
-5. Register an account in the app, then go to Supabase → `profiles` table and set your row's `role` to `ADMIN`
-6. Log back in → admin panel appears at `/admin`
+> The old root-level `supabase_*.sql` files are historical and conflict with each other —
+> they now live in `supabase/legacy/` and must **not** be run. See `docs/SECURITY.md`.
+
+1. Create a Supabase project and run the migrations in `supabase/migrations/` in order
+   (`supabase link && supabase db push`).
+2. Create Storage buckets `avatars`, `banners`, `clips` (public where noted in `docs/SECURITY.md`).
+3. Register an account in the app, then in the SQL editor promote yourself:
+   `update public.profiles set role = 'SUPER_ADMIN' where email = 'you@example.com';`
+4. Log back in — the admin panel appears at `/admin`.
 
 ---
 
 ## Feature Flags
 
-All trust features are controlled by localStorage-backed flags. Toggle them live in **Admin → Settings → Feature Flags** without a redeploy.
+Flags live in `src/lib/featureFlags.ts`. **In production the compiled defaults always apply** —
+`localStorage` is not a trusted config source, so flags cannot be changed live and a user
+cannot flip them for themselves. To change a flag for everyone, edit the default and redeploy.
 
-| Flag key | Default | What it controls |
-|---|---|---|
-| `ff_use_participant_model` | ✅ on | Tournament joins create `tournament_participants` rows instead of incrementing a counter |
-| `ff_use_evidence_v1` | ✅ on | Evidence upload flow enabled in matches |
-| `ff_use_audit_log` | ✅ on | Writes `audit_log` + `outbox_events` rows for all sensitive actions |
-| `ff_use_matches` | ✅ on | Match scheduling and state machine UI visible |
-| `ff_use_disputes` | ✅ on | Dispute adjudication admin UI visible |
+In development only, you can override a flag per browser:
 
-### Rollback procedure
-
-Any flag can be disabled without a deployment:
-1. Go to **Admin → Settings → Feature Flags**
-2. Toggle the flag off
-3. Changes take effect immediately for all new sessions
-
-Or via browser console:
 ```js
-localStorage.setItem('ff_use_participant_model', 'false');
+localStorage.setItem('ff_use_clips', 'false');
 location.reload();
 ```
+
+| Flag key | Default |
+|---|---|
+| `ff_use_participant_model`, `ff_use_evidence_v1`, `ff_use_audit_log`, `ff_use_matches`, `ff_use_disputes` | on |
+| `ff_use_clubs`, `ff_use_pulsepoints`, `ff_use_clips`, `ff_use_leaderboards`, `ff_use_gamercred` | on |
+
+> Flags are UI toggles only. They are **not** a security control — authorization is enforced by
+> the database (see `docs/SECURITY.md`).
 
 ---
 

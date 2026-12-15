@@ -34,11 +34,11 @@ const CATEGORIES = [
 ];
 
 const BADGE_COLORS: Record<string, string> = {
-  'Most Popular': 'bg-purple-500',
-  Trending:       'bg-cyan-500',
-  New:            'bg-pink-500',
-  Featured:       'bg-yellow-500',
-  Hot:            'bg-red-500',
+  'Most Popular': 'bg-purple-700 text-white',
+  Trending:       'bg-cyan-700 text-white',
+  New:            'bg-pink-700 text-white',
+  Featured:       'bg-amber-700 text-white',
+  Hot:            'bg-red-700 text-white',
 };
 
 function GameSkeleton(): React.ReactElement {
@@ -76,34 +76,33 @@ function FeaturedBanner(p: { game: Game; stats: PlatformStats | null }): React.R
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
       className="max-w-7xl mx-auto mb-12">
       <div className="gaming-card p-5 sm:p-8 md:p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 via-transparent to-cyan-500/10" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div>
-            <Badge className="mb-4 bg-gradient-to-r from-yellow-500 to-orange-500">
+            <Badge className="mb-4 bg-amber-400 text-black font-bold">
               <Star className="w-3 h-3 mr-1" />Featured Game of the Month
             </Badge>
             <h2 className="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">{g.name}</h2>
             <p className="text-muted-foreground text-lg mb-6">{g.description}</p>
             <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
               <div className="text-center p-4 rounded-xl bg-muted/50">
-                <div className="font-orbitron text-2xl font-bold gradient-text">{players}</div>
+                <div className="font-orbitron text-2xl font-bold text-primary">{players}</div>
                 <div className="text-xs text-muted-foreground">Active Players</div>
               </div>
               <div className="text-center p-4 rounded-xl bg-muted/50">
-                <div className="font-orbitron text-2xl font-bold gradient-text">{prizePool}</div>
+                <div className="font-orbitron text-2xl font-bold text-primary">{prizePool}</div>
                 <div className="text-xs text-muted-foreground">Total Prize Pool</div>
               </div>
               <div className="text-center p-4 rounded-xl bg-muted/50">
-                <div className="font-orbitron text-2xl font-bold gradient-text">{g.tournament_count}+</div>
+                <div className="font-orbitron text-2xl font-bold text-primary">{g.tournament_count}+</div>
                 <div className="text-xs text-muted-foreground">Tournaments</div>
               </div>
             </div>
-            <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+            <Button asChild className="bg-primary text-white">
               <Link to="/tournaments">View Tournaments <ArrowRight className="ml-2 w-4 h-4" /></Link>
             </Button>
           </div>
           <div className="relative">
-            <div className="aspect-square max-w-sm mx-auto rounded-3xl bg-gradient-to-br from-yellow-500/20 via-purple-500/20 to-cyan-500/20 flex items-center justify-center overflow-hidden">
+            <div className="aspect-square max-w-sm mx-auto rounded-3xl bg-foreground/[0.04] flex items-center justify-center overflow-hidden">
               {img
                 ? <img src={img} alt={g.name} className="w-full h-full object-cover" />
                 : <span className="text-9xl">{g.icon}</span>}
@@ -118,13 +117,13 @@ function FeaturedBanner(p: { game: Game; stats: PlatformStats | null }): React.R
 const GameCard = memo(function GameCard(p: { game: Game; index: number }): React.ReactElement {
   const g = p.game;
   const img = resolveGameImage(g.name, g.image_url);
-  const badgeColor = g.badge ? (BADGE_COLORS[g.badge] ?? 'bg-purple-500') : '';
+  const badgeColor = g.badge ? (BADGE_COLORS[g.badge] ?? 'bg-purple-700 text-white') : '';
   const players = g.player_count >= 1000 ? (g.player_count / 1000).toFixed(1) + 'K' : String(g.player_count);
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(p.index * 0.05, 0.3) }}>
       <div className="gaming-card p-4 sm:p-6 h-full flex flex-col">
         <div className="flex items-start justify-between mb-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0 overflow-hidden">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-foreground/[0.04] flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0 overflow-hidden">
             {img
               ? <img src={img} alt={g.name} className="w-full h-full object-cover" />
               : g.icon}
@@ -147,7 +146,7 @@ const GameCard = memo(function GameCard(p: { game: Game; index: number }): React
               <Gamepad2 className="mr-2 w-4 h-4" />Details
             </Link>
           </Button>
-          <Button asChild className="flex-1 bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-sm h-10 sm:h-9 min-h-[40px]">
+          <Button asChild className="flex-1 bg-primary text-white text-sm h-10 sm:h-9 min-h-[40px]">
             <Link to={`/games/${g.id}?tab=tournaments`}>
               <Trophy className="mr-2 w-4 h-4" />Play
             </Link>
@@ -161,13 +160,13 @@ const GameCard = memo(function GameCard(p: { game: Game; index: number }): React
 function EmptyGames(p: { isFiltered: boolean; onClear: () => void }): React.ReactElement {
   return (
     <div className="text-center py-20 col-span-3">
-      <Gamepad2 className="w-16 h-16 mx-auto text-white/20 mb-4" />
+      <Gamepad2 className="w-16 h-16 mx-auto text-white/60 mb-4" />
       <h3 className="font-orbitron text-xl font-bold text-white mb-2">No games found</h3>
-      <p className="text-white/40 text-sm mb-6">
+      <p className="text-white/60 text-sm mb-6">
         {p.isFiltered ? 'Try a different category or search term.' : 'No games have been added yet.'}
       </p>
       {p.isFiltered ? (
-        <Button onClick={p.onClear} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+        <Button onClick={p.onClear} variant="outline" className="border-border text-white hover:bg-white/10">
           Clear Filters
         </Button>
       ) : null}
@@ -202,13 +201,13 @@ export function Games(): React.ReactElement {
     setLoading(false);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
   useEffect(() => { load(); }, [load]);
 
   const featured = allGames.find((g) => g.featured);
   const isFiltered = search.trim() !== '' || category !== 'all';
 
   const filtered = allGames.filter((g) => {
-    if (g.featured && !isFiltered) return false;
     const q = search.toLowerCase();
     const matchSearch = g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
     const matchCat = category === 'all' || g.category === category;
@@ -220,7 +219,7 @@ export function Games(): React.ReactElement {
       <GamesSEO />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto text-center mb-10">
         <h1 className="font-orbitron text-4xl md:text-5xl font-bold mb-4">
-          Trending <span className="gradient-text">Mobile Games</span>
+          Trending Mobile Games
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
           Stay updated on the hottest mobile games, tips, and tournaments
@@ -230,12 +229,13 @@ export function Games(): React.ReactElement {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="max-w-4xl mx-auto mb-10">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
             <Input
+              aria-label="Search games"
               placeholder="Search games..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-11 h-11 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl"
+              className="pl-11 h-11 bg-white/5 border-border text-white placeholder:text-white/50 rounded-xl"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
@@ -247,8 +247,8 @@ export function Games(): React.ReactElement {
                 className={
                   'rounded-full flex-shrink-0 text-xs h-9 ' +
                   (category === c.value
-                    ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white border-0'
-                    : 'bg-white/5 border border-white/10 text-white/60 hover:bg-white/10 hover:text-white')
+                    ? 'bg-primary text-white border-0'
+                    : 'bg-white/5 border border-border text-white/60 hover:bg-white/10 hover:text-white')
                 }
               >
                 {c.label}
@@ -262,7 +262,7 @@ export function Games(): React.ReactElement {
         <div className="max-w-md mx-auto text-center py-16">
           <div className="p-8 rounded-2xl bg-red-500/10 border border-red-500/20">
             <p className="text-red-400 text-sm mb-4">{fetchError}</p>
-            <Button onClick={load} size="sm" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+            <Button onClick={load} size="sm" variant="outline" className="border-border text-white hover:bg-white/10">
               <RefreshCw className="w-4 h-4 mr-2" />Retry
             </Button>
           </div>
@@ -287,7 +287,7 @@ export function Games(): React.ReactElement {
               }
             </div>
             {!loading && allGames.length > 0 ? (
-              <p className="text-center text-white/30 text-xs mt-8">
+              <p className="text-center text-white/60 text-xs mt-8">
                 {filtered.length} game{filtered.length !== 1 ? 's' : ''} shown
               </p>
             ) : null}

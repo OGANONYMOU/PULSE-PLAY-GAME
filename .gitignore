@@ -8,10 +8,16 @@ dist/
 dist-ssr/
 build/
 
-# Environment variables - NEVER commit these
+# Environment variables & secrets - NEVER commit these
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
+*.pem
+*.key
+*.p12
+pulse-play-clone.zip
 
 # Logs
 npm-debug.log*
@@ -31,8 +37,18 @@ lerna-debug.log*
 *.sln
 *.sw?
 
-# Supabase local
+# Local tooling / reports
+.claude/settings.local.json
+playwright-report/
+test-results/
+lint-results.json
+lint.txt
 supabase/.temp/
+supabase/prod_schema.sql
+.audit/
+
+# Local-only artifacts
+graphify-out/
+deno.lock
 supabase/.branches/
-supabase/functions/.env.local
-supabase/functions/**/.env*
+*.log

@@ -13,7 +13,7 @@ import { ClipsSEO } from '@/components/SEO';
 export function Clips(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<ClipTab>('this-week');
   const { isAuthenticated } = useAuth();
-  const { clips, loading, error, likedIds, refresh } = useClips(activeTab);
+  const { clips, loading, error, likedIds, repostedIds, handleRepost, refresh } = useClips(activeTab);
 
   const currentLeader = clips[0] ?? null;
 
@@ -25,33 +25,34 @@ export function Clips(): React.ReactElement {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto mb-10">
         <div className="gaming-card p-6 sm:p-10 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10" />
           <div className="relative z-10">
-            <Badge className="mb-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white">
+            <Badge className="mb-4 bg-yellow-600 text-white">
               <Flame className="w-3 h-3 mr-1" />Weekly Competition
             </Badge>
             <h1 className="font-orbitron text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-              Clip of the <span className="gradient-text">Week</span>
+              Clip of the Week
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
               Vote for the best gaming clips from our community. Winners get featured and earn exclusive badges!
             </p>
 
             {currentLeader && (
-              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 mb-4">
+              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-foreground/[0.04] border border-yellow-500/30 mb-4">
                 <Trophy className="w-6 h-6 text-yellow-400" />
                 <div className="text-left">
                   <div className="text-xs text-yellow-400">Current Leader</div>
                   <div className="font-bold">{currentLeader.title}</div>
                   <div className="text-xs text-muted-foreground">by @{currentLeader.profiles?.username}</div>
                 </div>
-                <Badge className="ml-2 bg-yellow-500 text-white">{currentLeader.likes_count} likes</Badge>
+                <Badge className="ml-2 bg-yellow-500 text-white">
+                  {currentLeader.likes_count} {currentLeader.likes_count === 1 ? 'like' : 'likes'}
+                </Badge>
               </div>
             )}
 
             {isAuthenticated ? (
               <div className="flex justify-center">
-                <Button asChild className="bg-gradient-to-r from-pink-500 to-purple-600 text-white gap-2">
+                <Button asChild className="bg-primary text-white gap-2">
                   <Link to="/clips/upload"><Upload className="w-4 h-4" />Upload Your Clip</Link>
                 </Button>
               </div>
@@ -67,17 +68,17 @@ export function Clips(): React.ReactElement {
       {/* Tabs + grid */}
       <div className="max-w-7xl mx-auto mb-8">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ClipTab)}>
-          <TabsList className="bg-white/5 border border-white/10 p-1 mb-6">
+          <TabsList className="bg-white/5 border border-border p-1 mb-6">
             <TabsTrigger value="this-week"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-purple-600 data-[state=active]:text-white">
+              className="data-[state=active]:data-[state=active]:bg-primary data-[state=active]:text-white">
               <Calendar className="w-4 h-4 mr-2" />This Week
             </TabsTrigger>
             <TabsTrigger value="previous"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-purple-600 data-[state=active]:text-white">
+              className="data-[state=active]:data-[state=active]:bg-primary data-[state=active]:text-white">
               <Clock className="w-4 h-4 mr-2" />Previous Weeks
             </TabsTrigger>
             <TabsTrigger value="all-time"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-purple-600 data-[state=active]:text-white">
+              className="data-[state=active]:data-[state=active]:bg-primary data-[state=active]:text-white">
               <Trophy className="w-4 h-4 mr-2" />All Time
             </TabsTrigger>
           </TabsList>
@@ -98,7 +99,7 @@ export function Clips(): React.ReactElement {
               </div>
             ) : clips.length === 0 ? (
               <div className="gaming-card p-12 text-center">
-                <Play className="w-12 h-12 mx-auto text-white/20 mb-4" />
+                <Play className="w-12 h-12 mx-auto text-white/60 mb-4" />
                 <h3 className="font-orbitron font-bold text-lg mb-2">No clips yet</h3>
                 <p className="text-muted-foreground text-sm mb-4">
                   {activeTab === 'this-week'
@@ -106,7 +107,7 @@ export function Clips(): React.ReactElement {
                     : 'No clips found for this period.'}
                 </p>
                 {isAuthenticated && (
-                  <Button asChild className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white">
+                  <Button asChild className="bg-primary text-white">
                     <Link to="/clips/upload"><Upload className="w-4 h-4 mr-2" />Upload First Clip</Link>
                   </Button>
                 )}
@@ -119,6 +120,8 @@ export function Clips(): React.ReactElement {
                       clip={{ ...clip, likes_count: likedIds.has(clip.id) ? clip.likes_count : clip.likes_count }}
                       index={index}
                       onRefresh={refresh}
+                      reposted={repostedIds.has(clip.id)}
+                      onRepost={handleRepost}
                     />
                   </div>
                 ))}
@@ -139,7 +142,7 @@ export function Clips(): React.ReactElement {
               { step: '3', title: 'Win', desc: 'Top clip wins weekly recognition and exclusive badges' },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-sm font-bold flex-shrink-0">
                   {step}
                 </div>
                 <div>

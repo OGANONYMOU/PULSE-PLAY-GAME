@@ -21,6 +21,7 @@ import type {
   ReportTarget,
 } from '@/types/admin';
 import type { Profile } from './AuthContext';
+import { containsPattern, orContains } from '@/lib/postgrestSearch';
 
 // ── Context State ─────────────────────────────────────────────────────────────
 
@@ -223,9 +224,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         { count: liveTournaments },
         { count: pendingReports },
       ] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).gt('updated_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).gt('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).gt('updated_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).gt('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
         supabase.from('tournaments').select('*', { count: 'exact', head: true }),
         supabase.from('tournaments').select('*', { count: 'exact', head: true }).eq('status', 'ongoing'),
         supabase.from('content_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -296,38 +297,48 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Fetch recent audit logs as activities
       const { data: logs } = await supabase
         .from('audit_logs')
-        .select('*')
+        .select('*, profiles:actor_id(username)')
         .order('created_at', { ascending: false })
         .limit(20);
 
       if (logs) {
-        const formattedActivities: AdminActivity[] = logs.map((log: Record<string, unknown>) => ({
-          id: log.id as string,
-          type: mapAuditToActivityType(log.action_type as string),
-          severity: log.severity as AdminActivity['severity'],
-          title: formatActivityTitle(log),
-          description: log.details as string || '',
-          actor: log.actor_id ? {
-            id: log.actor_id as string,
-            username: log.actor_username as string || 'Unknown',
-            avatar_url: null,
-            risk_level: 'low',
-          } : null,
-          target: log.target_id ? {
-            id: log.target_id as string,
-            type: (log.target_type as ReportType) || 'user',
-            title: log.target_name as string || 'Unknown',
-            content: null,
-            author: {
-              id: log.target_author_id as string || '',
-              username: log.target_author_name as string || 'Unknown',
+        const formattedActivities: AdminActivity[] = logs.map((log: Record<string, unknown>) => {
+          const actionStr = (log.action as string) || (log.action_type as string) || 'system.event';
+          const actorProfile = log.profiles as { username?: string } | null | undefined;
+          const actorName = actorProfile?.username || (log.actor_username as string) || (log.actor_email as string) || 'System';
+          const meta = log.metadata ?? log.details;
+          return {
+            id: log.id as string,
+            type: mapAuditToActivityType(actionStr),
+            severity: (log.severity as AdminActivity['severity']) || 'info',
+            title: formatActivityTitle(log),
+            description: typeof meta === 'string'
+              ? meta
+              : (meta && typeof meta === 'object' && Object.keys(meta as object).length > 0
+                ? Object.entries(meta as Record<string, unknown>).slice(0, 3).map(([k, v]) => `${k}: ${String(v)}`).join(' · ')
+                : ''),
+            actor: {
+              id: (log.actor_id as string) || 'system',
+              username: actorName,
               avatar_url: null,
               risk_level: 'low',
             },
-          } as ReportTarget : null,
-          created_at: log.created_at as string,
-          is_read: false,
-        }));
+            target: log.target_id ? {
+              id: log.target_id as string,
+              type: (log.target_type as ReportType) || 'user',
+              title: (log.target_name as string) || (log.target_type as string) || 'Item',
+              content: null,
+              author: {
+                id: (log.target_author_id as string) || '',
+                username: (log.target_author_name as string) || 'Unknown',
+                avatar_url: null,
+                risk_level: 'low',
+              },
+            } as ReportTarget : null,
+            created_at: log.created_at as string,
+            is_read: false,
+          };
+        });
 
         setActivities(formattedActivities);
       }
@@ -357,9 +368,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Search users
       if (types.includes('user')) {
         const { data: users } = await supabase
-          .from('profiles')
+          .from('admin_profiles')
           .select('id, username, email, avatar_url, role, gamer_cred, status, created_at')
-          .or(`username.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
+          .or(orContains(['username', 'email'], searchTerm))
           .limit(limit);
 
         if (users) {
@@ -384,7 +395,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: tournaments } = await supabase
           .from('tournaments')
           .select('id, name, status, game_type, entry_fee, prize_pool, date, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (tournaments) {
@@ -410,7 +421,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: posts } = await supabase
           .from('posts')
           .select('id, title, content, tag, likes, comments, created_at, user_id')
-          .or(`title.ilike.%${searchTerm}%,content.ilike.%${searchTerm}%`)
+          .or(orContains(['title', 'content'], searchTerm))
           .limit(limit);
 
         if (posts) {
@@ -436,7 +447,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: games } = await supabase
           .from('games')
           .select('id, name, category, player_count, tournament_count, status, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (games) {
@@ -462,7 +473,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: reports } = await supabase
           .from('content_reports')
           .select('id, reason, content_type, status, created_at')
-          .or(`reason.ilike.%${searchTerm}%,content_type.ilike.%${searchTerm}%`)
+          .or(orContains(['reason', 'content_type'], searchTerm))
           .limit(limit);
 
         if (reports) {
@@ -486,7 +497,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: clubs } = await supabase
           .from('clubs')
           .select('id, name, tag, member_count, wins, losses, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (clubs) {
@@ -512,7 +523,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const { data: clubs } = await supabase
           .from('clubs')
           .select('id, name, description, member_count, created_at')
-          .ilike('name', `%${searchTerm}%`)
+          .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
         if (clubs) {
@@ -762,17 +773,22 @@ function mapAuditToActivityType(actionType: string): AdminActivity['type'] {
 }
 
 function formatActivityTitle(log: Record<string, unknown>): string {
-  const action = log.action_type as string;
-  const target = log.target_name as string || 'Unknown';
-  
+  const action = ((log.action as string) || (log.action_type as string) || 'activity').trim();
+  const target = (log.target_name as string) || (log.target_type as string) || '';
+
   switch (action) {
-    case 'user.ban': return `Banned user ${target}`;
-    case 'user.unban': return `Unbanned user ${target}`;
+    case 'user.ban': return `Banned user ${target || 'account'}`;
+    case 'user.unban': return `Unbanned user ${target || 'account'}`;
+    case 'role_change':
+    case 'user.role_change': return `Changed role${target ? ` for ${target}` : ''}`;
     case 'tournament.create': return `Created tournament ${target}`;
     case 'tournament.approve': return `Approved tournament ${target}`;
-    case 'content.delete': return `Deleted ${log.target_type} ${target}`;
-    case 'report.resolve': return `Resolved report on ${target}`;
-    case 'permission.grant': return `Granted permissions to ${target}`;
-    default: return `${action} on ${target}`;
+    case 'content.delete': return `Deleted ${log.target_type ?? 'content'} ${target}`;
+    case 'report.resolve': return `Resolved report${target ? ` on ${target}` : ''}`;
+    case 'permission.grant': return `Granted permissions${target ? ` to ${target}` : ''}`;
+    default: {
+      const label = action.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      return target ? `${label} — ${target}` : label;
+    }
   }
 }
