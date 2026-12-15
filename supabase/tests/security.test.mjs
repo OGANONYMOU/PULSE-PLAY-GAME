@@ -243,9 +243,12 @@ check('  winner persisted', (await sup("select winner_id w from public.matches w
 const M2='30000000-0000-0000-0000-000000000002', REP='31000000-0000-0000-0000-000000000001';
 await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M2,TFREE,U.alice,U.bob]);
 await sup("insert into public.match_reports(id,match_id,reporter_id,player1_score,player2_score,proof_url,proof_storage_key,status) values($1,$2,$3,2,1,'proof:x','proofs/x','pending')",[REP,M2,U.alice]);
+check('filing a report moves the match to awaiting_proof', (await sup("select status s from public.matches where id=$1",[M2]))[0].s==='awaiting_proof');
 r=await tryq(U.bob,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
 check('opponent (non-staff) can confirm a reported result and the bracket advances', r.ok, r.err);
 check('  winner recorded as the reporter (2-1)', (await sup("select winner_id w from public.matches where id=$1",[M2]))[0].w===U.alice);
+r=await tryq(U.bob,"select public.confirm_match_result($1,$2,'dispute','late')",[M2,REP]);
+check('a decided result cannot be reopened', !r.ok && /already been decided/.test(r.err), JSON.stringify(r));
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
 check('a non-participant cannot confirm', !r.ok, JSON.stringify(r));
 

@@ -178,10 +178,11 @@ export function Navbar(): React.ReactElement {
 
               {isAuthenticated ? (
                 <>
-                  {/* Wallet balance — desktop only */}
+                  {/* Wallet balance */}
                   <Link
                     to="/wallet"
-                    className="hidden sm:flex items-center gap-1.5 rounded-full h-9 px-3 border border-border hover:bg-accent transition-colors text-xs font-medium tabular-nums text-foreground"
+                    aria-label={`Wallet: ${ppBalance.toLocaleString()} PP`}
+                    className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full h-11 sm:h-9 px-2.5 sm:px-3 border border-border hover:bg-accent transition-colors text-xs font-medium tabular-nums text-foreground"
                   >
                     <WalletIcon className="w-3.5 h-3.5 text-cyan-400" />
                     {ppBalance.toLocaleString()} PP

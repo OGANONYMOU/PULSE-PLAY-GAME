@@ -29,6 +29,7 @@ export const MIGRATIONS = [
   '20261215000004_idempotent_subscription_settlement.sql',
   '20261215000006_participant_seating_guards.sql',
   '20261215000007_restore_feature_grants.sql',
+  '20261215000008_match_confirm_state.sql',
 ].map((f) => path.join(supabaseDir, 'migrations', f));
 
 const LEGACY_ORDER = [
