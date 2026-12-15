@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { motion } from 'framer-motion';
 import {
   Trophy, Users, RefreshCw, Zap, Shield,
@@ -161,6 +162,7 @@ export function Leaderboards(): React.ReactElement {
   const [clData, setClData] = useState<ClubRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState(() => Date.now());
+  const { user } = useAuth();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount; the loader owns its loading flag because retry/refresh reuse it
@@ -169,7 +171,8 @@ export function Leaderboards(): React.ReactElement {
       supabase.from('gamercred_scores')
         .select('*, profiles(username, avatar_url)')
         .order('score', { ascending: false }).limit(50),
-      supabase.from('pulsepoints_balances')
+      // Balances are private: signed-out visitors may not read them.
+      !user ? Promise.resolve({ data: [], error: null }) : supabase.from('pulsepoints_balances')
         .select('user_id, balance').order('balance', { ascending: false }).limit(50)
         .then(async (res) => {
           if (res.error || !res.data) return { data: [], error: res.error };
@@ -188,7 +191,7 @@ export function Leaderboards(): React.ReactElement {
       if (!cl.error) setClData((cl.data as ClubRow[]) ?? []);
       setLoading(false);
     });
-  }, [lastRefresh]);
+  }, [lastRefresh, user]);
 
   const TABS = [
     { id: 'gamercred',   label: 'GamerCred',   icon: Shield,   color: 'text-cyan-400',   desc: 'Skill & reputation ranking' },

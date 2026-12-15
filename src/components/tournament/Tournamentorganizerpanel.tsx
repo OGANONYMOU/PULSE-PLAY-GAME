@@ -75,6 +75,8 @@ interface StaffMember {
 
 interface OpenDispute {
   id: string;
+  match_id: string | null;
+  matches: { player1_id: string | null; player2_id: string | null } | null;
   fixture_id: string | null;
   opened_by: string;
   reason: string;
@@ -246,7 +248,7 @@ export function TournamentOrganizerPanel({
 
       supabase
         .from('disputes')
-        .select('id, fixture_id, opened_by, reason, notes, state, due_by, created_at, profiles:opened_by(username)')
+        .select('id, match_id, matches(player1_id, player2_id), fixture_id, opened_by, reason, notes, state, due_by, created_at, profiles:opened_by(username)')
         .eq('tournament_id', tournament.id)
         .eq('state', 'open')
         .order('due_by'),
@@ -376,6 +378,14 @@ export function TournamentOrganizerPanel({
       resolved_at: new Date().toISOString(),
     } as never).eq('id', d.id);
     toast.success(`Dispute ${resolution === 'uphold' ? 'upheld' : 'dismissed'}`);
+    setDisputes(prev => prev.filter(x => x.id !== d.id));
+  };
+
+  // A bracket match can't finish until someone picks the winner.
+  const handleAwardMatch = async (d: OpenDispute, winnerId: string) => {
+    const { error } = await supabaseUntyped.rpc('resolve_match_dispute', { p_match_id: d.match_id, p_winner_id: winnerId });
+    if (error) { toast.error(error.message); return; }
+    toast.success('Winner confirmed');
     setDisputes(prev => prev.filter(x => x.id !== d.id));
   };
 
@@ -831,7 +841,19 @@ export function TournamentOrganizerPanel({
                               </div>
                             )}
                           </div>
-                          {(isAdmin || myRole === 'host') && (
+                          {isAdmin && d.match_id && d.matches ? (
+                            <div className="flex gap-2 pt-1">
+                              {[d.matches.player1_id, d.matches.player2_id].map((uid) => uid && (
+                                <button
+                                  key={uid}
+                                  onClick={() => handleAwardMatch(d, uid)}
+                                  className="flex-1 h-9 rounded-lg text-[11px] font-bold border border-green-500/30 bg-green-500/10 text-green-400"
+                                >
+                                  Award win to {participants.find(p => p.user_id === uid)?.profiles?.username ?? 'player'}
+                                </button>
+                              ))}
+                            </div>
+                          ) : (isAdmin || myRole === 'host') && !d.match_id && (
                             <div className="flex gap-2 pt-1">
                               <button
                                 onClick={() => handleResolveDispute(d, 'dismiss')}

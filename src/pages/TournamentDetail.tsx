@@ -712,7 +712,7 @@ export function TournamentDetail() {
             <BRStandingsTable standings={brStandings} />
 
             {/* Room Codes section */}
-            {(isBRTournament || isBRGame) && (
+            {user && (isBRTournament || isBRGame) && (
               <div className="pt-4 border-t border-border">
                 <RoomCodePanel
                   tournamentId={tournament.id}
