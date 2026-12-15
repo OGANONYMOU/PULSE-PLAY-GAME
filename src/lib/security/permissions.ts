@@ -331,7 +331,7 @@ async function checkRateLimit(userId: string, action: string): Promise<RateLimit
     .gte('created_at', new Date(Date.now() - windowSeconds * 1000).toISOString())
     .order('created_at', { ascending: false })
     .limit(maxRequests)
-    .returns<{ id: string; created_at: string }[]>();
+    .overrideTypes<{ id: string; created_at: string }[], { merge: false }>();
 
   if (recentActions && recentActions.length >= maxRequests) {
     const oldestAction = new Date(recentActions[recentActions.length - 1].created_at);

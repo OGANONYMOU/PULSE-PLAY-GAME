@@ -335,7 +335,7 @@ export async function queryAuditLogs(
     const { data, error, count } = await query
       .order('timestamp', { ascending: false })
       .range(from, from + limit - 1)
-      .returns<AuditLogEntry[]>();
+      .overrideTypes<AuditLogEntry[], { merge: false }>();
 
     if (error) {
       return { entries: [], total: 0, error: error.message };
@@ -355,7 +355,7 @@ export async function getAuditStats(days = 30): Promise<AuditStats> {
     .from('audit_logs')
     .select('action, severity, actor_id, timestamp')
     .gte('timestamp', fromDate.toISOString())
-    .returns<{ action: string; severity: AuditSeverity; actor_id: string; timestamp: string }[]>();
+    .overrideTypes<{ action: string; severity: AuditSeverity; actor_id: string; timestamp: string }[], { merge: false }>();
 
   if (!entries) {
     return {
