@@ -288,47 +288,32 @@ Deno.serve(async (req) => {
     const { data: current } = await adminClient
       .from('user_kyc_verifications').select('*').eq('user_id', user.id).maybeSingle();
     if (current?.status === 'verified') return json({ kyc: current });
-    // One attempt a minute (two while a check is in flight): no stale results, no BVN guessing.
-    const age = current ? Date.now() - Date.parse(current.created_at) : Infinity;
-    if (age < (current?.status === 'pending' ? 120_000 : 60_000)) {
-      return json({ error: 'Please wait a minute before trying again' }, 429);
-    }
-
     // ponytail: keyed with the service-role key; rotating it forgets old fingerprints.
     const hmacKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(serviceKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const bvnHash = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(bvn))), (b) => b.toString(16).padStart(2, '0')).join('');
-    const { data: taken } = await adminClient
-      .from('user_kyc_verifications').select('id').eq('bvn_hash', bvnHash).eq('status', 'verified').neq('user_id', user.id).limit(1).maybeSingle();
-    if (taken) {
-      // Same answer as any failed check, so this can't be used to find out whose BVN is registered.
-      await adminClient.from('user_kyc_verifications').upsert({
-        user_id: user.id, id_type: 'bvn', id_last4: bvn.slice(-4), full_name: [first, middle, last].filter(Boolean).join(' '),
-        status: 'rejected', admin_notes: 'BVN already used', created_at: new Date().toISOString(),
-      }, { onConflict: 'user_id' });
-      return json({ error: 'We could not verify those details' }, 400);
-    }
+
+    // Claim the attempt in one write (one a minute, two while in flight), so parallel requests can't
+    // skip the limit. A BVN already verified elsewhere is rejected by the webhook, looking like any failure.
+    const attempt = {
+      user_id: user.id, id_type: 'bvn', id_last4: bvn.slice(-4), full_name: [first, middle, last].filter(Boolean).join(' '),
+      status: 'pending', provider_ref: null, bvn_hash: bvnHash, admin_notes: null, verified_at: null, created_at: new Date().toISOString(),
+    };
+    const cutoff = new Date(Date.now() - (current?.status === 'pending' ? 120_000 : 60_000)).toISOString();
+    const { data: kyc } = await (current
+      ? adminClient.from('user_kyc_verifications').update(attempt).eq('user_id', user.id).neq('status', 'verified').lt('created_at', cutoff)
+      : adminClient.from('user_kyc_verifications').insert(attempt)
+    ).select().maybeSingle();
+    if (!kyc) return json({ error: 'Please wait a minute before trying again' }, 429);
 
     const names = { first_name: first, last_name: last, ...(middle ? { middle_name: middle } : {}) };
     const cust = await psFetch(paystackSecret, '/customer', 'POST', { email: user.email, ...names });
     const customerCode = String(cust.data?.data?.customer_code ?? '');
-    if (!customerCode) return json({ error: 'Verification is unavailable right now. Please try again.' }, 502);
-
-    const { data: kyc, error } = await adminClient
-      .from('user_kyc_verifications')
-      .upsert({
-        user_id: user.id,
-        id_type: 'bvn',
-        id_last4: bvn.slice(-4),
-        full_name: [first, middle, last].filter(Boolean).join(' '),
-        status: 'pending',
-        provider_ref: customerCode,
-        bvn_hash: bvnHash,
-        admin_notes: null,
-        verified_at: null,
-        created_at: new Date().toISOString(),
-      }, { onConflict: 'user_id' })
-      .select()
-      .single();
+    if (!customerCode) {
+      await adminClient.from('user_kyc_verifications').update({ status: 'rejected' }).eq('id', kyc.id);
+      return json({ error: 'Verification is unavailable right now. Please try again.' }, 502);
+    }
+    // Saved before the check starts, so its webhook can find the row.
+    const { error } = await adminClient.from('user_kyc_verifications').update({ provider_ref: customerCode }).eq('id', kyc.id);
     if (error) return json({ error: error.message }, 500);
 
     const check = await psFetch(paystackSecret, `/customer/${encodeURIComponent(customerCode)}/identification`, 'POST', {
