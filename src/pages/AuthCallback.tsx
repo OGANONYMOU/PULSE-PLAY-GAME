@@ -5,6 +5,7 @@ import { Loader2, Gamepad2, CheckCircle, XCircle } from 'lucide-react';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
+import { userMessage } from '@/lib/userMessage';
 
 /**
  * AuthCallback — handles the OAuth/magic-link redirect from Supabase.
@@ -155,7 +156,7 @@ export function AuthCallback(): React.ReactElement {
           <>
             <XCircle className="w-7 h-7 sm:w-8 sm:h-8 text-red-400 mx-auto mb-4" />
             <h2 className="text-lg sm:text-xl font-bold mb-2">Sign In Failed</h2>
-            <p className="text-muted-foreground text-sm mb-6 break-words">{errorMsg}</p>
+            <p className="text-muted-foreground text-sm mb-6 break-words">{userMessage(errorMsg)}</p>
             <Button
               onClick={() => navigate('/signin', { replace: true })}
               className="w-full bg-primary text-white"

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { CheckCircle, Loader2, X, Upload, Send, Sword, Flag } from 'lucide-react';
 import { supabase, supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
-import { submitDispute } from '@/lib/dispute/disputeSystem';
 import { uploadProof, resolveProofUrl, safeExt } from '@/lib/proofs';
 import { PlayerAvatar } from './PlayerAvatar';
 import { type Match, type TournamentFull } from './types';
@@ -76,29 +75,15 @@ export function MatchActionDrawer({ match, tournament, myId, onClose, onRefresh 
     if (decision === 'dispute' && !disputeReason.trim()) { toast.error('Please explain the dispute'); return; }
     setUploading(true);
     try {
-      if (decision === 'confirm') {
-        const { error } = await supabaseUntyped.rpc('confirm_match_result', {
-          p_match_id: match.id,
-          p_report_id: existingReport.id,
-          p_decision: decision,
-          p_reason: null,
-        });
-        if (error) throw new Error(error.message);
-        toast.success('Result confirmed! You advance. 🎉');
-      } else {
-        // Use the real dispute system
-        const result = await submitDispute({
-          tournament_id: tournament.id,
-          match_id: match.id,
-          initiator_id: myId,
-          respondent_id: existingReport.reporter_id,
-          type: 'disputed_result',
-          claim: disputeReason,
-          evidence_urls: existingReport.proof_url ? [existingReport.proof_url] : [],
-        });
-        if (!result.success) throw new Error(result.error || 'Failed to submit dispute');
-        toast.success('Dispute opened. An admin will review.');
-      }
+      // The server decides both paths: it advances the winner or opens the dispute.
+      const { error } = await supabaseUntyped.rpc('confirm_match_result', {
+        p_match_id: match.id,
+        p_report_id: existingReport.id,
+        p_decision: decision,
+        p_reason: decision === 'dispute' ? disputeReason.trim() : null,
+      });
+      if (error) throw new Error(error.message);
+      toast.success(decision === 'confirm' ? 'Result confirmed! You advance. 🎉' : 'Dispute opened. An admin will review.');
       onRefresh();
       onClose();
     } catch (err) {

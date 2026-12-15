@@ -29,6 +29,7 @@ function formatPrizeDisplay(raw: string | number | null | undefined): string {
 import { awardXpAndNotify } from '@/hooks/useLevelUp';
 import { PlayerNextStepCard } from '@/components/player/PlayerNextStepCard';
 import { LiveNowStrip } from '@/components/player/LiveNowStrip';
+import { userMessage } from '@/lib/userMessage';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type TStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
@@ -694,7 +695,7 @@ export function Tournaments(): React.ReactElement {
         {fetchError ? (
           <div className="text-center py-20">
             <X className="w-10 h-10 mx-auto text-red-400 mb-3" />
-            <p className="text-red-400 text-sm mb-4">{fetchError}</p>
+            <p className="text-red-400 text-sm mb-4">{userMessage(fetchError)}</p>
             <Button onClick={load} variant="outline" size="sm">Retry</Button>
           </div>
         ) : (

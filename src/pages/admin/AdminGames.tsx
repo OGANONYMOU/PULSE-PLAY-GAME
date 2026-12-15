@@ -117,7 +117,7 @@ function StatCard({ title, value, change, icon: Icon, color }: {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs text-muted-foreground mb-1">{title}</p>
-            <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-white">{(value ?? 0).toLocaleString()}</p>
             {change && <p className="text-xs text-green-400 mt-1">{change}</p>}
           </div>
           <div className={cn('p-2 rounded-lg', color)}>
@@ -803,7 +803,7 @@ export function AdminGames(): React.ReactElement {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{game.name}</p>
-                    <p className="text-xs text-muted-foreground">{game.player_count.toLocaleString()} players</p>
+                    <p className="text-xs text-muted-foreground">{(game.player_count ?? 0).toLocaleString()} players</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-cyan-400">{game.popularity_score}%</p>

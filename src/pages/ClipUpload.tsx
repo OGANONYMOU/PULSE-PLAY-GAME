@@ -10,6 +10,7 @@ import { awardXpAndNotify } from '@/hooks/useLevelUp';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { gamePicker } from '@/lib/gameLists';
+import { userMessage } from '@/lib/userMessage';
 
 type UploadState = 'idle' | 'uploading' | 'success' | 'error';
 
@@ -116,7 +117,7 @@ export function ClipUpload(): React.ReactElement {
 
           {error && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />{error}
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />{userMessage(error)}
             </div>
           )}
 

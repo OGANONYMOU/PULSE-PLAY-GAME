@@ -257,33 +257,62 @@ export function AdminModeration(): React.ReactElement {
   const handleAction = async (action: string, data?: object) => {
     if (!selectedReport) return;
 
+    // content_reports.status allows only pending | reviewed | actioned | dismissed.
+    const closeReport = async (status: 'actioned' | 'dismissed' | 'reviewed', taken: string) => {
+      const { error } = await supabase.from('content_reports')
+        .update({ status, action_taken: taken, reviewed_by: profile?.id, reviewed_at: new Date().toISOString() } as never)
+        .eq('id', selectedReport.id);
+      if (error) throw error;
+    };
+
+    // Apply the sanction to the content's author (or the reported profile). The database
+    // enforces who may moderate whom; zero rows back means it refused.
+    const sanction = async (kind: 'mute' | 'ban' | 'delete') => {
+      const { type, id } = selectedReport.target!;
+      const source = { post: ['posts', 'author_id'], clip: ['clips', 'user_id'], comment: ['post_comments', 'author_id'] } as const;
+      const src = type === 'user' ? null : source[type as keyof typeof source];
+      if (kind === 'delete') {
+        if (!src) throw new Error('A profile cannot be deleted from here; ban the user instead');
+        const { data: gone, error } = await supabase.from(src[0]).delete().eq('id', id).select('id');
+        if (error) throw error;
+        if (!gone?.length) throw new Error('Content not found or already deleted');
+        return;
+      }
+      let userId = id;
+      if (src) {
+        const { data: row, error } = await supabase.from(src[0]).select(src[1]).eq('id', id).single();
+        if (error) throw error;
+        userId = (row as unknown as Record<string, string>)[src[1]];
+      }
+      const patch = kind === 'ban'
+        ? { is_banned: true, ban_reason: selectedReport.reason }
+        : { is_muted: true, muted_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() };
+      const { data: changed, error } = await supabase.from('profiles').update(patch as never).eq('id', userId).select('id');
+      if (error) throw error;
+      if (!changed?.length) throw new Error('You are not allowed to moderate this user');
+    };
+
     try {
       switch (action) {
         case 'dismiss':
-          await supabase.from('content_reports')
-            .update({ status: 'dismissed', resolved_at: new Date().toISOString() } as never)
-            .eq('id', selectedReport.id);
+          await closeReport('dismissed', 'dismissed');
           toast.success('Report dismissed');
           break;
 
         case 'warn':
-          await supabase.from('content_reports')
-            .update({ status: 'resolved', resolved_at: new Date().toISOString() } as never)
-            .eq('id', selectedReport.id);
-          toast.success('Warning issued to user');
+          await closeReport('actioned', 'warning_recorded');
+          toast.success('Warning recorded');
           break;
 
         case 'mute':
-          await supabase.from('content_reports')
-            .update({ status: 'resolved', resolved_at: new Date().toISOString() } as never)
-            .eq('id', selectedReport.id);
+          await sanction('mute');
+          await closeReport('actioned', 'muted_24h');
           toast.success('User muted for 24 hours');
           break;
 
         case 'delete_content':
-          await supabase.from('content_reports')
-            .update({ status: 'resolved', resolved_at: new Date().toISOString() } as never)
-            .eq('id', selectedReport.id);
+          await sanction('delete');
+          await closeReport('actioned', 'content_deleted');
           toast.success('Content deleted');
           break;
 
@@ -292,9 +321,8 @@ export function AdminModeration(): React.ReactElement {
             toast.error('You do not have permission to ban users');
             return;
           }
-          await supabase.from('content_reports')
-            .update({ status: 'resolved', resolved_at: new Date().toISOString() } as never)
-            .eq('id', selectedReport.id);
+          await sanction('ban');
+          await closeReport('actioned', 'banned');
           toast.success('User banned');
           break;
 
@@ -303,9 +331,7 @@ export function AdminModeration(): React.ReactElement {
             toast.error('You do not have permission to escalate');
             return;
           }
-          await supabase.from('content_reports')
-            .update({ status: 'under_review', priority: 'urgent' } as never)
-            .eq('id', selectedReport.id);
+          await closeReport('reviewed', 'escalated');
           toast.success('Escalated to admin team');
           break;
 
@@ -330,7 +356,7 @@ export function AdminModeration(): React.ReactElement {
       setIsDetailOpen(false);
     } catch (err) {
       console.error('Action failed:', err);
-      toast.error('Action failed');
+      toast.error((err as { message?: string })?.message || 'Action failed');
     }
   };
 

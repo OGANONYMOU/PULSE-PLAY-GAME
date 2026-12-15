@@ -353,9 +353,9 @@ export async function getAuditStats(days = 30): Promise<AuditStats> {
 
   const { data: entries } = await supabase
     .from('audit_logs')
-    .select('action, severity, actor_id, timestamp')
-    .gte('timestamp', fromDate.toISOString())
-    .returns<{ action: string; severity: AuditSeverity; actor_id: string; timestamp: string }[]>();
+    .select('action, severity, actor_id, created_at')
+    .gte('created_at', fromDate.toISOString())
+    .returns<{ action: string; severity: AuditSeverity; actor_id: string; created_at: string }[]>();
 
   if (!entries) {
     return {
@@ -370,7 +370,7 @@ export async function getAuditStats(days = 30): Promise<AuditStats> {
 
   // Calculate stats
   const today = new Date().toISOString().split('T')[0];
-  const entriesToday = entries.filter(e => e.timestamp.startsWith(today)).length;
+  const entriesToday = entries.filter(e => e.created_at.startsWith(today)).length;
   
   const actionCounts: Record<string, number> = {};
   const severityDist: Record<AuditSeverity, number> = { debug: 0, info: 0, warning: 0, critical: 0 };

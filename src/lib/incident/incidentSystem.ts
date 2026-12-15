@@ -432,7 +432,7 @@ async function evaluateAutoResponse(params: {
 async function executeAutoResponse(
   _incident_id: string,
   action: string,
-  entities: IncidentEntity[]
+  _entities: IncidentEntity[]
 ): Promise<void> {
   switch (action) {
     case 'enable_additional_moderators':
@@ -443,15 +443,6 @@ async function executeAutoResponse(
       // Could auto-create a fraud flag
       break;
       
-    case 'lock_affected_accounts':
-      // Could temporarily lock accounts pending investigation
-      for (const entity of entities.filter(e => e.type === 'user')) {
-        await supabase
-          .from('profiles')
-          .update({ is_locked: true, locked_reason: 'Security incident' } as never)
-          .eq('id', entity.id);
-      }
-      break;
   }
 }
 

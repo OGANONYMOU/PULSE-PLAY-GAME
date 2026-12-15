@@ -369,7 +369,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (types.includes('user')) {
         const { data: users } = await supabase
           .from('admin_profiles')
-          .select('id, username, email, avatar_url, role, gamer_cred, status, created_at')
+          .select('id, username, email, avatar_url, role, gamercred_score, is_suspended, created_at')
           .or(orContains(['username', 'email'], searchTerm))
           .limit(limit);
 
@@ -378,9 +378,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             id: u.id as string,
             type: 'user' as const,
             title: u.username as string,
-            subtitle: `${u.email as string} • ${u.gamer_cred ? (u.gamer_cred as number).toLocaleString() : 0} GC`,
+            subtitle: `${u.email as string} • ${u.gamercred_score ? (u.gamercred_score as number).toLocaleString() : 0} GC`,
             image_url: u.avatar_url as string | null,
-            status: u.status as string || u.role as string || 'active',
+            status: u.is_suspended ? 'suspended' : u.role as string || 'active',
             metadata: {
               joined: new Date(u.created_at as string).toLocaleDateString(),
               gamerCred: u.gamer_cred as number || 0,
@@ -394,7 +394,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (types.includes('tournament')) {
         const { data: tournaments } = await supabase
           .from('tournaments')
-          .select('id, name, status, game_type, entry_fee, prize_pool, date, created_at')
+          .select('id, name, status, entry_fee, prize_pool, date, created_at, games(name)')
           .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
@@ -403,7 +403,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             id: t.id as string,
             type: 'tournament' as const,
             title: t.name as string,
-            subtitle: `${t.game_type as string || 'Game'} • ${t.status as string} • Prize: $${t.prize_pool || 0}`,
+            subtitle: `${(t.games as { name?: string } | null)?.name || 'Game'} • ${t.status as string} • Prize: $${t.prize_pool || 0}`,
             image_url: null,
             status: t.status as string,
             metadata: {
@@ -420,7 +420,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (types.includes('post')) {
         const { data: posts } = await supabase
           .from('posts')
-          .select('id, title, content, tag, likes, comments, created_at, user_id')
+          .select('id, title, content, tag, likes, comments, created_at, author_id')
           .or(orContains(['title', 'content'], searchTerm))
           .limit(limit);
 
@@ -446,7 +446,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (types.includes('game')) {
         const { data: games } = await supabase
           .from('games')
-          .select('id, name, category, player_count, tournament_count, status, created_at')
+          .select('id, name, category, player_count, tournament_count, created_at')
           .ilike('name', containsPattern(searchTerm))
           .limit(limit);
 
@@ -457,7 +457,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             title: g.name as string,
             subtitle: `${g.category as string || 'Game'} • ${g.player_count || 0} players • ${g.tournament_count || 0} tournaments`,
             image_url: null,
-            status: g.status as string || 'active',
+            status: 'active',
             metadata: {
               category: g.category as string,
               players: g.player_count as number || 0,

@@ -17,6 +17,7 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { ProfileSEO } from '@/components/SEO';
 import { QuickTournamentModal } from '@/components/tournament/QuickTournamentModal';
 import { safeExt } from '@/lib/proofs';
+import { userMessage } from '@/lib/userMessage';
 
 type TabId = 'posts' | 'tournaments' | 'achievements';
 type PostItem = { id: string; title: string; content: string; tag: string; likes: number; comments: number; created_at: string };
@@ -388,7 +389,7 @@ export function Profile(): React.ReactElement {
         <div className="text-center p-10 rounded-2xl bg-white/5 border border-border max-w-md w-full">
           <X className="w-12 h-12 mx-auto text-red-400 mb-4" />
           <h2 className="font-orbitron text-xl font-bold text-white mb-2">Failed to Load</h2>
-          <p className="text-white/50 text-sm mb-6">{fetchError}</p>
+          <p className="text-white/50 text-sm mb-6">{userMessage(fetchError)}</p>
           <Button onClick={loadProfile} className="bg-primary text-white">Try Again</Button>
         </div>
       </div>

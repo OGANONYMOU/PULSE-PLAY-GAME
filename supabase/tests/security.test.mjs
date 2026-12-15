@@ -249,6 +249,17 @@ check('  winner recorded as the reporter (2-1)', (await sup("select winner_id w 
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M2,REP]);
 check('a non-participant cannot confirm', !r.ok, JSON.stringify(r));
 
+// A report from one match must not settle another (self-awarded win).
+const M3='30000000-0000-0000-0000-000000000003';
+await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,$4,false)",[M3,TFREE,U.eve,U.bob]);
+r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M3,REP]);
+check('a report from another match is rejected', !r.ok && /does not belong/.test(r.err), JSON.stringify(r));
+
+// Grants restored by 20261215000007; point-to-cash stays off.
+const can=async f=>(await sup(`select has_function_privilege('authenticated','public.${f}','execute') c`))[0].c;
+check('signed-in users can read their NGN balance and redeem', await can('get_ngn_balance(uuid)') && await can('redeem_reward_item(uuid,text)') && await can('request_withdrawal(uuid,bigint)'));
+check('signed-in users cannot convert points to cash', !(await can('convert_pp_to_ngn(bigint,text)')));
+
 // ════════ Migration 2: economy integrity ════════
 const tins = (uid, id, fee, max, prize, extra='') => tryq(uid,
   `insert into public.tournaments(id,name,date,prize_pool,duration,status,max_players,current_players,entry_fee,prize_amount,created_by${extra?',':''}${extra.split('=')[0]}) values ($1,'T',now()+interval '1 day','0','2h','upcoming',$2,${extra?'99':'0'},$3,$4,$5${extra?','+extra.split('=')[1]:''})`,
@@ -497,6 +508,19 @@ try { await sup("insert into public.user_subscriptions(payment_order_id,user_id,
 check('Paystack: subscription settlement is unique per payment order', duplicateSubscriptionBlocked);
 r=await tryq(U.eve,"select count(*)::int c from public.payment_orders where reference='PP-TEST-1000'");
 check('Paystack: unrelated user cannot read another user payment order', r.ok && r.rows?.[0]?.c===0, JSON.stringify(r));
+
+// -- Money guards: chargeback freeze, no overdraft, one prize per winner and placement
+const led=(kobo,ref)=>sup("insert into public.ngn_wallet_ledger(user_id,delta_kobo,balance_after_kobo,tx_type,ref_type,ref_id) values($1,$2,0,$4,'test',$3)",[U.eve,kobo,ref,kobo<0?'p2p_out':'p2p_in']);
+const blocked=async p=>{ try { await p; return false; } catch { return true; } };
+const start=Number((await sup("select coalesce(sum(delta_kobo),0) s from public.ngn_wallet_ledger where user_id=$1",[U.eve]))[0].s);
+await led(100000-start,'g0');
+check('wallet cannot be overdrawn', await blocked(led(-100001,'g1')));
+await sup("insert into public.payment_disputes(user_id,dispute_id,reference,amount_kobo,frozen_kobo,status) values($1,'d-guard','r-guard',60000,60000,'open')",[U.eve]);
+check('chargeback-frozen money cannot be spent', await blocked(led(-50000,'g2')));
+check('unfrozen money can still be spent', !(await blocked(led(-40000,'g3'))));
+const prize=async ref=>sup("insert into public.tournament_payout_queue(tournament_id,winner_user_id,placement,gross_kobo,net_kobo,reference) values($1,$2,1,100,100,$3)",[(await sup('select id from public.tournaments limit 1'))[0].id,U.eve,ref]);
+await prize('PRZ-G1');
+check('same prize cannot be queued twice', await blocked(prize('PRZ-G2')));
 
 // default privileges: no function executable by anon except allowlist
 const leak=await sup(`select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f'

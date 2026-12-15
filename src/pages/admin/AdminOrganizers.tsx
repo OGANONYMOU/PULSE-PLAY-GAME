@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabaseUntyped } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { escapeLike } from '@/lib/postgrestSearch';
+import { userMessage } from '@/lib/userMessage';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const VISIBILITY_ICONS = { public: Globe, private: Lock, unlisted: EyeOff };
@@ -497,7 +498,7 @@ export function AdminOrganizers() {
     <div className="p-8 text-center">
       <AlertCircle className="w-12 h-12 mx-auto text-red-400 mb-4" />
       <h3 className="text-lg font-semibold text-white mb-2">Error loading organizers</h3>
-      <p className="text-white/50">{error}</p>
+      <p className="text-white/50">{userMessage(error)}</p>
     </div>
   );
 
