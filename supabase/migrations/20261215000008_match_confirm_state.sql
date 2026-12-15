@@ -31,7 +31,9 @@ begin
   if auth.uid() = v_report.reporter_id then
     raise exception 'Cannot confirm your own report';
   end if;
-  if auth.uid() != v_match.player1_id and auth.uid() != v_match.player2_id then
+  -- NULL-safe: with an empty player slot, "!=" yields NULL and would let anyone through.
+  if v_match.player1_id is null or v_match.player2_id is null
+     or (auth.uid() in (v_match.player1_id, v_match.player2_id)) is not true then
     raise exception 'Only match participants can confirm results';
   end if;
 
@@ -110,14 +112,17 @@ $function$;
 create or replace function public.mark_match_awaiting_proof() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
+  -- A filed report is always pending: a client-chosen status could leave the match stuck.
+  new.status := 'pending';
   update public.matches set status = 'awaiting_proof'
    where id = new.match_id and status in ('scheduled', 'in_progress')
+     and player1_id is not null and player2_id is not null
      and new.reporter_id in (player1_id, player2_id);
   return new;
 end $$;
 revoke execute on function public.mark_match_awaiting_proof() from public, anon, authenticated;
 drop trigger if exists match_report_filed on public.match_reports;
-create trigger match_report_filed after insert on public.match_reports
+create trigger match_report_filed before insert on public.match_reports
   for each row execute function public.mark_match_awaiting_proof();
 
 notify pgrst, 'reload schema';

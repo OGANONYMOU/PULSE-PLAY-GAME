@@ -258,6 +258,16 @@ await sup("insert into public.matches(id,tournament_id,round,status,player1_id,p
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M3,REP]);
 check('a report from another match is rejected', !r.ok && /does not belong/.test(r.err), JSON.stringify(r));
 
+// An empty player slot must not open the match to outsiders, or move it on.
+const M4='30000000-0000-0000-0000-000000000004', REP4='31000000-0000-0000-0000-000000000004';
+await sup("insert into public.matches(id,tournament_id,round,status,player1_id,player2_id,is_bye) values($1,$2,1,'scheduled',$3,null,false)",[M4,TFREE,U.alice]);
+await sup("insert into public.match_reports(id,match_id,reporter_id,player1_score,player2_score,proof_url,proof_storage_key,status) values($1,$2,$3,2,1,'proof:x','proofs/x','confirmed')",[REP4,M4,U.alice]);
+check('a filed report is forced to pending', (await sup("select status s from public.match_reports where id=$1",[REP4]))[0].s==='pending');
+check('a half-filled match does not await proof', (await sup("select status s from public.matches where id=$1",[M4]))[0].s==='scheduled');
+await sup("update public.matches set status='awaiting_proof' where id=$1",[M4]);
+r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M4,REP4]);
+check('an outsider cannot confirm when a player slot is empty', !r.ok && /Only match participants/.test(r.err), JSON.stringify(r));
+
 // Grants restored by 20261215000007; point-to-cash stays off.
 const can=async f=>(await sup(`select has_function_privilege('authenticated','public.${f}','execute') c`))[0].c;
 check('signed-in users can read their NGN balance and redeem', await can('get_ngn_balance(uuid)') && await can('redeem_reward_item(uuid,text)') && await can('request_withdrawal(uuid,bigint)'));
