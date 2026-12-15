@@ -158,9 +158,11 @@ interface ClipCardProps {
   clip: Clip;
   index?: number;
   onRefresh?: () => void;
+  reposted?: boolean;
+  onRepost?: (clipId: string) => void;
 }
 
-export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
+export function ClipCard({ clip, index = 0, onRefresh, reposted = false, onRepost }: ClipCardProps) {
   const { user, isAuthenticated, isAdmin } = useAuth();
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(clip.likes_count);
@@ -265,9 +267,10 @@ export function ClipCard({ clip, index = 0, onRefresh }: ClipCardProps) {
             </button>
             <button type="button" onClick={() => {
               if (!isAuthenticated) { toast.error('Sign in to repost clips'); return; }
-              toast.info('Reposts coming soon');
-            }} aria-label="Repost clip"
-              className="flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs text-white/60 hover:text-cyan-400 hover:bg-white/5 transition-all">
+              onRepost?.(clip.id);
+            }} aria-label={reposted ? 'Remove repost' : 'Repost clip'}
+              className={'flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs transition-all ' +
+                (reposted ? 'text-cyan-400 bg-cyan-500/10' : 'text-white/60 hover:text-cyan-400 hover:bg-white/5')}>
               <Repeat2 className="w-3.5 h-3.5" /><span>{clip.reposts_count > 0 ? clip.reposts_count : ''}</span>
             </button>
             <button type="button" onClick={() => setShowShare(true)} aria-label="Share clip"

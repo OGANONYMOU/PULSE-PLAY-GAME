@@ -13,7 +13,7 @@ import { ClipsSEO } from '@/components/SEO';
 export function Clips(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<ClipTab>('this-week');
   const { isAuthenticated } = useAuth();
-  const { clips, loading, error, likedIds, refresh } = useClips(activeTab);
+  const { clips, loading, error, likedIds, repostedIds, handleRepost, refresh } = useClips(activeTab);
 
   const currentLeader = clips[0] ?? null;
 
@@ -120,6 +120,8 @@ export function Clips(): React.ReactElement {
                       clip={{ ...clip, likes_count: likedIds.has(clip.id) ? clip.likes_count : clip.likes_count }}
                       index={index}
                       onRefresh={refresh}
+                      reposted={repostedIds.has(clip.id)}
+                      onRepost={handleRepost}
                     />
                   </div>
                 ))}

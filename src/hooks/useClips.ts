@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Clip } from '@/components/community/ClipCard';
-import { fetchClips, fetchUserLikes, toggleLike } from '@/lib/clips/clipsService';
+import { fetchClips, fetchUserLikes, fetchUserReposts, toggleLike, toggleRepost } from '@/lib/clips/clipsService';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -12,6 +12,7 @@ export function useClips(tab: ClipTab) {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState<string | null>(null);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
+  const [repostedIds, setRepostedIds] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -22,6 +23,8 @@ export function useClips(tab: ClipTab) {
       if (user && data.length) {
         const liked = await fetchUserLikes(user.id, data.map(c => c.id));
         setLikedIds(liked);
+        const reposted = await fetchUserReposts(user.id, data.map(c => c.id));
+        setRepostedIds(reposted);
       }
     } catch {
       setError('Failed to load clips. Please try again.');
@@ -58,5 +61,32 @@ export function useClips(tab: ClipTab) {
     }
   }, [isAuthenticated, user, likedIds]);
 
-  return { clips, loading, error, likedIds, handleLike, refresh: load };
+  const handleRepost = useCallback(async (clipId: string) => {
+    if (!isAuthenticated || !user) { toast.error('Sign in to repost clips'); return; }
+    const reposted = repostedIds.has(clipId);
+    setRepostedIds(prev => {
+      const next = new Set(prev);
+      if (reposted) next.delete(clipId); else next.add(clipId);
+      return next;
+    });
+    setClips(prev => prev.map(c =>
+      c.id === clipId ? { ...c, reposts_count: c.reposts_count + (reposted ? -1 : 1) } : c
+    ));
+    try {
+      await toggleRepost(clipId, user.id, reposted);
+      toast.success(reposted ? 'Repost removed' : 'Clip reposted');
+    } catch {
+      setRepostedIds(prev => {
+        const next = new Set(prev);
+        if (reposted) next.add(clipId); else next.delete(clipId);
+        return next;
+      });
+      setClips(prev => prev.map(c =>
+        c.id === clipId ? { ...c, reposts_count: c.reposts_count + (reposted ? 1 : -1) } : c
+      ));
+      toast.error('Failed to update repost');
+    }
+  }, [isAuthenticated, user, repostedIds]);
+
+  return { clips, loading, error, likedIds, repostedIds, handleLike, handleRepost, refresh: load };
 }

@@ -10,6 +10,7 @@ cd "$(dirname "$0")/../.."
 PROJECT_REF="vtvxbqxvbfbsnccraewq"
 TARGET="${TARGET:-linked}"                      # linked = the real project; local = the test replica (used by the test suite)
 MIGS=(
+  20261215000001_clip_reposts
   20260711000001_fix_tournament_staff_rls_recursion
   20260711000002_fix_audit_logs_schema_drift
   20260711000003_fix_profiles_gamercred_and_moderation_columns
