@@ -208,13 +208,30 @@ export function FinanceSuiteTabs({ userId, ngnBalanceKobo, ppBuckets, onUpdated 
       });
       setKyc(res.kyc);
       setKycNumber('');
-      toast.success(res.kyc.status === 'verified' ? 'Identity verified!' : 'Details submitted for verification');
+      toast.success(res.kyc.status === 'verified' ? 'Identity verified!' : 'Checking your identity…');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'KYC submission failed');
     } finally {
       setBusy(null);
     }
   };
+
+  // The result arrives by webhook: look every 2s for up to 2 minutes.
+  useEffect(() => {
+    if (kyc?.status !== 'pending') return;
+    let tries = 0;
+    const timer = window.setInterval(async () => {
+      if (++tries >= 60) window.clearInterval(timer);
+      const { data } = await supabaseUntyped
+        .from('user_kyc_verifications').select('*').eq('user_id', userId).maybeSingle();
+      const next = data as KycRecord | null;
+      if (!next || next.status === 'pending') return;
+      setKyc(next);
+      if (next.status === 'verified') toast.success('Identity verified!');
+      else toast.error('We could not verify those details. Check them and try again.');
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [kyc?.status, userId]);
 
   const getErrMsg = (err: unknown, fallback: string): string => {
     if (err instanceof Error && err.message) return err.message;

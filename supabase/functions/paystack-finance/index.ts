@@ -274,8 +274,8 @@ Deno.serve(async (req) => {
     return json({ virtual_account: created, mode: paystackMode });
   }
 
-  // 5. SUBMIT KYC: BVN and names only; no bank account. Stays 'pending' until a BVN verification
-  // provider or a reviewer decides. Never self-verified.
+  // 5. SUBMIT KYC: BVN and names only; no bank account. Paystack answers by webhook
+  // (customeridentification.success / .failed). Never self-verified.
   if (action === 'submit_kyc') {
     const bvn = String(body.id_number ?? '').replace(/\D/g, '');
     const first = String(body.first_name ?? '').trim();
@@ -288,6 +288,16 @@ Deno.serve(async (req) => {
     const { data: current } = await adminClient
       .from('user_kyc_verifications').select('*').eq('user_id', user.id).maybeSingle();
     if (current?.status === 'verified') return json({ kyc: current });
+    // One check at a time, so a result can't land on details submitted after it was requested.
+    if (current?.status === 'pending' && String(current.provider_ref).startsWith('CUS_')
+        && Date.now() - Date.parse(current.created_at) < 120_000) {
+      return json({ error: 'Your verification is still being checked' }, 429);
+    }
+
+    const names = { first_name: first, last_name: last, ...(middle ? { middle_name: middle } : {}) };
+    const cust = await psFetch(paystackSecret, '/customer', 'POST', { email: user.email, ...names });
+    const customerCode = String(cust.data?.data?.customer_code ?? '');
+    if (!customerCode) return json({ error: 'Verification is unavailable right now. Please try again.' }, 502);
 
     const { data: kyc, error } = await adminClient
       .from('user_kyc_verifications')
@@ -297,13 +307,23 @@ Deno.serve(async (req) => {
         id_last4: bvn.slice(-4),
         full_name: [first, middle, last].filter(Boolean).join(' '),
         status: 'pending',
-        provider_ref: `KYC-${paystackMode.toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+        provider_ref: customerCode,
         admin_notes: null,
         verified_at: null,
+        created_at: new Date().toISOString(),
       }, { onConflict: 'user_id' })
       .select()
       .single();
     if (error) return json({ error: error.message }, 500);
+
+    const check = await psFetch(paystackSecret, `/customer/${encodeURIComponent(customerCode)}/identification`, 'POST', {
+      country: 'NG', type: 'bvn', value: bvn, ...names,
+    });
+    if (!check.ok) {
+      console.error('submit_kyc refused:', check.status, check.data?.message);
+      await adminClient.from('user_kyc_verifications').update({ status: 'rejected' }).eq('id', kyc.id);
+      return json({ error: check.data?.message ?? 'Could not start verification' }, 400);
+    }
     return json({ kyc });
   }
 
