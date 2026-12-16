@@ -4,6 +4,7 @@ const CROSS = /(a11y|flows|routes|split-pages|admin-organizer|auth-race)\.spec\.
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/local/**', // needs a local database: see e2e/local/run.sh
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

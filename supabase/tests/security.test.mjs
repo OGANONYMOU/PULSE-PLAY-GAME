@@ -268,6 +268,18 @@ await sup("update public.matches set status='awaiting_proof' where id=$1",[M4]);
 r=await tryq(U.eve,"select public.confirm_match_result($1,$2,'confirm',null)",[M4,REP4]);
 check('an outsider cannot confirm when a player slot is empty', !r.ok && /Only match participants/.test(r.err), JSON.stringify(r));
 
+// One BVN verifies one account.
+const kyc=(uid,st)=>sup("insert into public.user_kyc_verifications(user_id,id_type,id_last4,full_name,status,bvn_hash) values($1,'bvn','1111','A B',$2,'same-hash')",[uid,st]);
+await kyc(U.alice,'verified'); await kyc(U.bob,'pending');
+let second=false; try { await sup("update public.user_kyc_verifications set status='verified' where user_id=$1",[U.bob]); } catch { second=true; }
+check('one BVN cannot verify a second account', second);
+
+// Staff read the admin view; nobody else gets rows, and nobody writes through it.
+const staffRows=await as(U.mod,async()=>(await db.query('select email from public.admin_profiles')).rows.length);
+const userRows=await as(U.alice,async()=>(await db.query('select email from public.admin_profiles')).rows.length);
+let wrote=false; try { await as(U.mod,()=>db.query("update public.admin_profiles set role='SUPER_ADMIN' where id=$1",[U.mod])); wrote=true; } catch {}
+check('admin_profiles: staff read, users see nothing, no writes', staffRows>0 && userRows===0 && !wrote, `${staffRows}/${userRows}/${wrote}`);
+
 // Grants restored by 20261215000007; point-to-cash stays off.
 const can=async f=>(await sup(`select has_function_privilege('authenticated','public.${f}','execute') c`))[0].c;
 check('signed-in users can read their NGN balance and redeem', await can('get_ngn_balance(uuid)') && await can('redeem_reward_item(uuid,text)') && await can('request_withdrawal(uuid,bigint)'));

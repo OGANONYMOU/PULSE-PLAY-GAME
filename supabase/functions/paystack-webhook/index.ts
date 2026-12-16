@@ -258,7 +258,11 @@ Deno.serve(async (req) => {
         })
         .eq('provider_ref', customerCode)
         .eq('status', 'pending');
-      if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+      // Another account verified this BVN first.
+      if (error?.code === '23505') {
+        await adminClient.from('user_kyc_verifications').update({ status: 'rejected', admin_notes: 'BVN already used' })
+          .eq('provider_ref', customerCode).eq('status', 'pending');
+      } else if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
     }
     return new Response(JSON.stringify({ received: true, kyc: verified ? 'verified' : 'rejected' }), { status: 200 });
   }

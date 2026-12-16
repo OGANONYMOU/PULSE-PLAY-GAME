@@ -629,6 +629,7 @@ export function AdminOrganizers() {
       {/* Member management sheet */}
       <Dialog open={!!membersOrganizer} onOpenChange={v => { if (!v) setMembersOrganizer(null); }}>
         <DialogContent className="sm:max-w-lg glass border-border/40 max-h-[85vh] overflow-y-auto">
+          <DialogTitle className="sr-only">Organizer members</DialogTitle>
           {membersOrganizer && <MemberPanel organizer={membersOrganizer} onClose={() => setMembersOrganizer(null)} />}
         </DialogContent>
       </Dialog>
